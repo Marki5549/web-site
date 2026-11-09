@@ -1,0 +1,309 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import type { Lang } from "../i18n/ui";
+import { APP_SCREENS } from "../config";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const T = {
+  uk: {
+    title: "SCVPPhone",
+    desc: "SCVPPhone — застосунок для iOS і Android: захищені дзвінки й чат 1-на-1 з файлами, код безпеки, перевірка пристрою співрозмовника, PIN, посилений захист і PIN видалення.",
+    eyebrow: "Застосунок",
+    h1: "SCVPPhone — <em>захищений робочий зв'язок у смартфоні.</em>",
+    lead: "Застосунок для співробітників на iOS і Android. Шифрування увімкнене завжди і не потребує налаштувань: незахищеного режиму в застосунку немає.",
+    plat: [["iOS", "від 16.6"], ["Android", "від 8.0"]],
+    chapters: [
+      ["Дзвінки", "Наскрізно зашифровані дзвінки з перевіркою співрозмовника.", "Вхідний приходить навіть із закритим застосунком: на iPhone — системний екран дзвінка, на Android — повноекранне сповіщення. На екрані — чотирисимвольний код безпеки і статус пристрою співрозмовника. Мікрофон відкривається, щойно пристрій підтверджено."],
+      ["Повідомлення", "Листування, яке не зберігається на сервері.", "Розмови 1-на-1 з відповідями, редагуванням і видаленням «для всіх». Файли до 100 МБ шифруються на телефоні. Якщо зв'язку немає — повідомлення чекає в черзі й піде саме."],
+      ["Безпека розмови", "Рівень довіри до кожного контакту.", "Рівень безпеки для кожного контакту: не звірено, звірено з датою, новий пристрій співрозмовника. Кнопка «Подзвонити і звірити код» робить ключі довіреними. Автовидалення — для прочитаних і непрочитаних окремо."],
+      ["Блокування", "Захист на випадок втрати або примусу.", "Окремий PIN застосунку, біометрія, блокування після згортання. PIN видалення мовчки стирає все, якщо вас змушують розблокувати. Автоматичного стирання після помилок немає — свідомо."],
+      ["Контакти", "Закритий довідник компанії.", "Довідник колег з мітками й присутністю: «у мережі» або «був N хв тому». Адміністратор вирішує, чи бачать усі всіх, чи лише тих, кого додали за номером."],
+    ],
+    scr: {
+      name: "Олена Коваль", num: "1024", time: "04:12", sas: "Код безпеки", match: "Збігається", nomatch: "Не збігається", dev: "Пристрій співрозмовника підтверджено", mic: "Мікрофон", spk: "Динамік", end: "Завершити",
+      m1: "Чернетку договору надіслала", m2: "Дякую, гляну до вечора", file: "Договір_v3.pdf", size: "2,4 МБ", m3: "Підписуємо о 15:00?", m4: "Так, підтверджую", read: "прочитано", input: "Повідомлення", exp: "12 днів",
+      secT: "Безпека розмови", lvl: "Співрозмовника звірено", lvlD: "9 листопада", verify: "Подзвонити і звірити код", disT: "Автовидалення", dis1: "Прочитані", dis1v: "12 днів", dis2: "Непрочитані", dis2v: "24 дні", dis3: "Де видаляти", dis3v: "З обох боків",
+      lockT: "Введіть PIN", wipe: "Видалити всі дані",
+      cT: "Контакти", online: "у мережі", ago: "був 12 хв тому", c: [["Олена Коваль", "1024", "юристи"], ["Андрій Мельник", "1031", "партнери"], ["Ірина Бондар", "1040", "фінанси"], ["Тарас Шевчук", "1052", "юристи"]],
+    },
+    fEye: "Усе в одному",
+    fH: "Функції <em>SCVPPhone.</em>",
+    feats: [
+      ["Push без змісту", "У сповіщенні про повідомлення немає ні тексту, ні відправника."],
+      ["Один дзвінок за раз", "Другий вхідний під час розмови отримує «зайнято» — поточна не обривається."],
+      ["Кілька телефонів", "Дзвінок іде на той, що підключився останнім; чат — на всі."],
+      ["Дозволені типи файлів", "Інші файли не завантажуються — лише назва й розмір. Вміст звіряється з розширенням."],
+      ["Буфер обміну", "На iPhone скопійований текст очищується через 2 хвилини."],
+      ["Новий пристрій у вашому акаунті", "Сповіщення й плашка: «Це я» — або негайно скажіть адміністратору."],
+      ["Видалити всі дані", "Застосунок стає як щойно встановлений; сервер звільняє місце в ліцензії."],
+      ["Вихід з акаунта", "Push-токен видаляється, розмови лишаються на телефоні зашифрованими."],
+    ],
+  },
+  en: {
+    title: "SCVPPhone",
+    desc: "SCVPPhone — the iOS and Android app: secure one-to-one calls and chat with files, a security code, verification of the other device, an app PIN, enhanced protection and a wipe PIN.",
+    eyebrow: "The app",
+    h1: "SCVPPhone — <em>secure work communication on a smartphone.</em>",
+    lead: "The employee app for iOS and Android. No encryption settings and no choice between “protected or not”: it is always protected.",
+    plat: [["iOS", "16.6 and later"], ["Android", "8.0 and later"]],
+    chapters: [
+      ["Calls", "End-to-end encrypted calls with counterpart verification.", "Incoming calls arrive even with the app closed: the system call screen on iPhone, a full-screen notification on Android. The screen shows a four-character security code and the status of the other device. The microphone opens once that device is verified."],
+      ["Messages", "Conversations that are not stored on a server.", "One-to-one conversations with replies, editing and delete-for-everyone. Files of up to 100 MB are encrypted on the phone. Without a connection, a message waits in the queue and goes out on its own."],
+      ["Conversation security", "A trust level for every contact.", "A security level for every contact: not verified, verified with a date, the contact’s new device. “Call and verify the code” makes the keys trusted. Disappearing messages are set separately for read and unread."],
+      ["App lock", "Protection against loss or coercion.", "A separate app PIN, biometrics, lock on backgrounding. The wipe PIN silently erases everything if you are forced to unlock. No automatic wipe after failed attempts — by design."],
+      ["Contacts", "A closed company directory.", "A directory of colleagues with tags and presence: “online” or “last seen N min ago”. The administrator decides whether everyone sees everyone, or only people added by number."],
+    ],
+    scr: {
+      name: "Olena Koval", num: "1024", time: "04:12", sas: "Security code", match: "Matches", nomatch: "Doesn’t match", dev: "Contact’s device verified", mic: "Mic", spk: "Speaker", end: "End",
+      m1: "I’ve sent the draft contract", m2: "Thanks, I’ll look tonight", file: "Contract_v3.pdf", size: "2.4 MB", m3: "Signing at 3 pm?", m4: "Yes, confirmed", read: "read", input: "Message", exp: "12 days",
+      secT: "Conversation security", lvl: "Contact verified", lvlD: "9 November", verify: "Call and verify the code", disT: "Disappearing messages", dis1: "Read", dis1v: "12 days", dis2: "Unread", dis2v: "24 days", dis3: "Where to delete", dis3v: "Both sides",
+      lockT: "Enter PIN", wipe: "Delete all data",
+      cT: "Contacts", online: "online", ago: "last seen 12 min ago", c: [["Olena Koval", "1024", "legal"], ["Andrii Melnyk", "1031", "partners"], ["Iryna Bondar", "1040", "finance"], ["Taras Shevchuk", "1052", "legal"]],
+    },
+    fEye: "All in one",
+    fH: "<em>SCVPPhone</em> features.",
+    feats: [
+      ["Push without content", "A message notification carries neither text nor sender."],
+      ["One call at a time", "A second incoming call during a conversation gets “busy” — the current one continues."],
+      ["Several phones", "A call goes to the one that connected last; chat goes to all of them."],
+      ["Allowed file types", "Other files aren’t downloaded — only name and size. Content is checked against the extension."],
+      ["Clipboard", "On iPhone, copied text is cleared after 2 minutes."],
+      ["A new device in your account", "A notification and a banner: “It’s me” — or tell the administrator at once."],
+      ["Delete all data", "The app becomes freshly installed; the server frees the licence seat."],
+      ["Sign out", "The push token is removed; conversations stay encrypted on the phone."],
+    ],
+  },
+}[lang];
+const s = T.scr;
+---
+<Base lang={lang} slug="app" title={T.title} description={T.desc}>
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="03 / 06">
+    <div class="plat ph-plat">
+      {T.plat.map(([k, v]) => <div><span class="plat__k">{k}</span><span class="small">{v}</span></div>)}
+    </div>
+  </PageHero>
+
+  <section class="story" data-story>
+    <div class="wrap story__grid">
+      <div class="story__text">
+        {T.chapters.map(([eye, h, p], i) => (
+          <article class="chap" data-chap={i}>
+            <p class="eyebrow"><span class="num">0{i + 1}</span>&nbsp;&nbsp;{eye}</p>
+            <h2 class="h2">{h}</h2>
+            <p class="body">{p}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="story__device" aria-hidden="true">
+        <div class="device" data-device data-screen="0">
+          <div class="device__island"></div>
+          <div class="device__glare"></div>
+
+          <!-- 0: дзвінок -->
+          <div class="scr scr--call" data-scr="0">
+            {APP_SCREENS.call && <img class="scr__img" src={APP_SCREENS.call} alt="" loading="lazy" />}
+            <div class="call__ava">{s.name.split(" ").map((w) => w[0]).join("")}</div>
+            <p class="call__name">{s.name}</p>
+            <p class="call__meta mono">{s.num} · {s.time}</p>
+            <div class="call__sas"><p class="mono">{s.sas}</p><div><b>7K</b><b>Q3</b></div></div>
+            <p class="call__dev"><i></i>{s.dev}</p>
+            <div class="call__btns">
+              <span><i class="ic ic--mic"></i>{s.mic}</span>
+              <span><i class="ic ic--spk"></i>{s.spk}</span>
+              <span class="end"><i class="ic ic--end"></i>{s.end}</span>
+            </div>
+          </div>
+
+          <!-- 1: чат -->
+          <div class="scr scr--chat" data-scr="1">
+            {APP_SCREENS.chat && <img class="scr__img" src={APP_SCREENS.chat} alt="" loading="lazy" />}
+            <div class="chat__hdr"><span class="chat__ava">{s.name.split(" ").map((w) => w[0]).join("")}</span><div><p>{s.name}</p><p class="mono">{s.exp} · E2E</p></div><i class="shield"></i></div>
+            <div class="chat__body">
+              <p class="b b--in">{s.m1}</p>
+              <div class="b b--in b--file"><i></i><div><p>{s.file}</p><p class="mono">{s.size}</p></div></div>
+              <p class="b b--out">{s.m2}</p>
+              <p class="b b--in">{s.m3}</p>
+              <p class="b b--out">{s.m4}<span class="mono">✓✓ {s.read}</span></p>
+            </div>
+            <div class="chat__input"><span>{s.input}</span><i></i></div>
+          </div>
+
+          <!-- 2: безпека розмови -->
+          <div class="scr scr--sec" data-scr="2">
+            {APP_SCREENS.security && <img class="scr__img" src={APP_SCREENS.security} alt="" loading="lazy" />}
+            <p class="sec__t">{s.secT}</p>
+            <div class="sec__lvl"><i></i><div><p>{s.lvl}</p><p class="mono">{s.lvlD}</p></div></div>
+            <span class="sec__btn">{s.verify}</span>
+            <p class="sec__sub mono">{s.disT}</p>
+            <div class="sec__row"><span>{s.dis1}</span><b>{s.dis1v}</b></div>
+            <div class="sec__row"><span>{s.dis2}</span><b>{s.dis2v}</b></div>
+            <div class="sec__row"><span>{s.dis3}</span><b>{s.dis3v}</b></div>
+          </div>
+
+          <!-- 3: блокування -->
+          <div class="scr scr--lock" data-scr="3">
+            {APP_SCREENS.lock && <img class="scr__img" src={APP_SCREENS.lock} alt="" loading="lazy" />}
+            <div class="lock__logo"></div>
+            <p class="lock__t">{s.lockT}</p>
+            <div class="lock__dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="lock__pad">{["1","2","3","4","5","6","7","8","9","","0","⌫"].map((k) => <span>{k}</span>)}</div>
+            <p class="lock__wipe">{s.wipe}</p>
+          </div>
+
+          <!-- 4: контакти -->
+          <div class="scr scr--contacts" data-scr="4">
+            {APP_SCREENS.contacts && <img class="scr__img" src={APP_SCREENS.contacts} alt="" loading="lazy" />}
+            <p class="sec__t">{s.cT}</p>
+            <div class="ct__search"></div>
+            {s.c.map(([n, num, tag], i) => (
+              <div class="ct"><span class="chat__ava">{n.split(" ").map((w) => w[0]).join("")}<i class:list={{ on: i % 2 === 0 }}></i></span><div><p>{n}</p><p class="mono">{num} · {i % 2 === 0 ? s.online : s.ago}</p></div><em>{tag}</em></div>
+            ))}
+          </div>
+        </div>
+        <div class="story__dots">{T.chapters.map((_, i) => <i data-dot={i}></i>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.fEye}</p>
+        <h2 class="h2" data-split set:html={T.fH} />
+      </div>
+      <div class="feats">
+        {T.feats.map(([h, p]) => <div class="card feat" data-reveal><h3 class="h4">{h}</h3><p class="body">{p}</p></div>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { ScrollTrigger } from "../scripts/site";
+  const device = document.querySelector<HTMLElement>("[data-device]");
+  const chaps = [...document.querySelectorAll<HTMLElement>("[data-chap]")];
+  const dots = [...document.querySelectorAll<HTMLElement>("[data-dot]")];
+  const set = (i: number) => {
+    if (!device) return;
+    device.dataset.screen = String(i);
+    chaps.forEach((c, k) => c.classList.toggle("is-on", k === i));
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+  };
+  set(0);
+  chaps.forEach((c, i) =>
+    ScrollTrigger.create({ trigger: c, start: "top 60%", end: "bottom 60%", onToggle: (self) => self.isActive && set(i) }),
+  );
+</script>
+
+<style>
+  .plat { display: flex; gap: 40px; margin-top: 8px; }
+  .plat div { display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid var(--line-strong); min-width: 140px; }
+  .plat__k { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: 1.6rem; line-height: 1; }
+
+  .story { position: relative; }
+  .story__grid { display: grid; gap: 0; }
+  .story__text { display: grid; }
+  .chap { min-height: 72vh; display: grid; align-content: center; gap: 24px; padding-block: 60px; opacity: 0.25; transition: opacity 0.7s var(--ease); }
+  .chap.is-on { opacity: 1; }
+  .chap .h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); max-width: 14ch; }
+  .chap .body { max-width: 50ch; font-size: 1.02rem; }
+  .story__device { position: sticky; top: calc(var(--header-h) + 8px); height: min(76vh, 700px); display: grid; place-items: center; z-index: 2; order: -1; }
+  .story__dots { position: absolute; right: 0; top: 50%; display: grid; gap: 10px; transform: translateY(-50%); }
+  .story__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); transition: background 0.4s, transform 0.4s; }
+  .story__dots i.on { background: var(--sage-bright); transform: scale(1.4); }
+
+  .device { position: relative; height: 100%; max-height: 640px; aspect-ratio: 9 / 19.2; border-radius: 48px; padding: 14px; background: linear-gradient(145deg, #2a332d, #121815 40%, #1d2520); box-shadow: 0 0 0 1px rgba(214,226,208,.12), 0 60px 120px -40px rgba(0,0,0,.85), 0 0 120px -40px rgba(168,181,160,.25); }
+  .device__island { position: absolute; z-index: 5; top: 26px; left: 50%; width: 30%; height: 24px; margin-left: -15%; border-radius: 3px; background: #000; }
+  .device__glare { position: absolute; inset: 14px; z-index: 4; border-radius: 36px; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.07), transparent 35%); }
+  .scr { position: absolute; inset: 14px; border-radius: 36px; background: #0c110e; padding: 62px 18px 22px; display: flex; flex-direction: column; overflow: hidden; opacity: 0; transform: scale(0.97); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); font-size: 12px; }
+  [data-screen="0"] [data-scr="0"], [data-screen="1"] [data-scr="1"], [data-screen="2"] [data-scr="2"], [data-screen="3"] [data-scr="3"], [data-screen="4"] [data-scr="4"] { opacity: 1; transform: none; }
+  .mono { font-family: var(--font-mono); }
+  .scr__img { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
+
+  /* дзвінок */
+  .scr--call { align-items: center; text-align: center; background: radial-gradient(ellipse at 50% 0%, rgba(168,181,160,.18), transparent 60%), #0c110e; }
+  .call__ava { width: 76px; height: 76px; margin-top: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: 1.8rem; color: var(--sage-bright); box-shadow: 0 0 0 8px rgba(168,181,160,.06), 0 0 0 18px rgba(168,181,160,.03); }
+  .call__name { margin-top: 18px; font-size: 1.15rem; font-weight: 500; }
+  .call__meta { margin-top: 4px; font-size: 0.7rem; color: var(--ink-subtle); }
+  .call__sas { margin-top: 30px; display: grid; gap: 10px; }
+  .call__sas p { font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-subtle); }
+  .call__sas div { display: flex; gap: 8px; justify-content: center; }
+  .call__sas b { font-family: var(--font-mono); font-weight: 400; font-size: 1.7rem; letter-spacing: 0.1em; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 12px; }
+  .call__dev { margin-top: 16px; display: inline-flex; align-items: center; gap: 7px; font-size: 0.68rem; color: var(--ok); }
+  .call__dev i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  .call__btns { margin-top: auto; width: 100%; display: flex; justify-content: space-around; font-size: 0.6rem; color: var(--ink-muted); }
+  .call__btns span { display: grid; justify-items: center; gap: 8px; }
+  .ic { width: 50px; height: 50px; border-radius: 50%; background: var(--surface-3); position: relative; }
+  .ic::after { content: ""; position: absolute; inset: 18px; border-radius: 4px; border: 1.5px solid var(--ink-muted); }
+  .ic--mic::after { inset: 15px 20px; border-radius: 6px; }
+  .ic--end { background: var(--danger); }
+  .ic--end::after { inset: 22px 15px; border-color: #fff; border-radius: 6px 6px 2px 2px; border-bottom: 0; }
+
+  /* чат */
+  .scr--chat { padding: 54px 0 0; }
+  .chat__hdr { display: flex; align-items: center; gap: 10px; padding: 8px 14px 12px; border-bottom: 1px solid var(--line); }
+  .chat__hdr p:first-child { font-size: 0.82rem; font-weight: 500; }
+  .chat__hdr p.mono { font-size: 0.56rem; color: var(--sage); letter-spacing: 0.06em; }
+  .chat__ava { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); font-size: 0.66rem; color: var(--sage-bright); }
+  .chat__ava i { position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--ink-subtle); border: 2px solid #0c110e; }
+  .chat__ava i.on { background: var(--ok); }
+  .shield { margin-left: auto; width: 14px; height: 16px; border: 1.5px solid var(--sage); border-radius: 3px 3px 8px 8px; }
+  .chat__body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px; justify-content: flex-end; }
+  .b { max-width: 78%; padding: 8px 11px; border-radius: 14px; font-size: 0.74rem; line-height: 1.4; }
+  .b--in { align-self: flex-start; background: var(--surface-3); border-bottom-left-radius: 4px; }
+  .b--out { align-self: flex-end; background: var(--sage); color: #0d130f; border-bottom-right-radius: 4px; display: grid; }
+  .b--out span { font-size: 0.5rem; opacity: 0.6; justify-self: end; margin-top: 2px; }
+  .b--file { display: flex; gap: 9px; align-items: center; }
+  .b--file i { width: 26px; height: 32px; border-radius: 4px; border: 1px solid var(--sage); background: rgba(168,181,160,.1); flex: none; }
+  .b--file .mono { font-size: 0.56rem; color: var(--ink-subtle); }
+  .chat__input { display: flex; align-items: center; justify-content: space-between; margin: 0 12px 16px; padding: 10px 14px; border-radius: 3px; border: 1px solid var(--line-strong); color: var(--ink-subtle); font-size: 0.72rem; }
+  .chat__input i { width: 22px; height: 22px; border-radius: 50%; background: var(--sage); }
+
+  /* безпека розмови */
+  .sec__t { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: 1.5rem; margin: 6px 0 16px; }
+  .sec__lvl { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; border: 1px solid rgba(143,196,155,.35); background: rgba(143,196,155,.06); }
+  .sec__lvl i { width: 30px; height: 34px; flex: none; border: 1.5px solid var(--ok); border-radius: 4px 4px 14px 14px; }
+  .sec__lvl p:first-child { font-size: 0.8rem; color: var(--ok); }
+  .sec__lvl p.mono { font-size: 0.58rem; color: var(--ink-subtle); }
+  .sec__btn { margin-top: 12px; display: block; text-align: center; padding: 11px; border-radius: 3px; background: var(--ink); color: var(--bg); font-size: 0.74rem; font-weight: 520; }
+  .sec__sub { margin-top: 24px; margin-bottom: 4px; font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-subtle); }
+  .sec__row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.76rem; color: var(--ink-muted); }
+  .sec__row b { font-weight: 500; color: var(--ink); }
+
+  /* блокування */
+  .scr--lock { align-items: center; }
+  .lock__logo { width: 44px; height: 44px; margin-top: 30px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-2); }
+  .lock__t { margin-top: 18px; font-size: 0.9rem; }
+  .lock__dots { display: flex; gap: 12px; margin-top: 18px; }
+  .lock__dots i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--ink-muted); }
+  .lock__dots i.on { background: var(--ink); border-color: var(--ink); }
+  .lock__pad { margin-top: auto; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; justify-items: center; }
+  .lock__pad span { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; font-weight: 300; background: rgba(239,238,233,.05); }
+  .lock__pad span:empty { background: none; }
+  .lock__wipe { margin-top: 16px; font-size: 0.66rem; color: var(--danger); }
+
+  /* контакти */
+  .ct__search { height: 34px; border-radius: 10px; background: var(--surface-2); margin-bottom: 8px; }
+  .ct { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .ct p:first-child { font-size: 0.8rem; }
+  .ct p.mono { font-size: 0.56rem; color: var(--ink-subtle); }
+  .ct em { margin-left: auto; font-style: normal; font-size: 0.56rem; padding: 3px 8px; border-radius: 3px; border: 1px solid var(--line-strong); color: var(--ink-muted); }
+
+  .feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .feat { display: grid; gap: 10px; align-content: start; padding: 26px; }
+
+  @media (max-width: 999px) {
+    .story__device { height: 54vh; top: calc(var(--header-h) - 6px); background: linear-gradient(var(--bg) 85%, transparent); padding-bottom: 10px; }
+    .device { border-radius: 36px; padding: 10px; }
+    .scr { inset: 10px; border-radius: 28px; transform: none; font-size: 10px; zoom: 0.78; }
+    .chap { min-height: 60vh; padding-block: 30px; }
+    .story__dots { display: none; }
+  }
+  @media (min-width: 1000px) {
+    .story__grid { grid-template-columns: 1fr 1fr; gap: 64px; }
+    .story__device { order: 0; top: calc(var(--header-h) + (100vh - var(--header-h) - min(76vh, 700px)) / 2); }
+  }
+</style>

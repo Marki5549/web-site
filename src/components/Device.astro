@@ -1,0 +1,11 @@
+---
+// Рамка телефона. Якщо задано src — показує скриншот, інакше — вміст слоту (намальований екран).
+interface Props { src?: string; alt?: string; class?: string }
+const { src, alt = "", class: cls } = Astro.props;
+---
+<div class:list={["device", cls]}>
+  <div class="device__island"></div>
+  <div class="device__screen">
+    {src ? <img src={src} alt={alt} loading="lazy" decoding="async" /> : <slot />}
+  </div>
+</div>

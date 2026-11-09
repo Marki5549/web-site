@@ -1,0 +1,30 @@
+---
+// Завершальний блок на кожній сторінці: веде на форму заявки.
+import Arrow from "./Arrow.astro";
+import { href, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = {
+  uk: { eye: "Демонстрація", h: "Оцініть SCVP <em>на пристроях вашої команди.</em>", p: "30 хвилин: захищений дзвінок зі звіркою коду безпеки, обмін файлами, відкликання і віддалене стирання пристрою в реальному часі. Для служби безпеки — технічний бриф з архітектурою та моделлю загроз.", b: "Запросити демо", s: "Технічні деталі" },
+  en: { eye: "Demonstration", h: "Evaluate SCVP <em>on your team’s devices.</em>", p: "30 minutes: a secure call with security-code verification, file exchange, live device revocation and remote wipe. For your security team — a technical brief with the architecture and threat model.", b: "Request a demo", s: "Technical details" },
+}[lang];
+---
+<section class="cta">
+  <div class="gridlines"></div>
+  <div class="glow" style="width:760px;height:460px;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+  <div class="wrap cta__in">
+    <p class="eyebrow" data-reveal>{t.eye}</p>
+    <h2 class="h2" data-split set:html={t.h} />
+    <p class="lead" data-reveal>{t.p}</p>
+    <div class="cta__btns" data-reveal>
+      <a class="btn" href={href(lang, "contact")} data-magnetic data-umami-event="cta-demo" data-umami-event-place="band">{t.b}<Arrow /></a>
+      <a class="btn btn--ghost" href={href(lang, "security")}>{t.s}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .cta { position: relative; padding-block: clamp(100px, 13vw, 180px); overflow: hidden; border-top: 1px solid var(--line); }
+  .cta__in { position: relative; display: grid; justify-items: center; text-align: center; gap: 24px; }
+  .cta__in .h2 { max-width: 20ch; font-size: clamp(2.1rem, 5vw, 4.4rem); }
+  .cta__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
+</style>

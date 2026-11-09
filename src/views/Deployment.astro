@@ -1,0 +1,192 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import type { Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const T = {
+  uk: {
+    title: "Розгортання",
+    desc: "Як розгортається SCVP: окремий сервер для кожної компанії, моделі Hosted і Sovereign, ліцензія за кількістю пристроїв і шлях від нуля до першого дзвінка.",
+    eyebrow: "Розгортання",
+    h1: "Окремий сервер <em>для кожної компанії.</em>",
+    lead: "Жодної спільної хмари з чужими компаніями. Ваш сервер обслуговує лише вашу команду — у нас або у вас.",
+    cEye: "Моделі",
+    cH: "Моделі розгортання: <em>Hosted і Sovereign.</em>",
+    cols: ["", "Hosted", "Sovereign"],
+    rows: [
+      ["Хто тримає сервер", "ми", "ви"],
+      ["Доступ до змісту розмов", "ні — ключів на сервері немає", "ні — ключів на сервері немає"],
+      ["Технічний доступ до сервера", "постачальник", "лише ваші адміністратори"],
+      ["Входи на сервер", "видно в журналі й Telegram", "під вашим контролем"],
+      ["Оновлення й підтримка", "забезпечує постачальник", "за домовленістю"],
+      ["Старт", "найшвидший", "потребує вашої інфраструктури"],
+    ],
+    oEye: "Архітектурне правило",
+    oH: "Одна компанія — <em>один сервер.</em>",
+    oP: "Це не тарифна опція, а принцип. Номер користувача унікальний лише всередині компанії, а облікові записи, реєстр підключень і push на сервері спільні. Тож дві компанії на одному сервері могли б перетнутися — ми цього не допускаємо. Навіть демо для App Store і Google Play живе на окремому сервері.",
+    oList: [["Ізоляція", "ваші дані не сусідять з чужими"], ["Історії немає", "лише черга недоставленого, до 7 днів"], ["Ліцензія", "за кількістю одночасно активних телефонів"]],
+    tEye: "Старт",
+    tH: "Підключення компанії: <em>сім кроків.</em>",
+    steps: [
+      ["Компанія", "Постачальник створює компанію: назву, ідентифікатор для входу і ліміт пристроїв."],
+      ["Адміністратор", "Адміністратор компанії отримує одноразове посилання (діє 24 години)."],
+      ["Портал", "Задає пароль від 12 символів і вмикає двофакторну автентифікацію."],
+      ["Користувачі", "Створює співробітників: ім'я, внутрішній номер, пароль для застосунку. Портал показує «Дані для входу»."],
+      ["Застосунок", "Співробітник встановлює SCVPPhone і входить. Застосунок показує код підтвердження."],
+      ["Підтвердження", "Адміністратор вводить код у порталі. Сервер перевіряє збіг."],
+      ["Перший дзвінок", "Співробітник входить ще раз — і може дзвонити та писати колегам."],
+    ],
+    lEye: "Ліцензія",
+    lH: "Ліцензування <em>за активними пристроями.</em>",
+    lP: "Місце в ліцензії займає лише підтверджений пристрій, дані якого не стерто. Відкликані й стерті — не рахуються. Ліміт бачить і адміністратор у порталі.",
+  },
+  en: {
+    title: "Deployment",
+    desc: "How SCVP is deployed: a dedicated server per company, Hosted and Sovereign models, licensing by device count and the path from zero to the first call.",
+    eyebrow: "Deployment",
+    h1: "A dedicated server <em>for every company.</em>",
+    lead: "No shared cloud with other companies. Your server serves only your team — run by us or by you.",
+    cEye: "Models",
+    cH: "Deployment models: <em>Hosted and Sovereign.</em>",
+    cols: ["", "Hosted", "Sovereign"],
+    rows: [
+      ["Who runs the server", "we do", "you do"],
+      ["Access to conversation content", "no — there are no keys on the server", "no — there are no keys on the server"],
+      ["Technical access to the server", "the provider", "your administrators only"],
+      ["Server sign-ins", "visible in the log and Telegram", "under your control"],
+      ["Updates and support", "handled by the provider", "by agreement"],
+      ["Start", "fastest", "needs your infrastructure"],
+    ],
+    oEye: "Architectural rule",
+    oH: "One company — <em>one server.</em>",
+    oP: "Not a pricing option but a principle. A user number is unique only within a company, while accounts, the connection registry and push are shared on a server. Two companies on one server could overlap — we don’t allow it. Even the App Store and Google Play review demo lives on its own server.",
+    oList: [["Isolation", "your data never sits next to someone else’s"], ["No history", "only a queue of undelivered messages, up to 7 days"], ["Licence", "by the number of simultaneously active phones"]],
+    tEye: "Getting started",
+    tH: "Onboarding a company: <em>seven steps.</em>",
+    steps: [
+      ["Company", "The provider creates the company: name, sign-in identifier and device limit."],
+      ["Administrator", "The company administrator receives a one-time link (valid for 24 hours)."],
+      ["Portal", "They set a password of 12+ characters and enable two-factor authentication."],
+      ["Users", "They create employees: name, internal number, app password. The portal shows the “Sign-in details”."],
+      ["App", "The employee installs SCVPPhone and signs in. The app shows an approval code."],
+      ["Approval", "The administrator enters the code in the portal. The server checks the match."],
+      ["First call", "The employee signs in once more — and can call and message colleagues."],
+    ],
+    lEye: "Licence",
+    lH: "Licensing <em>by active devices.</em>",
+    lP: "A licence seat is taken only by an approved device whose data has not been wiped. Revoked and wiped devices don’t count. The administrator sees the limit in the portal.",
+  },
+}[lang];
+---
+<Base lang={lang} slug="deployment" title={T.title} description={T.desc}>
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="05 / 06" />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.cEye}</p>
+        <h2 class="h2" data-split set:html={T.cH} />
+      </div>
+      <div class="cmp" data-reveal>
+        <div class="cmp__row cmp__row--h">{T.cols.map((c, i) => <div class:list={{ k: i > 0 }}>{c}</div>)}</div>
+        {T.rows.map(([a, b, c]) => <div class="cmp__row"><div>{a}</div><div>{b}</div><div>{c}</div></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section one">
+    <div class="wrap one__grid">
+      <div class="one__viz" aria-hidden="true" data-reveal>
+        {[0, 1, 2].map((i) => (
+          <div class={`srvc srvc--${i}`}><div class="srvc__box"><i></i><i></i><i></i></div><div class="srvc__ppl">{Array.from({ length: 6 }).map(() => <b></b>)}</div></div>
+        ))}
+      </div>
+      <div>
+        <p class="eyebrow" data-reveal>{T.oEye}</p>
+        <h2 class="h2" data-split set:html={T.oH} style="margin-top:28px" />
+        <p class="body" data-reveal style="margin-top:28px;max-width:58ch">{T.oP}</p>
+        <dl class="one__list">{T.oList.map(([k, v]) => <div data-reveal><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.tEye}</p>
+        <h2 class="h2" data-split set:html={T.tH} />
+      </div>
+      <ol class="tl" data-tl>
+        <i class="tl__line"><b data-tl-fill></b></i>
+        {T.steps.map(([h, p], i) => (
+          <li class="tl__i" data-tl-i><span class="tl__dot"></span><span class="num">{String(i + 1).padStart(2, "0")}</span><h3 class="h3">{h}</h3><p class="body">{p}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap lic">
+      <div class="lic__n" aria-hidden="true" data-reveal><span data-count="18">18</span><em>/ 25</em></div>
+      <div>
+        <p class="eyebrow" data-reveal>{T.lEye}</p>
+        <h2 class="h2" data-split set:html={T.lH} style="margin-top:28px" />
+        <p class="lead" data-reveal style="margin-top:28px">{T.lP}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from "../scripts/site";
+  const tl = document.querySelector<HTMLElement>("[data-tl]");
+  if (tl && !reduced()) {
+    gsap.fromTo("[data-tl-fill]", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: tl, start: "top 65%", end: "bottom 65%", scrub: 0.4 } });
+    tl.querySelectorAll<HTMLElement>("[data-tl-i]").forEach((li) =>
+      ScrollTrigger.create({ trigger: li, start: "top 65%", onEnter: () => li.classList.add("on"), onLeaveBack: () => li.classList.remove("on") }),
+    );
+  } else tl?.querySelectorAll("[data-tl-i]").forEach((li) => li.classList.add("on"));
+</script>
+
+<style>
+  .cmp { border-top: 1px solid var(--line); }
+  .cmp__row { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); color: var(--ink-muted); font-size: 0.95rem; }
+  .cmp__row > div:first-child { color: var(--ink); }
+  .cmp__row--h { padding-top: 0; }
+  .cmp__row--h .k { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-style: normal; font-size: clamp(1.8rem, 3.4vw, 2.8rem); color: var(--sage-bright); line-height: 1; }
+  @media (max-width: 640px) { .cmp__row { font-size: 0.84rem; gap: 10px; } }
+
+  .one { border-block: 1px solid var(--line); background: var(--bg-2); }
+  .one__grid { display: grid; gap: 64px; align-items: center; }
+  .one__viz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .srvc { display: grid; gap: 16px; justify-items: center; padding: 22px 10px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface); }
+  .srvc__box { width: 64%; display: grid; gap: 6px; }
+  .srvc__box i { height: 14px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--bg); position: relative; }
+  .srvc__box i::after { content: ""; position: absolute; left: 7px; top: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--ok); }
+  .srvc__ppl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .srvc__ppl b { width: 14px; height: 14px; border-radius: 50%; background: var(--sage-deep); }
+  .srvc--1 .srvc__ppl b { background: var(--champagne); opacity: 0.7; }
+  .srvc--2 .srvc__ppl b { background: var(--sage-bright); opacity: 0.6; }
+  .one__list { margin: 36px 0 0; display: grid; }
+  .one__list div { display: grid; grid-template-columns: 140px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .one__list dt { color: var(--ink); }
+  .one__list dd { margin: 0; color: var(--ink-muted); }
+  @media (min-width: 1000px) { .one__grid { grid-template-columns: 0.9fr 1.1fr; gap: 96px; } }
+
+  .tl { position: relative; list-style: none; margin: 0; padding: 0 0 0 44px; display: grid; }
+  .tl__line { position: absolute; left: 7px; top: 10px; bottom: 10px; width: 1px; background: var(--line-strong); }
+  .tl__line b { position: absolute; inset: 0; background: var(--sage-bright); transform-origin: top; transform: scaleY(0); }
+  .tl__i { position: relative; display: grid; gap: 8px; padding: 0 0 52px; opacity: 0.35; transition: opacity 0.6s var(--ease); }
+  .tl__i.on { opacity: 1; }
+  .tl__dot { position: absolute; left: -44px; top: 6px; width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--bg); transition: background 0.5s, border-color 0.5s, box-shadow 0.5s; }
+  .tl__i.on .tl__dot { background: var(--sage-bright); border-color: var(--sage-bright); box-shadow: 0 0 18px var(--sage); }
+  .tl__i .body { max-width: 58ch; }
+  @media (min-width: 1000px) { .tl__i { grid-template-columns: 70px 0.7fr 1.3fr; align-items: baseline; } }
+
+  .lic { display: grid; gap: 48px; align-items: center; }
+  .lic__n { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: clamp(7rem, 20vw, 16rem); line-height: 0.85; color: var(--sage-bright); display: flex; align-items: baseline; gap: 14px; }
+  .lic__n em { font-size: 0.3em; color: var(--ink-subtle); }
+  @media (min-width: 1000px) { .lic { grid-template-columns: 0.8fr 1.2fr; gap: 96px; } }
+</style>

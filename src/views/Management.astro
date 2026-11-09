@@ -1,0 +1,436 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import type { Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const T = {
+  uk: {
+    title: "Керування",
+    desc: "Портал адміністратора SCVP: підтвердження телефонів кодом, відкликання й віддалене стирання, «Тривога», журнал дій із хеш-ланцюгом, сповіщення в Telegram, перевірка шифрування і стан сервера.",
+    eyebrow: "Портал адміністратора",
+    h1: "Централізоване керування <em>користувачами й пристроями.</em>",
+    lead: "Адміністратор вашої компанії керує людьми й телефонами в порталі з обов'язковою 2FA. Кожна дія — в журналі, який не можна непомітно переписати всередині.",
+    nav: ["Огляд", "Користувачі", "Пристрої", "Тривога", "Журнал дій", "Сповіщення", "Перевірка шифрування", "Стан сервера"],
+    tabs: ["Усі", "Очікують", "Активні", "Відкликані"],
+    cols: ["Користувач", "Платформа", "Статус", "Остання активність"],
+    rows: [["Олена Коваль", "iPhone", "ok", "щойно"], ["Андрій Мельник", "Android", "ok", "4 хв тому"], ["Ірина Бондар", "iPhone", "new", "—"], ["Тарас Шевчук", "Android", "rev", "2 дні тому"]],
+    st: { ok: "Активний", new: "Очікує", rev: "Відкликаний" },
+    approve: "Підтвердити",
+    modalT: "Код з екрана телефона",
+    modalP: "Співробітник читає код зі свого екрана. Портал коду не показує.",
+    modalB: "Підтвердити",
+    licence: "Ліцензія",
+    dEye: "Пристрої",
+    dH: "Повний життєвий цикл <em>пристрою.</em>",
+    acts: [
+      ["Підтвердити", "Код з екрана співробітника — сервер перевіряє збіг. Пристрій займає місце в ліцензії."],
+      ["Відкликати", "Доступ втрачено одразу: пароль змінено, з'єднання розірвано, ключі чату цього телефона видалено."],
+      ["Відкликати і стерти", "Те саме плюс команда стерти дані. «Дані стерто» з'являється лише після підтвердження від телефона."],
+      ["Відновити", "Відкликаний пристрій повертається; співробітник входить паролем, без перевстановлення."],
+      ["Режим контактів", "«Усі бачать усіх» або «лише додані за номером». Дозвіл на PIN видалення — теж тут."],
+    ],
+    jEye: "Журнал дій",
+    jH: "Журнал дій <em>з контролем цілісності.</em>",
+    jP: "Кожен запис містить хеш попереднього. Змініть або видаліть будь-який запис усередині ланцюга — перевірка покаже перший зламаний. Номер і хеш запису дублюються в Telegram, тож підміну кінця журналу теж видно.",
+    jTamper: "Змінити запис",
+    jVerify: "Перевірити цілісність",
+    jReset: "Відновити",
+    jOk: "Ланцюг цілий",
+    jBad: "Перший змінений запис",
+    jEntries: [["#507", "Вхід адміністратора"], ["#508", "Пристрій підтверджено"], ["#509", "Змінено мітки"], ["#510", "Пристрій відкликано"], ["#511", "Стирання підтверджено"]],
+    jNote: "Межа: видалення останніх записів або перерахунок усього ланцюга людиною з повним доступом до сервера ланцюг сам не виявить — для цього копія в Telegram.",
+    tEye: "Сповіщення",
+    tH: "Сповіщення про події <em>в Telegram.</em>",
+    tP: "Власний бот клієнта, токен зберігається зашифрованим. Наскрізний номер у кожному повідомленні: пропуск видно одразу. Сторож повідомить, якщо сервер замовк.",
+    tMsgs: [["Пристрій очікує підтвердження", "Ірина Бондар · iPhone 15", "#512 · a1b2c3d4e5f6"], ["Пристрій відкликано", "Тарас Шевчук · Android", "#513 · 9f8e7d6c5b4a"], ["Сертифікат TLS спливає за 13 днів", "chat.", "#514 · 3c2b1a0f9e8d"]],
+    vEye: "Перевірка шифрування",
+    vH: "Перевірка шифрування <em>на реальному трафіку.</em>",
+    vP: "Портал запускає запис трафіку на сервері з фіксованими параметрами — жодних довільних команд з браузера. Результат — звіт або файл для Wireshark.",
+    vOpts: ["Голос", "Сигналізація · 5061", "Чат · 5063"],
+    vDur: ["30 с", "60 с", "2 хв", "5 хв"],
+    vRep: [["ZRTP-рукостискання", "повне"], ["Голос", "випадкові байти"], ["Вхід = вихід сервера", "так"], ["Черга повідомлень", "лише шифротекст LIME"]],
+    sEye: "Стан сервера",
+    sH: "Моніторинг <em>стану сервера.</em>",
+    services: ["Дзвінки", "Медіа", "Бази даних", "Чат", "Кімнати", "Ключі", "Файли", "TURN", "Redis", "Вебсервер", "fail2ban"],
+    res: [["CPU", 18], ["Пам'ять", 42], ["Диск", 27]],
+    up: "Працює",
+    tls: "TLS: 74 дні",
+  },
+  en: {
+    title: "Management",
+    desc: "The SCVP administrator portal: approving phones by code, revocation and remote wipe, Emergency, a hash-chained audit log, Telegram alerts, an encryption check and server status.",
+    eyebrow: "Administrator portal",
+    h1: "Centralised management <em>of users and devices.</em>",
+    lead: "Your company’s administrator manages people and phones in a portal with mandatory 2FA. Every action goes into a log that cannot be silently rewritten inside.",
+    nav: ["Overview", "Users", "Devices", "Emergency", "Audit log", "Notifications", "Encryption check", "Server status"],
+    tabs: ["All", "Pending", "Active", "Revoked"],
+    cols: ["User", "Platform", "Status", "Last activity"],
+    rows: [["Olena Koval", "iPhone", "ok", "just now"], ["Andrii Melnyk", "Android", "ok", "4 min ago"], ["Iryna Bondar", "iPhone", "new", "—"], ["Taras Shevchuk", "Android", "rev", "2 days ago"]],
+    st: { ok: "Active", new: "Pending", rev: "Revoked" },
+    approve: "Approve",
+    modalT: "Code from the phone’s screen",
+    modalP: "The employee reads the code from their screen. The portal never shows it.",
+    modalB: "Approve",
+    licence: "Licence",
+    dEye: "Devices",
+    dH: "The full device <em>lifecycle.</em>",
+    acts: [
+      ["Approve", "The code from the employee’s screen — the server checks the match. The device takes a licence seat."],
+      ["Revoke", "Access is lost at once: password rotated, connections dropped, this phone’s chat keys deleted."],
+      ["Revoke and wipe", "The same plus a wipe command. “Data wiped” appears only after the phone itself confirms."],
+      ["Restore", "A revoked device returns; the employee signs in with the password, no reinstall."],
+      ["Contact mode", "“Everyone sees everyone” or “only those added by number”. The wipe-PIN permission lives here too."],
+    ],
+    jEye: "Audit log",
+    jH: "An audit log <em>with integrity control.</em>",
+    jP: "Each entry carries the hash of the previous one. Change or delete any entry inside the chain and verification shows the first broken one. Entry numbers and hashes are mirrored to Telegram, so a cut-off end shows up too.",
+    jTamper: "Alter an entry",
+    jVerify: "Verify integrity",
+    jReset: "Restore",
+    jOk: "Chain intact",
+    jBad: "First altered entry",
+    jEntries: [["#507", "Administrator sign-in"], ["#508", "Device approved"], ["#509", "Tags changed"], ["#510", "Device revoked"], ["#511", "Wipe confirmed"]],
+    jNote: "Limit: deleting the latest entries, or recomputing the whole chain by someone with full server access, is not detected by the chain itself — that is what the Telegram copy is for.",
+    tEye: "Notifications",
+    tH: "Event notifications <em>in Telegram.</em>",
+    tP: "The client’s own bot; the token is stored encrypted. A running number in every message makes a gap visible at once. A watchdog alerts you if the server goes silent.",
+    tMsgs: [["Device awaiting approval", "Iryna Bondar · iPhone 15", "#512 · a1b2c3d4e5f6"], ["Device revoked", "Taras Shevchuk · Android", "#513 · 9f8e7d6c5b4a"], ["TLS certificate expires in 13 days", "chat.", "#514 · 3c2b1a0f9e8d"]],
+    vEye: "Encryption check",
+    vH: "Encryption check <em>on real traffic.</em>",
+    vP: "The portal starts a traffic capture on the server with fixed parameters — no arbitrary commands from the browser. The result is a report or a file for Wireshark.",
+    vOpts: ["Voice", "Signalling · 5061", "Chat · 5063"],
+    vDur: ["30 s", "60 s", "2 min", "5 min"],
+    vRep: [["ZRTP handshake", "complete"], ["Voice", "random bytes"], ["Server in = out", "yes"], ["Message queue", "LIME ciphertext only"]],
+    sEye: "Server status",
+    sH: "Server <em>status monitoring.</em>",
+    services: ["Calls", "Media", "Databases", "Chat", "Rooms", "Keys", "Files", "TURN", "Redis", "Web server", "fail2ban"],
+    res: [["CPU", 18], ["Memory", 42], ["Disk", 27]],
+    up: "Up",
+    tls: "TLS: 74 days",
+  },
+}[lang];
+---
+<Base lang={lang} slug="management" title={T.title} description={T.desc}>
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="04 / 06" />
+
+  <!-- Макет порталу -->
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="portal" data-portal data-reveal aria-hidden="true">
+        <div class="portal__chrome"><i></i><i></i><i></i><span class="mono">portal.your-company</span></div>
+        <div class="portal__body">
+          <aside class="portal__side">
+            <p class="portal__brand">SCVP</p>
+            {T.nav.map((n, i) => <span class:list={{ on: i === 2, danger: i === 3 }}>{n}</span>)}
+            <div class="portal__lic"><p class="mono">{T.licence}</p><p><b data-lic>2</b> / 25</p><div><i data-lic-bar style="width:8%"></i></div></div>
+          </aside>
+          <div class="portal__main">
+            <div class="portal__tabs">{T.tabs.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}</div>
+            <div class="portal__table">
+              <div class="pr pr--h">{T.cols.map((c) => <span>{c}</span>)}<span></span></div>
+              {T.rows.map(([n, p, s, a]) => (
+                <div class:list={["pr", { "pr--new": s === "new" }]} data-row={s}>
+                  <span class="pr__u"><i>{n.split(" ").map((w) => w[0]).join("")}</i>{n}</span>
+                  <span>{p}</span>
+                  <span><em class={`st st--${s}`} data-st>{T.st[s as "ok"]}</em></span>
+                  <span class="pr__a">{a}</span>
+                  <span>{s === "new" && <b class="pr__btn" data-approve>{T.approve}</b>}</span>
+                </div>
+              ))}
+            </div>
+            <div class="modal" data-modal>
+              <p class="modal__t">{T.modalT}</p>
+              <p class="modal__p">{T.modalP}</p>
+              <div class="modal__code mono"><span data-code></span><i class="caret"></i></div>
+              <span class="modal__b">{T.modalB}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Дії з пристроями -->
+  <section class="section">
+    <div class="wrap acts__grid">
+      <div class="head" style="margin:0">
+        <p class="eyebrow" data-reveal>{T.dEye}</p>
+        <h2 class="h2" data-split set:html={T.dH} />
+      </div>
+      <ol class="acts">
+        {T.acts.map(([h, p], i) => <li data-reveal><span class="num">0{i + 1}</span><h3 class="h3">{h}</h3><p class="body">{p}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Хеш-ланцюг -->
+  <section class="section chain" data-chain>
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.jEye}</p>
+        <h2 class="h2" data-split set:html={T.jH} />
+        <p class="lead" data-reveal>{T.jP}</p>
+      </div>
+      <div class="chain__row" data-reveal>
+        {T.jEntries.map(([n, e], i) => (
+          <div class="blk" data-blk={i}>
+            <p class="blk__n mono">{n}</p>
+            <p class="blk__e" data-blk-e>{e}</p>
+            <p class="blk__h mono"><span>prev</span><b data-prev></b></p>
+            <p class="blk__h mono"><span>hash</span><b data-hash></b></p>
+          </div>
+        ))}
+      </div>
+      <div class="chain__ctrl" data-reveal>
+        <button class="btn btn--ghost btn--small" type="button" data-tamper data-umami-event="chain-tamper">{T.jTamper}</button>
+        <button class="btn btn--small" type="button" data-verify>{T.jVerify}</button>
+        <button class="link chain__reset" type="button" data-reset>{T.jReset}</button>
+        <p class="chain__res" data-res aria-live="polite" data-ok={T.jOk} data-bad={T.jBad}></p>
+      </div>
+      <p class="small" style="margin-top:28px;max-width:70ch" data-reveal>{T.jNote}</p>
+    </div>
+  </section>
+
+  <!-- Telegram + Перевірка шифрування -->
+  <section class="section">
+    <div class="wrap duo">
+      <div class="duo__col">
+        <p class="eyebrow" data-reveal>{T.tEye}</p>
+        <h2 class="h2 duo__h" data-split set:html={T.tH} />
+        <p class="body" data-reveal>{T.tP}</p>
+        <div class="tg card" data-reveal aria-hidden="true">
+          <div class="tg__hdr"><i></i><div><p>SCVP · Alerts</p><p class="mono">bot</p></div></div>
+          {T.tMsgs.map(([h, s, j], i) => (
+            <div class="tg__msg" style={`--i:${i}`}><p class="tg__h">{h}</p><p class="tg__s">{s}</p><p class="tg__j mono">{lang === "uk" ? "Журнал" : "Log"}: {j}</p></div>
+          ))}
+        </div>
+      </div>
+      <div class="duo__col">
+        <p class="eyebrow" data-reveal>{T.vEye}</p>
+        <h2 class="h2 duo__h" data-split set:html={T.vH} />
+        <p class="body" data-reveal>{T.vP}</p>
+        <div class="vc card" data-reveal aria-hidden="true">
+          <div class="vc__opts">{T.vOpts.map((o, i) => <span class:list={{ on: i !== 1 }}><i></i>{o}</span>)}</div>
+          <div class="vc__dur">{T.vDur.map((d, i) => <span class:list={{ on: i === 1 }}>{d}</span>)}</div>
+          <div class="vc__wave">{Array.from({ length: 48 }).map((_, k) => <i style={`--k:${k}`}></i>)}</div>
+          <div class="vc__rep">{T.vRep.map(([k, v]) => <p><span>{k}</span><b>{v}</b></p>)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Стан сервера -->
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.sEye}</p>
+        <h2 class="h2" data-split set:html={T.sH} />
+      </div>
+      <div class="srv card" data-reveal aria-hidden="true">
+        <div class="srv__svc">{T.services.map((s, i) => <span style={`--i:${i}`}><i></i>{s}</span>)}</div>
+        <div class="srv__res">
+          {T.res.map(([k, v]) => <div><p><span>{k}</span><b class="mono">{v}%</b></p><div class="bar"><i style={`--v:${v}%`}></i></div></div>)}
+          <div><p><span>TLS</span><b class="mono">{T.tls}</b></p><div class="bar"><i style="--v:80%"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from "../scripts/site";
+
+  /* Демонстрація підтвердження пристрою */
+  const portal = document.querySelector<HTMLElement>("[data-portal]");
+  if (portal) {
+    const modal = portal.querySelector<HTMLElement>("[data-modal]")!;
+    const code = portal.querySelector<HTMLElement>("[data-code]")!;
+    const row = portal.querySelector<HTMLElement>('[data-row="new"]')!;
+    const st = row.querySelector<HTMLElement>("[data-st]")!;
+    const btn = row.querySelector<HTMLElement>("[data-approve]")!;
+    const lic = portal.querySelector<HTMLElement>("[data-lic]")!;
+    const bar = portal.querySelector<HTMLElement>("[data-lic-bar]")!;
+    const okText = portal.querySelector('[data-row="ok"] [data-st]')?.textContent || "";
+    const pendingText = st.textContent || "";
+    const CODE = "K7P-42X";
+    const run = () => {
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.2, delay: 0.6 });
+      tl.call(() => { st.className = "st st--new"; st.textContent = pendingText; btn.style.opacity = "1"; row.classList.add("pr--new"); code.textContent = ""; lic.textContent = "2"; bar.style.width = "8%"; })
+        .call(() => btn.classList.add("press"), [], 0.8)
+        .call(() => { btn.classList.remove("press"); modal.classList.add("open"); }, [], 1.1);
+      CODE.split("").forEach((_, i) => tl.call(() => (code.textContent = CODE.slice(0, i + 1)), [], 1.7 + i * 0.16));
+      tl.call(() => modal.classList.add("ok"), [], 3.2)
+        .call(() => { modal.classList.remove("open", "ok"); st.className = "st st--ok"; st.textContent = okText; btn.style.opacity = "0"; row.classList.remove("pr--new"); lic.textContent = "3"; bar.style.width = "12%"; }, [], 3.9)
+        .to({}, { duration: 2.4 });
+    };
+    if (!reduced()) ScrollTrigger.create({ trigger: portal, start: "top 75%", once: true, onEnter: run });
+  }
+
+  /* Хеш-ланцюг журналу (демонстрація на справжньому SHA-256 у браузері) */
+  const chain = document.querySelector<HTMLElement>("[data-chain]");
+  if (chain) {
+    const blks = [...chain.querySelectorAll<HTMLElement>("[data-blk]")];
+    const res = chain.querySelector<HTMLElement>("[data-res]")!;
+    const original = blks.map((b) => b.querySelector("[data-blk-e]")!.textContent!);
+    const stored: string[] = [];
+    const sha = async (s: string) => {
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+      return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("");
+    };
+    const build = async () => {
+      let prev = "0".repeat(64);
+      for (let i = 0; i < blks.length; i++) {
+        const h = await sha(prev + "|" + original[i]);
+        stored[i] = h;
+        blks[i].querySelector("[data-prev]")!.textContent = prev.slice(0, 10);
+        blks[i].querySelector("[data-hash]")!.textContent = h.slice(0, 10);
+        blks[i].classList.remove("bad", "ok", "tampered");
+        blks[i].querySelector("[data-blk-e]")!.textContent = original[i];
+        prev = h;
+      }
+      res.textContent = "";
+      res.className = "chain__res";
+    };
+    const verify = async () => {
+      let prev = "0".repeat(64);
+      let broken = -1;
+      for (let i = 0; i < blks.length; i++) {
+        const h = await sha(prev + "|" + blks[i].querySelector("[data-blk-e]")!.textContent);
+        if (h !== stored[i] && broken < 0) broken = i;
+        prev = stored[i];
+      }
+      blks.forEach((b, i) => {
+        b.classList.remove("ok", "bad");
+        setTimeout(() => b.classList.add(broken >= 0 && i >= broken ? "bad" : "ok"), i * 140);
+      });
+      setTimeout(() => {
+        res.className = "chain__res " + (broken < 0 ? "is-ok" : "is-bad");
+        res.textContent = broken < 0 ? res.dataset.ok! : `${res.dataset.bad}: ${blks[broken].querySelector(".blk__n")!.textContent}`;
+      }, blks.length * 140);
+    };
+    build();
+    chain.querySelector("[data-tamper]")!.addEventListener("click", () => {
+      const b = blks[2];
+      const e = b.querySelector("[data-blk-e]")!;
+      e.textContent = e.textContent!.endsWith("…") ? e.textContent! : e.textContent + " …";
+      b.classList.add("tampered");
+    });
+    chain.querySelector("[data-verify]")!.addEventListener("click", verify);
+    chain.querySelector("[data-reset]")!.addEventListener("click", build);
+  }
+</script>
+
+<style>
+  /* Портал */
+  .portal { border-radius: var(--radius-lg); border: 1px solid var(--line-strong); background: var(--bg-2); overflow: hidden; box-shadow: 0 60px 120px -50px rgba(0,0,0,.8), 0 0 120px -60px rgba(168,181,160,.3); }
+  .portal__chrome { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .portal__chrome i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); }
+  .portal__chrome span { margin-left: 14px; font-size: 0.7rem; color: var(--ink-subtle); padding: 4px 14px; border-radius: 3px; background: var(--bg); }
+  .portal__body { display: grid; grid-template-columns: 1fr; min-height: 440px; }
+  .portal__side { display: none; flex-direction: column; gap: 2px; padding: 22px 14px; border-right: 1px solid var(--line); font-size: 0.82rem; color: var(--ink-muted); }
+  .portal__side span { padding: 8px 12px; border-radius: 8px; }
+  .portal__side span.on { background: var(--surface-2); color: var(--ink); }
+  .portal__side span.danger { color: var(--danger); }
+  .portal__brand { font-weight: 680; letter-spacing: 0.3em; font-size: 0.8rem; padding: 0 12px 18px; color: var(--ink); }
+  .portal__lic { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+  .portal__lic .mono { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-subtle); }
+  .portal__lic b { font-weight: 500; color: var(--ink); }
+  .portal__lic div { height: 3px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+  .portal__lic i { display: block; height: 100%; background: var(--sage); transition: width 0.8s var(--ease); }
+  .portal__main { position: relative; padding: clamp(16px, 3vw, 30px); overflow: hidden; }
+  .portal__tabs { display: flex; gap: 6px; margin-bottom: 18px; font-size: 0.8rem; }
+  .portal__tabs span { padding: 6px 14px; border-radius: 3px; color: var(--ink-subtle); }
+  .portal__tabs span.on { background: var(--ink); color: var(--bg); }
+  .portal__table { display: grid; font-size: 0.84rem; }
+  .pr { display: grid; grid-template-columns: 1.6fr 0.9fr 1fr 1fr 0.9fr; gap: 12px; align-items: center; padding: 14px 6px; border-bottom: 1px solid var(--line); color: var(--ink-muted); transition: background 0.6s; }
+  .pr--h { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-subtle); }
+  .pr--new { background: rgba(217,182,108,.05); }
+  .pr__u { display: flex; align-items: center; gap: 10px; color: var(--ink); white-space: nowrap; }
+  .pr__u i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 0.62rem; background: var(--surface-3); color: var(--sage-bright); }
+  .st { font-style: normal; display: inline-flex; align-items: center; gap: 7px; font-size: 0.74rem; padding: 3px 10px; border-radius: 3px; border: 1px solid; }
+  .st::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .st--ok { color: var(--ok); border-color: rgba(143,196,155,.3); }
+  .st--new { color: var(--warn); border-color: rgba(217,182,108,.3); }
+  .st--rev { color: var(--danger); border-color: rgba(215,112,95,.3); }
+  .pr__btn { display: inline-block; padding: 6px 12px; border-radius: 3px; background: var(--ink); color: var(--bg); font-weight: 520; font-size: 0.74rem; transition: transform 0.2s, opacity 0.4s; }
+  .pr__btn.press { transform: scale(0.92); }
+  .modal { position: absolute; left: 50%; top: 50%; width: min(360px, 88%); padding: 26px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); transform: translate(-50%, -44%) scale(0.96); opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease); display: grid; gap: 12px; }
+  .modal.open { opacity: 1; transform: translate(-50%, -50%); }
+  .modal__t { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: 1.5rem; }
+  .modal__p { font-size: 0.8rem; color: var(--ink-subtle); }
+  .modal__code { display: flex; align-items: center; height: 50px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); font-size: 1.3rem; letter-spacing: 0.18em; transition: border-color 0.4s; }
+  .modal.ok .modal__code { border-color: var(--ok); color: var(--ok); }
+  .caret { width: 1px; height: 22px; margin-left: 4px; background: var(--ink); animation: caret 1s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+  .modal__b { justify-self: start; padding: 9px 18px; border-radius: 3px; background: var(--ink); color: var(--bg); font-size: 0.82rem; font-weight: 520; }
+  @media (max-width: 760px) { .pr { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) minmax(0,0.9fr); gap: 8px; } .pr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .pr > span:nth-child(2), .pr > span:nth-child(4) { display: none; } }
+  @media (min-width: 900px) { .portal__body { grid-template-columns: 230px 1fr; } .portal__side { display: flex; } }
+
+  /* Дії */
+  .acts__grid { display: grid; gap: 48px; }
+  .acts { list-style: none; margin: 0; padding: 0; display: grid; }
+  .acts li { display: grid; grid-template-columns: 52px 1fr; gap: 6px 12px; padding: 26px 0; border-top: 1px solid var(--line); }
+  .acts .body { grid-column: 2; }
+  @media (min-width: 1000px) { .acts__grid { grid-template-columns: 0.9fr 1.1fr; gap: 96px; } .acts__grid .head { position: sticky; top: 140px; align-self: start; } }
+
+  /* Ланцюг */
+  .chain { border-block: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
+  .chain__row { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: 22px; overflow-x: auto; padding: 6px 2px 18px; }
+  .blk { position: relative; display: grid; gap: 8px; padding: 18px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); transition: border-color 0.5s, background 0.5s, transform 0.5s var(--ease); }
+  .blk:not(:last-child)::after { content: ""; position: absolute; right: -23px; top: 50%; width: 22px; height: 1px; background: var(--sage-deep); transition: background 0.5s; }
+  .blk__n { font-size: 0.72rem; color: var(--sage); }
+  .blk__e { font-size: 0.9rem; min-height: 2.8em; }
+  .blk__h { display: flex; justify-content: space-between; gap: 8px; font-size: 0.64rem; color: var(--ink-subtle); }
+  .blk__h b { font-weight: 400; color: var(--ink-muted); }
+  .blk.tampered .blk__e { color: var(--warn); }
+  .blk.ok { border-color: rgba(143,196,155,.45); }
+  .blk.bad { border-color: rgba(215,112,95,.5); background: rgba(215,112,95,.06); transform: translateY(-4px); }
+  .blk.bad::after { background: var(--danger); }
+  .chain__ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 10px; }
+  .chain__reset { background: none; border: 0; cursor: pointer; padding: 0; color: var(--ink-muted); }
+  .chain__res { font-family: var(--font-mono); font-size: 0.8rem; }
+  .chain__res.is-ok { color: var(--ok); }
+  .chain__res.is-bad { color: var(--danger); }
+
+  /* Telegram і перевірка */
+  .duo { display: grid; gap: 80px; }
+  .duo__col { display: grid; gap: 22px; align-content: start; }
+  .duo__h { font-size: clamp(2rem, 3.6vw, 3.2rem); }
+  .tg { margin-top: 14px; padding: 18px; display: grid; gap: 10px; background: #0f1512; }
+  .tg__hdr { display: flex; gap: 10px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .tg__hdr i { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--sage-deep), var(--sage)); }
+  .tg__hdr p:first-child { font-size: 0.88rem; }
+  .tg__hdr .mono { font-size: 0.6rem; color: var(--ink-subtle); }
+  .tg__msg { max-width: 88%; padding: 12px 14px; border-radius: 14px 14px 14px 4px; background: var(--surface-2); display: grid; gap: 3px; }
+  .tg__h { font-size: 0.86rem; }
+  .tg__s { font-size: 0.78rem; color: var(--ink-muted); }
+  .tg__j { font-size: 0.64rem; color: var(--sage); margin-top: 4px; }
+  .vc { margin-top: 14px; padding: 22px; display: grid; gap: 16px; }
+  .vc__opts, .vc__dur { display: flex; flex-wrap: wrap; gap: 8px; }
+  .vc__opts span, .vc__dur span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 3px; border: 1px solid var(--line-strong); font-size: 0.76rem; color: var(--ink-subtle); }
+  .vc__opts span i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-strong); }
+  .vc__opts span.on { color: var(--ink); }
+  .vc__opts span.on i { background: var(--sage); border-color: var(--sage); }
+  .vc__dur span.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .vc__wave { display: flex; align-items: center; gap: 3px; height: 70px; padding: 0 4px; border-radius: 10px; background: var(--bg); }
+  .vc__wave i { flex: 1; height: 20%; border-radius: 2px; background: var(--sage-deep); animation: vw 1.3s ease-in-out infinite; animation-delay: calc(var(--k) * -0.07s); }
+  @keyframes vw { 0%, 100% { height: 12%; } 30% { height: 70%; } 60% { height: 30%; } }
+  .vc__rep { display: grid; font-size: 0.82rem; }
+  .vc__rep p { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--ink-muted); }
+  .vc__rep b { font-weight: 500; color: var(--ok); text-align: right; }
+  @media (min-width: 1000px) { .duo { grid-template-columns: 1fr 1fr; gap: 88px; } }
+
+  /* Стан сервера */
+  .srv { padding: clamp(22px, 3vw, 36px); display: grid; gap: 34px; }
+  .srv__svc { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .srv__svc span { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 0.84rem; color: var(--ink-muted); }
+  .srv__svc i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); animation: blink 3s infinite; animation-delay: calc(var(--i) * 0.27s); }
+  @keyframes blink { 50% { opacity: 0.4; } }
+  .srv__res { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px; }
+  .srv__res p { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 10px; }
+  .srv__res b { font-weight: 400; color: var(--ink); font-size: 0.78rem; }
+  .bar { height: 3px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: var(--v); background: linear-gradient(90deg, var(--sage-deep), var(--sage-bright)); }
+</style>

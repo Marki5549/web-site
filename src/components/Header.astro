@@ -1,0 +1,86 @@
+---
+import Logo from "./Logo.astro";
+import Arrow from "./Arrow.astro";
+import { ui, href, type Lang } from "../i18n/ui";
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = ui[lang];
+const items = [
+  ["security", t.nav.security],
+  ["platform", t.nav.platform],
+  ["app", t.nav.app],
+  ["management", t.nav.management],
+  ["deployment", t.nav.deployment],
+  ["incidents", t.nav.incidents],
+  ["faq", t.nav.faq],
+] as const;
+---
+<header class="hdr" data-hdr>
+  <div class="wrap hdr__in">
+    <a href={href(lang)} class="hdr__logo" aria-label="SCVP Solutions — home"><Logo /></a>
+
+    <nav class="hdr__nav" aria-label={t.menu}>
+      {items.map(([s, label]) => (
+        <a href={href(lang, s)} class:list={["hdr__link", { "is-active": slug === s }]} aria-current={slug === s ? "page" : undefined}>{label}</a>
+      ))}
+    </nav>
+
+    <div class="hdr__right">
+      <div class="lang" role="group" aria-label={t.langLabel}>
+        <a href={href("uk", slug)} class:list={{ on: lang === "uk" }} hreflang="uk" lang="uk" data-umami-event="lang-switch" data-umami-event-to="uk">UA</a>
+        <a href={href("en", slug)} class:list={{ on: lang === "en" }} hreflang="en" lang="en" data-umami-event="lang-switch" data-umami-event-to="en">EN</a>
+      </div>
+      <a href={href(lang, "contact")} class="btn btn--small hdr__cta" data-magnetic data-umami-event="cta-demo" data-umami-event-place="header">{t.cta}<Arrow /></a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" data-burger>
+        <span class="sr-only">{t.menu}</span><i></i><i></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mnav" id="mnav" data-mnav hidden>
+  <nav class="wrap mnav__in" aria-label={t.menu}>
+    {items.map(([s, label], i) => (
+      <a href={href(lang, s)} class="mnav__link" style={`--i:${i}`}><span class="num">{String(i + 1).padStart(2, "0")}</span>{label}</a>
+    ))}
+    <a href={href(lang, "contact")} class="btn mnav__cta" style={`--i:${items.length}`}>{t.cta}<Arrow /></a>
+  </nav>
+</div>
+
+<style>
+  .hdr {
+    position: fixed; inset: 0 0 auto; z-index: 80; height: var(--header-h);
+    transition: background 0.5s var(--ease), border-color 0.5s, transform 0.6s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  .hdr.is-scrolled { background: rgba(7, 9, 8, 0.78); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); border-color: var(--line); }
+  .hdr.is-hidden { transform: translateY(-100%); }
+  .hdr__in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .hdr__nav { display: none; gap: 26px; }
+  .hdr__link { position: relative; font-size: 0.84rem; white-space: nowrap; color: var(--ink-muted); transition: color 0.3s; }
+  .hdr__link:hover, .hdr__link.is-active { color: var(--ink); }
+  .hdr__link.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -24px; height: 1px; background: var(--moss); }
+  .hdr__right { display: flex; align-items: center; gap: 14px; }
+  .lang { display: inline-flex; padding: 2px; border: 1px solid var(--line-strong); border-radius: 3px; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em; }
+  .lang a { padding: 5px 9px; border-radius: 2px; color: var(--ink-subtle); transition: color 0.3s, background 0.3s; }
+  .lang a:hover { color: var(--ink); }
+  .lang a.on { background: var(--ink); color: var(--bg); }
+  .hdr__cta { display: none; }
+  .burger { width: 44px; height: 44px; display: grid; place-content: center; gap: 7px; background: none; border: 1px solid var(--line-strong); border-radius: 3px; cursor: pointer; }
+  .burger i { display: block; width: 18px; height: 1px; background: var(--ink); transition: transform 0.5s var(--ease); }
+  .burger[aria-expanded="true"] i:first-of-type { transform: translateY(4px) rotate(45deg); }
+  .burger[aria-expanded="true"] i:last-of-type { transform: translateY(-4px) rotate(-45deg); }
+
+  .mnav { position: fixed; inset: 0; z-index: 70; background: rgba(7, 9, 8, 0.97); backdrop-filter: blur(10px); padding-top: calc(var(--header-h) + 24px); overflow-y: auto; }
+  .mnav__in { display: grid; gap: 4px; padding-bottom: 40px; }
+  .mnav__link { display: flex; align-items: baseline; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-weight: 500; letter-spacing: -0.03em; font-size: clamp(1.8rem, 7.5vw, 2.6rem); line-height: 1.1; opacity: 0; transform: translateY(16px); animation: mIn 0.7s var(--ease) forwards; animation-delay: calc(var(--i) * 55ms + 80ms); }
+  .mnav__cta { margin-top: 28px; justify-self: start; opacity: 0; animation: mIn 0.7s var(--ease) forwards; animation-delay: calc(var(--i) * 55ms + 80ms); }
+  @keyframes mIn { to { opacity: 1; transform: none; } }
+
+  @media (min-width: 720px) { .hdr__cta { display: inline-flex; } }
+  @media (min-width: 1240px) {
+    .hdr__nav { display: flex; }
+    .burger { display: none; }
+  }
+</style>

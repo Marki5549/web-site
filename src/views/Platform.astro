@@ -1,0 +1,314 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import type { Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const T = {
+  uk: {
+    title: "Як це працює",
+    desc: "Архітектура SCVP: два окремі захищені канали для дзвінків і чату, медіа-релей, що пересилає шифротекст, push для пробудження телефона, і покрокові сценарії.",
+    eyebrow: "Як це працює",
+    h1: "Архітектура: <em>два ізольовані канали і жодного ключа на сервері.</em>",
+    lead: "Для співробітника це звичайний дзвінок або повідомлення. Під ним — окремі захищені канали для голосу і повідомлень, медіа-релей, що передає шифротекст без змін, і push-механізм, який активує застосунок навіть у фоновому режимі.",
+    aEye: "Архітектура",
+    aH: "Один сервер — <em>два окремі канали.</em>",
+    aP: "Дзвінки й чат працюють на різних стеках і різних портах. Логін і пароль у них однакові, але ключі змісту — тільки на телефонах.",
+    flows: [["all", "Усе"], ["call", "Дзвінок"], ["chat", "Повідомлення"], ["push", "Пробудження"]],
+    n: {
+      a: "Телефон A", b: "Телефон B", server: "Ваш сервер · одна компанія",
+      sip: "Дзвінки", sipS: "SIP · TLS 5061",
+      media: "Медіа-релей", mediaS: "SRTP · без змін",
+      chat: "Чат", chatS: "SIP · TLS 5063",
+      keys: "Ключі й файли", keysS: "публічні ключі · шифровані файли",
+      api: "Доступ", apiS: "HTTPS · креди, push",
+      push: "APNs / FCM", pushS: "сповіщення без змісту",
+      zrtp: "ключ ZRTP — лише між телефонами",
+    },
+    legend: [["sig", "сигналізація: сервер бачить, хто кому"], ["e2e", "зміст: наскрізно зашифрований"], ["wake", "push: розбудити телефон"]],
+    sEye: "Сценарії",
+    sH: "Процеси <em>крок за кроком.</em>",
+    tabs: [
+      ["Дзвінок", [
+        ["Дзвінок", "Ви торкаєтесь контакту. Застосунок надсилає запит на дзвінок серверу через TLS."],
+        ["Пробудження", "Якщо телефон співрозмовника спить, сервер просить Apple або Google його розбудити — у сповіщенні лише внутрішній номер."],
+        ["Очікування", "Дзвінок «паркується» на сервері, доки телефон не прокинеться й не підключиться. Застосунок може бути навіть закритим."],
+        ["Ключ", "Телефони домовляються про ключ напряму (ZRTP). Сервер пересилає лише зашифрований голос (SRTP)."],
+        ["Звірка", "Обидва бачать код безпеки й підтвердження пристрою співрозмовника. Мікрофон відкривається, щойно пристрій перевірено."],
+      ]],
+      ["Повідомлення", [
+        ["Шифрування", "Повідомлення шифрується на телефоні окремо під кожен пристрій отримувача — протокол Signal."],
+        ["Доставка", "Сервер чату доставляє шифротекст. Якщо отримувач офлайн — тримає в черзі до 7 днів, потім видаляє."],
+        ["Файли", "Файл до 100 МБ шифрується на телефоні; сервер зберігає зашифровану копію 7 днів і не знає ні змісту, ні назви."],
+        ["Перевірка", "Отримувач перевіряє підпис і формат файлу. Невідповідність — файл видаляється одразу після завантаження."],
+        ["Автовидалення", "Телефон сам видаляє повідомлення за строком, який ви задали для розмови."],
+      ]],
+      ["Новий пристрій", [
+        ["Вхід", "Співробітник вводить адресу сервера, ідентифікатор компанії, номер і пароль."],
+        ["Код", "Застосунок показує код підтвердження, наприклад K7P-42X."],
+        ["Підтвердження", "Адміністратор у порталі вводить код, який співробітник прочитав. Портал сам коду не показує — лише модель телефона й IP."],
+        ["Доступ", "Після повторного входу паролем телефон отримує креди й може дзвонити та писати колегам."],
+      ]],
+      ["Відкликання", [
+        ["Рішення", "Адміністратор натискає «Відкликати» — за потреби з «Також стерти дані»."],
+        ["Пароль", "Пароль підключення користувача змінюється; інші його телефони мовчки отримують новий і працюють далі."],
+        ["Розрив", "Активні з'єднання цього телефона з сервером розриваються, його ключі чату видаляються."],
+        ["Стирання", "Телефон виконує команду, щойно її отримає, і сам підтверджує це порталу."],
+      ]],
+    ],
+    stEye: "Стандарти",
+    stH: "Стандартизовані протоколи <em>і криптографічні примітиви.</em>",
+    std: [["SIP over TLS", "сигналізація"], ["ZRTP", "узгодження ключа голосу"], ["SRTP", "шифрований голос"], ["X3DH · Double Ratchet", "протокол Signal для чату"], ["AES-256-GCM", "дані на телефоні"], ["TOTP", "2FA порталу"], ["SHA-256", "хеш-ланцюг журналу"], ["bcrypt", "паролі входу"]],
+  },
+  en: {
+    title: "How it works",
+    desc: "SCVP architecture: two separate protected channels for calls and chat, a media relay that forwards ciphertext, push that wakes the phone, and step-by-step scenarios.",
+    eyebrow: "How it works",
+    h1: "Architecture: <em>two isolated channels and no keys on the server.</em>",
+    lead: "An employee taps a contact and calls. Behind that are two separate protected channels, a media relay that forwards ciphertext unchanged, and push that wakes the phone even when the app is closed.",
+    aEye: "Architecture",
+    aH: "One server. <em>Two separate channels.</em>",
+    aP: "Calls and chat run on different stacks and different ports. The sign-in is the same, but content keys exist only on the phones.",
+    flows: [["all", "All"], ["call", "Call"], ["chat", "Message"], ["push", "Wake-up"]],
+    n: {
+      a: "Phone A", b: "Phone B", server: "Your server · one company",
+      sip: "Calls", sipS: "SIP · TLS 5061",
+      media: "Media relay", mediaS: "SRTP · unchanged",
+      chat: "Chat", chatS: "SIP · TLS 5063",
+      keys: "Keys & files", keysS: "public keys · encrypted files",
+      api: "Access", apiS: "HTTPS · credentials, push",
+      push: "APNs / FCM", pushS: "notifications without content",
+      zrtp: "ZRTP key — only between the phones",
+    },
+    legend: [["sig", "signalling: the server sees who calls whom"], ["e2e", "content: end-to-end encrypted"], ["wake", "push: wake the phone"]],
+    sEye: "Scenarios",
+    sH: "Processes <em>step by step.</em>",
+    tabs: [
+      ["Call", [
+        ["Call", "You tap a contact. The app sends a call request to the server over TLS."],
+        ["Wake-up", "If the other phone is asleep, the server asks Apple or Google to wake it — the notification holds only an internal number."],
+        ["Waiting", "The call is “parked” on the server until the phone wakes and connects. The app can even be closed."],
+        ["Key", "The phones agree on a key directly (ZRTP). The server relays only encrypted voice (SRTP)."],
+        ["Verification", "Both see the security code and confirmation of the other device. The microphone opens once the device is verified."],
+      ]],
+      ["Message", [
+        ["Encryption", "The message is encrypted on the phone separately for each recipient device — the Signal protocol."],
+        ["Delivery", "The chat server delivers ciphertext. If the recipient is offline, it queues it for up to 7 days, then deletes it."],
+        ["Files", "A file of up to 100 MB is encrypted on the phone; the server keeps the encrypted copy for 7 days and knows neither content nor name."],
+        ["Checks", "The recipient checks the signature and file format. On a mismatch the file is deleted right after download."],
+        ["Expiry", "The phone itself deletes messages after the lifetime you set for the conversation."],
+      ]],
+      ["New device", [
+        ["Sign-in", "The employee enters the server address, company identifier, number and password."],
+        ["Code", "The app shows an approval code, for example K7P-42X."],
+        ["Approval", "The administrator types the code the employee reads out into the portal. The portal never shows the code — only the phone model and IP."],
+        ["Access", "After signing in again with the password, the phone receives credentials and can call and message colleagues."],
+      ]],
+      ["Revocation", [
+        ["Decision", "The administrator presses Revoke — optionally with Also wipe data."],
+        ["Password", "The user’s connection password rotates; their other phones silently receive the new one and keep working."],
+        ["Cut-off", "This phone’s live connections are dropped and its chat keys are deleted."],
+        ["Wipe", "The phone executes the command as soon as it receives it and confirms to the portal itself."],
+      ]],
+    ],
+    stEye: "Standards",
+    stH: "Standardised protocols <em>and cryptographic primitives.</em>",
+    std: [["SIP over TLS", "signalling"], ["ZRTP", "voice key agreement"], ["SRTP", "encrypted voice"], ["X3DH · Double Ratchet", "Signal protocol for chat"], ["AES-256-GCM", "data on the phone"], ["TOTP", "portal 2FA"], ["SHA-256", "audit-log hash chain"], ["bcrypt", "sign-in passwords"]],
+  },
+}[lang];
+const n = T.n;
+
+// Шляхи схеми (viewBox 1200×640).
+const P = {
+  aSip: "M190 320 C 300 320, 330 150, 470 150",
+  sipB: "M730 150 C 870 150, 900 320, 1010 320",
+  aMedia: "M190 320 L 470 300",
+  mediaB: "M730 300 L 1010 320",
+  aChat: "M190 330 C 300 330, 330 450, 470 450",
+  chatB: "M730 450 C 870 450, 900 330, 1010 330",
+  aKeys: "M180 345 C 250 520, 360 560, 470 560",
+  keysB: "M730 560 C 840 560, 950 520, 1020 345",
+  sipApi: "M600 128 L 600 92",
+  apiPush: "M730 60 C 880 60, 940 40, 1000 40",
+  pushB: "M1080 70 C 1100 150, 1090 220, 1060 285",
+};
+---
+<Base lang={lang} slug="platform" title={T.title} description={T.desc}>
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="02 / 06" />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.aEye}</p>
+        <h2 class="h2" data-split set:html={T.aH} />
+        <p class="lead" data-reveal>{T.aP}</p>
+      </div>
+
+      <div class="arch card" data-arch data-flow="all" data-reveal>
+        <div class="arch__bar">
+          <div class="arch__tabs" role="group">
+            {T.flows.map(([k, l]) => <button type="button" data-flow-btn={k} aria-pressed={k === "all" ? "true" : "false"} data-umami-event="arch-flow" data-umami-event-flow={k}>{l}</button>)}
+          </div>
+          <ul class="arch__legend">{T.legend.map(([k, l]) => <li class={`lg lg--${k}`}><i></i>{l}</li>)}</ul>
+        </div>
+        <div class="arch__scroll">
+          <svg class="arch__svg" viewBox="0 0 1200 640" role="img" aria-label={T.aH.replace(/<[^>]+>/g, "")}>
+            <defs>
+              <linearGradient id="srvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a231d" /><stop offset="1" stop-color="#111813" /></linearGradient>
+            </defs>
+            <rect x="420" y="110" width="360" height="510" rx="26" fill="url(#srvg)" stroke="rgba(214,226,208,.14)" />
+            <text x="600" y="606" class="t-cap" text-anchor="middle">{n.server}</text>
+
+            <!-- шляхи -->
+            <g class="f f--call">
+              <path d={P.aSip} class="p p--sig" /><path d={P.sipB} class="p p--sig" />
+              <path d={P.aMedia} class="p p--e2e" /><path d={P.mediaB} class="p p--e2e" />
+              <path d="M190 300 C 400 220, 800 220, 1010 300" class="p p--zrtp" />
+              <text x="600" y="232" class="t-zrtp" text-anchor="middle">{n.zrtp}</text>
+            </g>
+            <g class="f f--chat">
+              <path d={P.aChat} class="p p--e2e" /><path d={P.chatB} class="p p--e2e" />
+              <path d={P.aKeys} class="p p--e2e p--thin" /><path d={P.keysB} class="p p--e2e p--thin" />
+            </g>
+            <g class="f f--push">
+              <path d={P.sipApi} class="p p--wake" /><path d={P.apiPush} class="p p--wake" /><path d={P.pushB} class="p p--wake" />
+            </g>
+
+            <!-- пакети -->
+            <g class="f f--call">
+              {[P.aSip, P.sipB].map((d, i) => <circle r="3.5" class="dot dot--sig"><animateMotion dur="3s" begin={`${i * 1.5}s`} repeatCount="indefinite" path={d} /></circle>)}
+              {[0, 0.6, 1.2].map((b) => <circle r="3" class="dot dot--e2e"><animateMotion dur="1.8s" begin={`${b}s`} repeatCount="indefinite" path={P.aMedia} /></circle>)}
+              {[0.3, 0.9, 1.5].map((b) => <circle r="3" class="dot dot--e2e"><animateMotion dur="1.8s" begin={`${b}s`} repeatCount="indefinite" path={P.mediaB} /></circle>)}
+            </g>
+            <g class="f f--chat">
+              {[P.aChat, P.chatB].map((d, i) => <rect width="7" height="7" x="-3.5" y="-3.5" class="dot dot--e2e"><animateMotion dur="2.6s" begin={`${i * 1.3}s`} repeatCount="indefinite" path={d} /></rect>)}
+            </g>
+            <g class="f f--push">
+              {[P.apiPush, P.pushB].map((d, i) => <circle r="3.5" class="dot dot--wake"><animateMotion dur="2.4s" begin={`${i * 1.2}s`} repeatCount="indefinite" path={d} /></circle>)}
+            </g>
+
+            <!-- вузли -->
+            <g class="node node--phone"><rect x="70" y="250" width="120" height="150" rx="20" /><text x="130" y="320" text-anchor="middle" class="t-h">{n.a}</text><text x="130" y="342" text-anchor="middle" class="t-s">iOS · Android</text></g>
+            <g class="node node--phone"><rect x="1010" y="250" width="120" height="150" rx="20" /><text x="1070" y="320" text-anchor="middle" class="t-h">{n.b}</text><text x="1070" y="342" text-anchor="middle" class="t-s">iOS · Android</text></g>
+            <g class="node f-n f--call f--push"><rect x="470" y="128" width="260" height="46" rx="12" /><text x="490" y="157" class="t-h">{n.sip}</text><text x="710" y="157" text-anchor="end" class="t-s">{n.sipS}</text></g>
+            <g class="node f-n f--call"><rect x="470" y="278" width="260" height="46" rx="12" /><text x="490" y="307" class="t-h">{n.media}</text><text x="710" y="307" text-anchor="end" class="t-s">{n.mediaS}</text></g>
+            <g class="node f-n f--chat"><rect x="470" y="428" width="260" height="46" rx="12" /><text x="490" y="457" class="t-h">{n.chat}</text><text x="710" y="457" text-anchor="end" class="t-s">{n.chatS}</text></g>
+            <g class="node f-n f--chat"><rect x="470" y="538" width="260" height="46" rx="12" /><text x="490" y="561" class="t-h">{n.keys}</text><text x="490" y="576" class="t-s">{n.keysS}</text></g>
+            <g class="node f-n f--push"><rect x="470" y="40" width="260" height="46" rx="12" /><text x="490" y="69" class="t-h">{n.api}</text><text x="710" y="69" text-anchor="end" class="t-s">{n.apiS}</text></g>
+            <g class="node node--ext f-n f--push"><rect x="1000" y="16" width="170" height="54" rx="12" /><text x="1016" y="40" class="t-h">{n.push}</text><text x="1016" y="58" class="t-s">{n.pushS}</text></g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight scen">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.sEye}</p>
+        <h2 class="h2" data-split set:html={T.sH} />
+      </div>
+      <div class="scen__tabs" role="tablist" data-reveal>
+        {T.tabs.map(([l], i) => <button type="button" role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0 ? "true" : "false"} data-tab={i}>{l}</button>)}
+        <i class="scen__ink" data-ink></i>
+      </div>
+      {T.tabs.map(([, steps], i) => (
+        <ol class="scen__panel" role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={i !== 0} data-panel={i}>
+          {steps.map(([h, p], k) => (
+            <li style={`--k:${k}`}><span class="scen__n mono">{String(k + 1).padStart(2, "0")}</span><h3 class="h3">{h}</h3><p class="body">{p}</p></li>
+          ))}
+        </ol>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.stEye}</p>
+        <h2 class="h2" data-split set:html={T.stH} />
+      </div>
+      <div class="std">
+        {T.std.map(([k, v]) => <div class="std__i" data-reveal><p class="std__k">{k}</p><p class="small">{v}</p></div>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Перемикання потоків на схемі
+  const arch = document.querySelector<HTMLElement>("[data-arch]");
+  arch?.querySelectorAll<HTMLButtonElement>("[data-flow-btn]").forEach((b) =>
+    b.addEventListener("click", () => {
+      arch.dataset.flow = b.dataset.flowBtn!;
+      arch.querySelectorAll("[data-flow-btn]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    }),
+  );
+  // Вкладки сценаріїв
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+  const ink = document.querySelector<HTMLElement>("[data-ink]");
+  const moveInk = (b: HTMLElement) => { if (ink) { ink.style.width = `${b.offsetWidth}px`; ink.style.transform = `translateX(${b.offsetLeft}px)`; } };
+  tabs.forEach((b) =>
+    b.addEventListener("click", () => {
+      tabs.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      document.querySelectorAll<HTMLElement>("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+      moveInk(b);
+    }),
+  );
+  if (tabs[0]) { moveInk(tabs[0]); addEventListener("resize", () => moveInk(tabs.find((t) => t.getAttribute("aria-selected") === "true")!)); document.fonts?.ready.then(() => moveInk(tabs.find((t) => t.getAttribute("aria-selected") === "true")!)); }
+</script>
+
+<style>
+  .arch { padding: 0; }
+  .arch__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; padding: 20px clamp(18px, 3vw, 32px); border-bottom: 1px solid var(--line); }
+  .arch__tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 3px; }
+  .arch__tabs button { border: 0; background: none; padding: 8px 16px; border-radius: 3px; font-size: 0.84rem; color: var(--ink-muted); cursor: pointer; transition: background 0.4s, color 0.4s; }
+  .arch__tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .arch__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.78rem; color: var(--ink-subtle); }
+  .lg { display: inline-flex; align-items: center; gap: 8px; }
+  .lg i { width: 22px; height: 0; border-top: 1.5px solid; }
+  .lg--sig i { border-color: var(--warn); border-top-style: dashed; }
+  .lg--e2e i { border-color: var(--sage-bright); }
+  .lg--wake i { border-color: var(--champagne); border-top-style: dotted; }
+  .arch__scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .arch__svg { min-width: 820px; width: 100%; height: auto; padding: 18px clamp(10px, 2vw, 24px) 10px; }
+  .arch__svg :global(text) { font-family: var(--font-sans); }
+  .t-h { fill: var(--ink); font-size: 15px; font-weight: 520; }
+  .t-s { fill: var(--ink-subtle); font-size: 11px; font-family: var(--font-mono) !important; letter-spacing: 0.04em; }
+  .t-cap { fill: var(--ink-subtle); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; font-family: var(--font-mono) !important; }
+  .t-zrtp { fill: var(--champagne); font-size: 11px; font-family: var(--font-mono) !important; letter-spacing: 0.06em; }
+  .node rect { fill: #141b16; stroke: rgba(214,226,208,.2); }
+  .node--phone rect { fill: #1a231d; stroke: rgba(207,220,195,.38); }
+  .node--ext rect { fill: none; stroke-dasharray: 4 4; }
+  .p { fill: none; stroke-width: 1.5; transition: opacity 0.5s; }
+  .p--sig { stroke: var(--warn); stroke-dasharray: 6 6; opacity: 0.7; }
+  .p--e2e { stroke: var(--sage-bright); opacity: 0.7; }
+  .p--thin { stroke-width: 1; opacity: 0.4; }
+  .p--zrtp { stroke: var(--champagne); stroke-dasharray: 2 6; opacity: 0.8; }
+  .p--wake { stroke: var(--champagne); stroke-dasharray: 2 5; opacity: 0.75; }
+  .dot--sig { fill: var(--warn); }
+  .dot--e2e { fill: var(--sage-bright); }
+  .dot--wake { fill: var(--champagne); }
+  .f, .f-n { transition: opacity 0.5s var(--ease); }
+  [data-flow="call"] .f:not(.f--call), [data-flow="call"] .f-n:not(.f--call) { opacity: 0.08; }
+  [data-flow="chat"] .f:not(.f--chat), [data-flow="chat"] .f-n:not(.f--chat) { opacity: 0.08; }
+  [data-flow="push"] .f:not(.f--push), [data-flow="push"] .f-n:not(.f--push) { opacity: 0.08; }
+
+  .scen__tabs { position: relative; display: flex; gap: 6px 28px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 8px; scrollbar-width: none; }
+  .scen__tabs button { flex: none; border: 0; background: none; padding: 14px 0; font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: clamp(1.3rem, 2.2vw, 1.8rem); color: var(--ink-subtle); cursor: pointer; transition: color 0.4s; }
+  .scen__tabs button[aria-selected="true"] { color: var(--ink); }
+  .scen__ink { position: absolute; left: 0; bottom: -1px; height: 1px; background: var(--sage-bright); transition: transform 0.6s var(--ease), width 0.6s var(--ease); }
+  .scen__panel { list-style: none; margin: 0; padding: 0; display: grid; }
+  .scen__panel li { display: grid; grid-template-columns: 56px 1fr; gap: 6px 16px; padding: 28px 0; border-bottom: 1px solid var(--line); animation: stepIn 0.9s var(--ease) both; animation-delay: calc(var(--k) * 80ms); }
+  .scen__panel li .body { grid-column: 2; max-width: 62ch; }
+  .scen__n { font-size: 0.75rem; color: var(--sage); padding-top: 10px; }
+  @keyframes stepIn { from { opacity: 0; transform: translateY(16px); } }
+  @media (min-width: 1000px) { .scen__panel li { grid-template-columns: 80px 0.7fr 1.3fr; } .scen__panel li .body { grid-column: auto; padding-top: 8px; } }
+
+  .std { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+  .std__i { display: grid; gap: 6px; padding: 28px; background: var(--bg); transition: background 0.5s; }
+  .std__i:hover { background: var(--surface); }
+  @media (min-width: 900px) { .std { grid-template-columns: repeat(4, 1fr); } }
+  .std__k { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: 1.6rem; line-height: 1.1; }
+</style>

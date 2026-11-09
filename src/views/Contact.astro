@@ -1,0 +1,130 @@
+---
+import Base from "../layouts/Base.astro";
+import Arrow from "../components/Arrow.astro";
+import type { Lang } from "../i18n/ui";
+import { CONTACT_EMAIL, FORM_ENDPOINT } from "../config";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const T = {
+  uk: {
+    title: "Запросити демо",
+    desc: "Запросіть демонстрацію SCVP: дзвінок зі звіркою коду, чат, відкликання пристрою наживо і відповіді на питання вашої служби безпеки.",
+    eyebrow: "Контакти",
+    h1: "Запит на <em>демонстрацію.</em>",
+    lead: "Опишіть коротко вашу організацію та вимоги. Ми зв'яжемося, щоб узгодити формат і час демонстрації.",
+    next: "Що буде далі",
+    steps: [["Знайомство", "Коротко про ваші задачі, кількість людей і вимоги служби безпеки."], ["Демо", "Тридцять хвилин: дзвінок зі звіркою коду, чат, відкликання пристрою наживо."], ["Технічний бриф", "Для вашої служби безпеки — архітектура, модель загроз і чесні межі системи."]],
+    direct: "Або напишіть напряму",
+    f: {
+      name: "Ім'я", company: "Компанія", role: "Посада", email: "Робоча пошта", phone: "Телефон або Telegram", size: "Скільки людей", deploy: "Розгортання", msg: "Що для вас важливо",
+      sizes: ["до 10", "10–50", "50–200", "понад 200"], deploys: ["Hosted", "Sovereign", "Ще не знаю"],
+      opt: "необов'язково", consent: "Погоджуюсь, що SCVP Solutions використає ці дані лише для відповіді на мій запит.",
+      send: "Надіслати запит", sending: "Надсилаємо…",
+      ok: "Дякуємо! Запит отримано — ми зв'яжемося з вами.", err: "Не вдалося надіслати. Спробуйте ще раз або напишіть нам на пошту.",
+      mail: "Форма ще не підключена — відкриємо лист у вашій пошті з уже заповненим текстом.",
+      required: "Заповніть обов'язкові поля.",
+    },
+  },
+  en: {
+    title: "Request a demo",
+    desc: "Request an SCVP demo: a call with code verification, chat, a live device revocation and answers to your security team’s questions.",
+    eyebrow: "Contact",
+    h1: "Request <em>a demonstration.</em>",
+    lead: "Tell us a little about your team — we’ll get in touch to arrange a demo at a convenient time.",
+    next: "What happens next",
+    steps: [["Introduction", "Briefly: your needs, team size and your security team’s requirements."], ["Demo", "Thirty minutes: a call with code verification, chat, a live device revocation."], ["Technical brief", "For your security team — architecture, threat model and the system’s honest limits."]],
+    direct: "Or write to us directly",
+    f: {
+      name: "Name", company: "Company", role: "Role", email: "Work email", phone: "Phone or Telegram", size: "Team size", deploy: "Deployment", msg: "What matters to you",
+      sizes: ["up to 10", "10–50", "50–200", "over 200"], deploys: ["Hosted", "Sovereign", "Not sure yet"],
+      opt: "optional", consent: "I agree that SCVP Solutions will use this data only to respond to my request.",
+      send: "Send request", sending: "Sending…",
+      ok: "Thank you! Your request has been received — we’ll be in touch.", err: "Could not send. Please try again or email us.",
+      mail: "The form isn’t connected yet — we’ll open an email in your mail app with the text filled in.",
+      required: "Please fill in the required fields.",
+    },
+  },
+}[lang];
+const f = T.f;
+---
+<Base lang={lang} slug="contact" title={T.title} description={T.desc} cta={false}>
+  <section class="ct">
+    <div class="glow" style="width:700px;height:600px;left:-200px;top:0"></div>
+    <div class="wrap ct__grid">
+      <div class="ct__intro">
+        <p class="eyebrow">{T.eyebrow}</p>
+        <h1 class="display ct__h" data-split set:html={T.h1} />
+        <p class="lead" data-reveal>{T.lead}</p>
+        <div class="ct__next" data-reveal>
+          <p class="eyebrow eyebrow--plain">{T.next}</p>
+          <ol>{T.steps.map(([h, p], i) => <li><span class="num">0{i + 1}</span><div><h2 class="h4">{h}</h2><p class="small">{p}</p></div></li>)}</ol>
+        </div>
+        <p class="ct__direct" data-reveal><span class="small">{T.direct}</span><a class="link" href={`mailto:${CONTACT_EMAIL}`} data-umami-event="email-click">{CONTACT_EMAIL}</a></p>
+      </div>
+
+      <form class="form card" data-form data-endpoint={FORM_ENDPOINT} data-email={CONTACT_EMAIL} data-lang={lang} novalidate data-reveal>
+        <div class="row2">
+          <label class="fld"><span>{f.name} *</span><input name="name" required autocomplete="name" /></label>
+          <label class="fld"><span>{f.company} *</span><input name="company" required autocomplete="organization" /></label>
+        </div>
+        <div class="row2">
+          <label class="fld"><span>{f.email} *</span><input name="email" type="email" required autocomplete="email" /></label>
+          <label class="fld"><span>{f.phone} <em>{f.opt}</em></span><input name="phone" autocomplete="tel" /></label>
+        </div>
+        <label class="fld"><span>{f.role} <em>{f.opt}</em></span><input name="role" autocomplete="organization-title" /></label>
+        <fieldset class="chips"><legend>{f.size}</legend>{f.sizes.map((s, i) => <label><input type="radio" name="size" value={s} checked={i === 1} /><span>{s}</span></label>)}</fieldset>
+        <fieldset class="chips"><legend>{f.deploy}</legend>{f.deploys.map((s, i) => <label><input type="radio" name="deployment" value={s} checked={i === 2} /><span>{s}</span></label>)}</fieldset>
+        <label class="fld"><span>{f.msg} <em>{f.opt}</em></span><textarea name="message" rows="4"></textarea></label>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <label class="consent"><input type="checkbox" name="consent" required /><span>{f.consent}</span></label>
+        <div class="form__foot">
+          <button class="btn" type="submit" data-magnetic data-label={f.send} data-sending={f.sending}>{f.send}<Arrow /></button>
+          <p class="form__msg" data-msg aria-live="polite" data-ok={f.ok} data-err={f.err} data-mail={f.mail} data-req={f.required}></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initForm } from "../scripts/form";
+  initForm();
+</script>
+
+<style>
+  .ct { position: relative; padding-top: calc(var(--header-h) + clamp(56px, 9vw, 120px)); padding-bottom: clamp(80px, 10vw, 140px); overflow: hidden; }
+  .ct__grid { position: relative; display: grid; gap: 64px; }
+  .ct__intro { display: grid; gap: 28px; align-content: start; }
+  .ct__h { font-size: clamp(2.8rem, 6vw, 5.6rem); }
+  .ct__next { margin-top: 18px; display: grid; gap: 14px; }
+  .ct__next ol { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ct__next li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .ct__next .small { margin-top: 4px; }
+  .ct__direct { display: grid; gap: 8px; }
+
+  .form { padding: clamp(24px, 4vw, 44px); display: grid; gap: 20px; align-content: start; }
+  .row2 { display: grid; gap: 20px; }
+  .fld { display: grid; gap: 8px; }
+  .fld > span, .chips legend { font-size: 0.8rem; color: var(--ink-muted); }
+  .fld em { font-style: normal; color: var(--ink-subtle); font-size: 0.74rem; }
+  .fld input, .fld textarea { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: inherit; font-size: 0.96rem; transition: border-color 0.3s, box-shadow 0.3s; resize: vertical; }
+  .fld input:focus, .fld textarea:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 4px var(--sage-glow); }
+  .fld input[aria-invalid="true"] { border-color: var(--danger); }
+  .chips { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips legend { margin-bottom: 10px; padding: 0; }
+  .chips label { position: relative; }
+  .chips input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chips span { display: inline-block; padding: 9px 16px; border-radius: 3px; border: 1px solid var(--line-strong); font-size: 0.86rem; color: var(--ink-muted); transition: all 0.3s; }
+  .chips input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chips input:focus-visible + span { outline: 1px solid var(--sage-bright); outline-offset: 3px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 0.84rem; color: var(--ink-muted); cursor: pointer; }
+  .consent input { margin-top: 3px; accent-color: var(--sage); width: 16px; height: 16px; flex: none; }
+  .form__foot { display: grid; gap: 14px; justify-items: start; margin-top: 6px; }
+  .form__msg { font-size: 0.9rem; min-height: 1.4em; }
+  .form__msg.ok { color: var(--ok); }
+  .form__msg.err { color: var(--danger); }
+  @media (min-width: 640px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .ct__grid { grid-template-columns: 0.9fr 1.1fr; gap: 88px; } }
+</style>

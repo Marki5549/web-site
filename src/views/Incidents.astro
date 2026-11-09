@@ -1,0 +1,191 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import type { Lang } from "../i18n/ui";
+import { INCIDENTS, CAUSE_LABEL, type Cause } from "../data/incidents";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const list = INCIDENTS[lang];
+const labels = CAUSE_LABEL[lang];
+const causes = Object.keys(labels) as Cause[];
+
+const T = {
+  uk: {
+    title: "Інциденти",
+    desc: "Реальні інциденти з корпоративним зв'язком — Salt Typhoon, TeleMessage, Arup, Ferrari, Signalgate, Uber — їхні причини і те, як ці причини закрито в архітектурі SCVP.",
+    eyebrow: "Інциденти",
+    h1: "Витоки через канали зв'язку <em>мають конкретні причини.</em>",
+    lead: "Ми розібрали публічні інциденти останніх років: що сталося, яка технічна причина, і як ця причина закрита в архітектурі SCVP. Окремо вказуємо, де наш захист закінчується.",
+    mEye: "Матриця причин",
+    mH: "Сім причин. <em>Сім архітектурних рішень.</em>",
+    mCols: ["Причина", "Інциденти", "Рішення в SCVP"],
+    fixes: {
+      transit: "Наскрізне шифрування голосу (ZRTP/SRTP) і повідомлень (протокол Signal)",
+      carrier: "Жодних SMS і номерів телефону: власний захищений канал поверх інтернету",
+      server: "Сервер не має ключів і не бачить змісту — лише шифротекст",
+      identity: "Підтверджені пристрої, код безпеки в кожному дзвінку, підпис застосунку",
+      directory: "Закритий довідник: лише співробітники вашої компанії",
+      device: "Новий пристрій — лише за кодом, який вводить адміністратор",
+      history: "Історії на сервері немає; черга шифротексту — до 7 днів",
+    } as Record<Cause, string>,
+    all: "Усі",
+    filter: "Фільтр за причиною",
+    what: "Що сталося",
+    why: "Причина",
+    fix: "Як це закрито в SCVP",
+    limit: "Межа захисту",
+    src: "Джерела",
+    note: "Опис інцидентів — за публічними джерелами, посилання наведено. Аналіз причин і зіставлення з SCVP — наша оцінка, а не офіційні висновки розслідувань.",
+  },
+  en: {
+    title: "Incidents",
+    desc: "Real-world incidents involving corporate communication — Salt Typhoon, TeleMessage, Arup, Ferrari, Signalgate, Uber — their root causes, and how SCVP’s architecture addresses them.",
+    eyebrow: "Incidents",
+    h1: "Communication breaches <em>have concrete causes.</em>",
+    lead: "We analysed public incidents of recent years: what happened, the technical root cause, and how that cause is addressed in the SCVP architecture. We also state where our protection ends.",
+    mEye: "Root-cause matrix",
+    mH: "Seven causes. <em>Seven architectural decisions.</em>",
+    mCols: ["Cause", "Incidents", "SCVP answer"],
+    fixes: {
+      transit: "End-to-end encryption of voice (ZRTP/SRTP) and messages (Signal protocol)",
+      carrier: "No SMS and no phone numbers: a dedicated protected channel over the internet",
+      server: "The server holds no keys and never sees content — only ciphertext",
+      identity: "Approved devices, a security code on every call, app signature",
+      directory: "Closed directory: only your company’s employees",
+      device: "A new device only with a code entered by the administrator",
+      history: "No history on the server; a ciphertext queue of up to 7 days",
+    } as Record<Cause, string>,
+    all: "All",
+    filter: "Filter by cause",
+    what: "What happened",
+    why: "Root cause",
+    fix: "How SCVP addresses it",
+    limit: "Where protection ends",
+    src: "Sources",
+    note: "Incident descriptions are based on public sources, linked here. The root-cause analysis and the mapping to SCVP are our assessment, not official findings of any investigation.",
+  },
+}[lang];
+---
+<Base lang={lang} slug="incidents" title={T.title} description={T.desc}>
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index={`${list.length} ${lang === "uk" ? "кейсів" : "cases"}`} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.mEye}</p>
+        <h2 class="h2" data-split set:html={T.mH} />
+      </div>
+      <div class="mx" data-reveal>
+        <div class="mx__row mx__row--h">{T.mCols.map((c) => <span>{c}</span>)}</div>
+        {causes.map((c) => (
+          <div class="mx__row">
+            <span class="mx__cause"><i></i>{labels[c]}</span>
+            <span class="mx__inc">{list.filter((x) => x.causes.includes(c)).map((x) => <a href={`#${x.id}`}>{x.org.split(",")[0]} <b>{x.year}</b></a>)}</span>
+            <span class="mx__fix">{T.fixes[c]}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line cases" style="padding-top:clamp(48px,6vw,80px)">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label={T.filter} data-reveal>
+        <button type="button" aria-pressed="true" data-f="all">{T.all}</button>
+        {causes.map((c) => <button type="button" aria-pressed="false" data-f={c} data-umami-event="incident-filter" data-umami-event-cause={c}>{labels[c]}</button>)}
+      </div>
+
+      <div class="cases__list">
+        {list.map((x, i) => (
+          <article class="case card ticks" id={x.id} data-causes={x.causes.join(" ")} data-reveal>
+            <header class="case__hdr">
+              <span class="num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="mono case__year">{x.year}</span>
+              <span class="case__org">{x.org}</span>
+              <span class="case__loss mono">{x.loss}</span>
+            </header>
+            <h2 class="h3 case__title">{x.title}</h2>
+            <div class="case__grid">
+              <div class="case__col">
+                <p class="case__lbl">{T.what}</p>
+                <p class="body">{x.what}</p>
+                <p class="case__lbl case__lbl--bad">{T.why}</p>
+                <p class="body case__why">{x.cause}</p>
+                <div class="case__tags">{x.causes.map((c) => <span class="pill pill--danger"><i></i>{labels[c]}</span>)}</div>
+              </div>
+              <div class="case__col case__col--fix">
+                <p class="case__lbl case__lbl--ok">{T.fix}</p>
+                <ul class="case__fix">{x.scvp.map((s) => <li>{s}</li>)}</ul>
+                {x.limit && (<><p class="case__lbl">{T.limit}</p><p class="small">{x.limit}</p></>)}
+                <p class="case__src small">{T.src}: {x.sources.map((s, k) => <>{k > 0 && " · "}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></>)}</p>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="small cases__note" data-reveal>{T.note}</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { ScrollTrigger } from "../scripts/site";
+  const btns = [...document.querySelectorAll<HTMLButtonElement>("[data-f]")];
+  const cases = [...document.querySelectorAll<HTMLElement>(".case")];
+  btns.forEach((b) =>
+    b.addEventListener("click", () => {
+      const f = b.dataset.f!;
+      btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      cases.forEach((c) => {
+        const show = f === "all" || c.dataset.causes!.split(" ").includes(f);
+        c.hidden = !show;
+        if (show) { c.style.opacity = "1"; c.style.transform = "none"; }
+      });
+      ScrollTrigger.refresh();
+    }),
+  );
+</script>
+
+<style>
+  .mx { border-top: 1px solid var(--line-strong); }
+  .mx__row { display: grid; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+  .mx__row--h { display: none; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-subtle); }
+  .mx__cause { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+  .mx__cause i { width: 6px; height: 6px; background: var(--danger); flex: none; }
+  .mx__inc { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mx__inc a { font-size: 0.78rem; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink-muted); transition: border-color 0.3s, color 0.3s; }
+  .mx__inc a:hover { border-color: var(--moss); color: var(--ink); }
+  .mx__inc b { font-family: var(--font-mono); font-weight: 400; color: var(--ink-subtle); }
+  .mx__fix { color: var(--moss); }
+  @media (min-width: 1000px) { .mx__row { grid-template-columns: 1fr 1.2fr 1.3fr; gap: 28px; align-items: center; } .mx__row--h { display: grid; } }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+  .filters button { border: 1px solid var(--line-strong); background: none; border-radius: 2px; padding: 8px 12px; font-size: 0.8rem; color: var(--ink-muted); cursor: pointer; transition: all 0.3s; }
+  .filters button:hover { color: var(--ink); border-color: var(--ink-subtle); }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .cases__list { display: grid; gap: 24px; }
+  .case { padding: clamp(22px, 3.4vw, 44px); scroll-margin-top: 100px; }
+  .case__hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .case__year { font-size: 0.78rem; color: var(--moss); }
+  .case__org { font-size: 0.9rem; color: var(--ink-muted); }
+  .case__loss { margin-left: auto; font-size: 0.74rem; color: var(--warn); }
+  .case__title { margin: 22px 0 26px; font-size: clamp(1.5rem, 2.6vw, 2.2rem); max-width: 30ch; }
+  .case__grid { display: grid; gap: 32px; }
+  .case__col { display: grid; gap: 12px; align-content: start; }
+  .case__col--fix { padding: 22px; border-radius: var(--radius); background: rgba(169, 196, 154, 0.04); border: 1px solid var(--line-accent); }
+  .case__lbl { margin-top: 6px; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-subtle); }
+  .case__lbl--bad { color: var(--danger); }
+  .case__lbl--ok { margin-top: 0; color: var(--moss); }
+  .case__why { color: var(--ink); }
+  .case__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .case__fix { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .case__fix li { position: relative; padding-left: 22px; font-size: 0.94rem; color: var(--ink); line-height: 1.6; }
+  .case__fix li::before { content: ""; position: absolute; left: 0; top: 8px; width: 10px; height: 6px; border-left: 1.5px solid var(--moss); border-bottom: 1.5px solid var(--moss); transform: rotate(-45deg); }
+  .case__src { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .case__src a { color: var(--ink-muted); border-bottom: 1px solid var(--line-strong); }
+  .case__src a:hover { color: var(--ink); }
+  .cases__note { margin-top: 36px; max-width: 80ch; }
+  @media (min-width: 1000px) { .case__grid { grid-template-columns: 1.1fr 1fr; gap: 40px; } }
+  @media (max-width: 640px) { .case__loss { margin-left: 0; width: 100%; } }
+</style>

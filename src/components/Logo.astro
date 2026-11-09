@@ -1,0 +1,27 @@
+---
+// Логотип: знак (темний квадрат з великою «S») + словесна частина «SCVP / SOLUTIONS».
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<span class:list={["logo", { "logo--compact": compact }]}>
+  <svg class="logo__mark" viewBox="0 0 1024 1024" aria-hidden="true">
+    <defs><clipPath id="lgclip"><rect width="1024" height="1024" rx="230" /></clipPath></defs>
+    <rect width="1024" height="1024" rx="230" fill="#0f1411" />
+    <rect x="1.5" y="1.5" width="1021" height="1021" rx="229" fill="none" stroke="rgba(214,226,208,.18)" stroke-width="3" />
+    <g clip-path="url(#lgclip)">
+      <path fill="#a9c49a" transform="translate(512 512) scale(1.06) translate(-311.7 -671)" d="M319.12 965.74Q255.98 965.74 205.96 945.24Q155.94 924.74 126.01 884.56Q96.08 844.38 94.44 787.80L94.44 787.80L243.68 787.80Q246.96 819.78 265.82 836.59Q284.68 853.40 315.02 853.40L315.02 853.40Q346.18 853.40 364.22 839.05Q382.26 824.70 382.26 799.28L382.26 799.28Q382.26 777.96 367.91 764.02Q353.56 750.08 332.65 741.06Q311.74 732.04 273.20 720.56L273.20 720.56Q217.44 703.34 182.18 686.12Q146.92 668.90 121.50 635.28Q96.08 601.66 96.08 547.54L96.08 547.54Q96.08 467.18 154.30 421.67Q212.52 376.16 306 376.16L306 376.16Q401.12 376.16 459.34 421.67Q517.56 467.18 521.66 548.36L521.66 548.36L369.96 548.36Q368.32 520.48 349.46 504.49Q330.60 488.50 301.08 488.50L301.08 488.50Q275.66 488.50 260.08 502.03Q244.50 515.56 244.50 540.98L244.50 540.98Q244.50 568.86 270.74 584.44Q296.98 600.02 352.74 618.06L352.74 618.06Q408.50 636.92 443.35 654.14Q478.20 671.36 503.62 704.16Q529.04 736.96 529.04 788.62L529.04 788.62Q529.04 837.82 504.03 878Q479.02 918.18 431.46 941.96Q383.90 965.74 319.12 965.74L319.12 965.74Z" />
+    </g>
+  </svg>
+  <span class="logo__word" aria-label="SCVP Solutions">
+    <span class="logo__a">SCVP</span>
+    {!compact && <span class="logo__b">SOLUTIONS</span>}
+  </span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 14px; }
+  .logo__mark { width: 32px; height: 32px; flex: none; }
+  .logo__word { display: grid; gap: 3px; line-height: 1; }
+  .logo__a { font-family: var(--font-sans); font-weight: 680; font-size: 0.98rem; letter-spacing: 0.3em; color: var(--ink); }
+  .logo__b { font-family: var(--font-sans); font-weight: 300; font-size: 0.56rem; letter-spacing: 0.44em; color: var(--ink-subtle); padding-top: 4px; border-top: 1px solid var(--line-strong); }
+</style>
