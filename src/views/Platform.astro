@@ -14,7 +14,7 @@ const T = {
     lead: "Для співробітника це звичайний дзвінок або повідомлення. Під ним — окремі захищені канали для голосу і повідомлень, медіа-релей, що передає шифротекст без змін, і push-механізм, який активує застосунок навіть у фоновому режимі.",
     aEye: "Архітектура",
     aH: "Один сервер — <em>два окремі канали.</em>",
-    aP: "Дзвінки й чат працюють на різних стеках і різних портах. Логін і пароль у них однакові, але ключі змісту — тільки на телефонах.",
+    aP: "Голос і повідомлення обслуговують окремі серверні компоненти на різних портах. Облікові дані для них спільні. Ключі шифрування змісту узгоджуються безпосередньо між пристроями — сервер їх не отримує і не може обчислити.",
     flows: [["all", "Усе"], ["call", "Дзвінок"], ["chat", "Повідомлення"], ["push", "Пробудження"]],
     n: {
       a: "Телефон A", b: "Телефон B", server: "Ваш сервер · одна компанія",
@@ -24,9 +24,9 @@ const T = {
       keys: "Ключі й файли", keysS: "публічні ключі · шифровані файли",
       api: "Доступ", apiS: "HTTPS · креди, push",
       push: "APNs / FCM", pushS: "сповіщення без змісту",
-      zrtp: "ключ ZRTP — лише між телефонами",
+      zrtp: "ключ ZRTP узгоджується напряму між пристроями · сервер ключа не отримує",
     },
-    legend: [["sig", "сигналізація: сервер бачить, хто кому"], ["e2e", "зміст: наскрізно зашифрований"], ["wake", "push: розбудити телефон"]],
+    legend: [["sig", "сигналізація: сервер бачить, хто кому"], ["e2e", "зміст: проходить сервер лише шифротекстом"], ["key", "ключ ZRTP: лише між пристроями"], ["wake", "push: активувати застосунок"]],
     sEye: "Сценарії",
     sH: "Процеси <em>крок за кроком.</em>",
     tabs: [
@@ -38,7 +38,7 @@ const T = {
         ["Звірка", "Обидва бачать код безпеки й підтвердження пристрою співрозмовника. Мікрофон відкривається, щойно пристрій перевірено."],
       ]],
       ["Повідомлення", [
-        ["Шифрування", "Повідомлення шифрується на телефоні окремо під кожен пристрій отримувача — протокол Signal."],
+        ["Шифрування", "Повідомлення шифрується на телефоні окремо під кожен пристрій отримувача — наскрізне шифрування з окремим ключем для кожного повідомлення."],
         ["Доставка", "Сервер чату доставляє шифротекст. Якщо отримувач офлайн — тримає в черзі до 7 днів, потім видаляє."],
         ["Файли", "Файл до 100 МБ шифрується на телефоні; сервер зберігає зашифровану копію 7 днів і не знає ні змісту, ні назви."],
         ["Перевірка", "Отримувач перевіряє підпис і формат файлу. Невідповідність — файл видаляється одразу після завантаження."],
@@ -59,7 +59,7 @@ const T = {
     ],
     stEye: "Стандарти",
     stH: "Стандартизовані протоколи <em>і криптографічні примітиви.</em>",
-    std: [["SIP over TLS", "сигналізація"], ["ZRTP", "узгодження ключа голосу"], ["SRTP", "шифрований голос"], ["X3DH · Double Ratchet", "протокол Signal для чату"], ["AES-256-GCM", "дані на телефоні"], ["TOTP", "2FA порталу"], ["SHA-256", "хеш-ланцюг журналу"], ["bcrypt", "паролі входу"]],
+    std: [["SIP over TLS", "сигналізація"], ["ZRTP", "узгодження ключа голосу"], ["SRTP", "шифрований голос"], ["Curve25519", "обмін ключами між пристроями"], ["AES-256-GCM", "дані на телефоні"], ["TOTP", "2FA порталу"], ["SHA-256", "хеш-ланцюг журналу"], ["bcrypt", "паролі входу"]],
   },
   en: {
     title: "How it works",
@@ -69,7 +69,7 @@ const T = {
     lead: "An employee taps a contact and calls. Behind that are two separate protected channels, a media relay that forwards ciphertext unchanged, and push that wakes the phone even when the app is closed.",
     aEye: "Architecture",
     aH: "One server. <em>Two separate channels.</em>",
-    aP: "Calls and chat run on different stacks and different ports. The sign-in is the same, but content keys exist only on the phones.",
+    aP: "Voice and messages are handled by separate server components on different ports. They share sign-in credentials. Content encryption keys are agreed directly between the devices — the server never receives them and cannot derive them.",
     flows: [["all", "All"], ["call", "Call"], ["chat", "Message"], ["push", "Wake-up"]],
     n: {
       a: "Phone A", b: "Phone B", server: "Your server · one company",
@@ -79,9 +79,9 @@ const T = {
       keys: "Keys & files", keysS: "public keys · encrypted files",
       api: "Access", apiS: "HTTPS · credentials, push",
       push: "APNs / FCM", pushS: "notifications without content",
-      zrtp: "ZRTP key — only between the phones",
+      zrtp: "ZRTP key agreed directly between devices · the server never gets it",
     },
-    legend: [["sig", "signalling: the server sees who calls whom"], ["e2e", "content: end-to-end encrypted"], ["wake", "push: wake the phone"]],
+    legend: [["sig", "signalling: the server sees who calls whom"], ["e2e", "content: crosses the server only as ciphertext"], ["key", "ZRTP key: only between devices"], ["wake", "push: wake the app"]],
     sEye: "Scenarios",
     sH: "Processes <em>step by step.</em>",
     tabs: [
@@ -93,7 +93,7 @@ const T = {
         ["Verification", "Both see the security code and confirmation of the other device. The microphone opens once the device is verified."],
       ]],
       ["Message", [
-        ["Encryption", "The message is encrypted on the phone separately for each recipient device — the Signal protocol."],
+        ["Encryption", "The message is encrypted on the phone separately for each recipient device — end-to-end encryption with a separate key for every message."],
         ["Delivery", "The chat server delivers ciphertext. If the recipient is offline, it queues it for up to 7 days, then deletes it."],
         ["Files", "A file of up to 100 MB is encrypted on the phone; the server keeps the encrypted copy for 7 days and knows neither content nor name."],
         ["Checks", "The recipient checks the signature and file format. On a mismatch the file is deleted right after download."],
@@ -114,7 +114,7 @@ const T = {
     ],
     stEye: "Standards",
     stH: "Standardised protocols <em>and cryptographic primitives.</em>",
-    std: [["SIP over TLS", "signalling"], ["ZRTP", "voice key agreement"], ["SRTP", "encrypted voice"], ["X3DH · Double Ratchet", "Signal protocol for chat"], ["AES-256-GCM", "data on the phone"], ["TOTP", "portal 2FA"], ["SHA-256", "audit-log hash chain"], ["bcrypt", "sign-in passwords"]],
+    std: [["SIP over TLS", "signalling"], ["ZRTP", "voice key agreement"], ["SRTP", "encrypted voice"], ["Curve25519", "key exchange between devices"], ["AES-256-GCM", "data on the phone"], ["TOTP", "portal 2FA"], ["SHA-256", "audit-log hash chain"], ["bcrypt", "sign-in passwords"]],
   },
 }[lang];
 const n = T.n;
@@ -153,7 +153,7 @@ const P = {
           <ul class="arch__legend">{T.legend.map(([k, l]) => <li class={`lg lg--${k}`}><i></i>{l}</li>)}</ul>
         </div>
         <div class="arch__scroll">
-          <svg class="arch__svg" viewBox="0 0 1200 640" role="img" aria-label={T.aH.replace(/<[^>]+>/g, "")}>
+          <svg class="arch__svg" viewBox="0 0 1200 730" role="img" aria-label={T.aH.replace(/<[^>]+>/g, "")}>
             <defs>
               <linearGradient id="srvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a231d" /><stop offset="1" stop-color="#111813" /></linearGradient>
             </defs>
@@ -164,8 +164,9 @@ const P = {
             <g class="f f--call">
               <path d={P.aSip} class="p p--sig" /><path d={P.sipB} class="p p--sig" />
               <path d={P.aMedia} class="p p--e2e" /><path d={P.mediaB} class="p p--e2e" />
-              <path d="M190 300 C 400 220, 800 220, 1010 300" class="p p--zrtp" />
-              <text x="600" y="232" class="t-zrtp" text-anchor="middle">{n.zrtp}</text>
+              <path d="M130 400 C 130 790, 1070 790, 1070 400" class="p p--zrtp" />
+              <circle cx="130" cy="408" r="4" fill="var(--ok)" /><circle cx="1070" cy="408" r="4" fill="var(--ok)" />
+              <text x="600" y="718" class="t-zrtp" text-anchor="middle">{n.zrtp}</text>
             </g>
             <g class="f f--chat">
               <path d={P.aChat} class="p p--e2e" /><path d={P.chatB} class="p p--e2e" />
@@ -277,7 +278,7 @@ const P = {
   .t-h { fill: var(--ink); font-size: 15px; font-weight: 520; }
   .t-s { fill: var(--ink-subtle); font-size: 11px; font-family: var(--font-mono) !important; letter-spacing: 0.04em; }
   .t-cap { fill: var(--ink-subtle); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; font-family: var(--font-mono) !important; }
-  .t-zrtp { fill: var(--champagne); font-size: 11px; font-family: var(--font-mono) !important; letter-spacing: 0.06em; }
+  .t-zrtp { fill: var(--ok); font-size: 11px; font-family: var(--font-mono) !important; letter-spacing: 0.06em; }
   .node rect { fill: #141b16; stroke: rgba(214,226,208,.2); }
   .node--phone rect { fill: #1a231d; stroke: rgba(207,220,195,.38); }
   .node--ext rect { fill: none; stroke-dasharray: 4 4; }
@@ -285,7 +286,8 @@ const P = {
   .p--sig { stroke: var(--warn); stroke-dasharray: 6 6; opacity: 0.7; }
   .p--e2e { stroke: var(--sage-bright); opacity: 0.7; }
   .p--thin { stroke-width: 1; opacity: 0.4; }
-  .p--zrtp { stroke: var(--champagne); stroke-dasharray: 2 6; opacity: 0.8; }
+  .p--zrtp { stroke: var(--ok); stroke-dasharray: 10 5; stroke-width: 1.5; opacity: 0.9; }
+  .lg--key i { border-color: var(--ok); border-top-style: dashed; }
   .p--wake { stroke: var(--champagne); stroke-dasharray: 2 5; opacity: 0.75; }
   .dot--sig { fill: var(--warn); }
   .dot--e2e { fill: var(--sage-bright); }

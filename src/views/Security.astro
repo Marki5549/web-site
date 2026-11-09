@@ -8,7 +8,7 @@ const { lang } = Astro.props;
 const T = {
   uk: {
     title: "Безпека",
-    desc: "Як SCVP захищає дзвінки й повідомлення: наскрізне шифрування ZRTP і протоколу Signal, код безпеки, захист даних на телефоні, модель загроз і чесні межі.",
+    desc: "Як SCVP захищає дзвінки й повідомлення: наскрізне шифрування голосу (ZRTP) і повідомлень, код безпеки, захист даних на телефоні, модель загроз і чесні межі.",
     eyebrow: "Безпека",
     h1: "Ключі шифрування <em>існують лише на пристроях.</em>",
     lead: "Сервер SCVP маршрутизує дзвінки й повідомлення, але не має доступу до їхнього змісту. Отримати зміст можна було б лише активною підміною ключів, а її виявляє звірка коду безпеки.",
@@ -21,7 +21,7 @@ const T = {
     noise: "шум",
     layers: [
       ["Голос", "SRTP з ключем від ZRTP", "лише два телефони", true],
-      ["Повідомлення чату", "TLS + протокол Signal (LIME)", "лише пристрої учасників", true],
+      ["Повідомлення чату", "TLS + наскрізне шифрування повідомлень", "лише пристрої учасників", true],
       ["Файли чату", "шифруються на телефоні", "лише пристрої учасників", true],
       ["Сигналізація дзвінка", "TLS до сервера", "сервер — хто кому дзвонить", false],
       ["Керування доступом", "HTTPS до сервера", "сервер — це доступ, не зміст", false],
@@ -46,7 +46,7 @@ const T = {
     dH: "Захист даних <em>на пристрої.</em>",
     dP: "Листування, ключі чату й журнал дзвінків на телефоні завжди зашифровані (AES-256-GCM). Режим визначає, де лежить ключ.",
     modes: [
-      ["Базовий захист", "За замовчуванням", "Ключ — у системному захищеному сховищі (Keychain / Keystore). Застосунок приймає дзвінки у фоні. Захищає від копіювання файлів і вимкненого телефона."],
+      ["Базовий захист", "За замовчуванням", "Ключ зберігається в системному захищеному сховищі (Keychain / Keystore). Застосунок приймає дзвінки у фоновому режимі. Дані залишаються нечитабельними, якщо файли застосунку скопійовано з пристрою або якщо телефон вилучено у вимкненому стані. Для захисту ввімкненого телефона призначений посилений режим."],
       ["Посилений захист", "Потребує PIN", "Ключ відкривається лише PIN або біометрією; поки застосунок заблоковано, ключа немає навіть у пам'яті. Дані не прочитати навіть з увімкненого вилученого телефона. Забутий PIN — листування втрачено назавжди."],
     ],
     feats: [
@@ -59,7 +59,7 @@ const T = {
     tH: "Загрози, засоби захисту <em>і обмеження.</em>",
     th: ["Загроза", "Що захищає", "Межі"],
     threats: [
-      ["Прослуховування мережі (Wi-Fi, оператор)", "TLS, SRTP + ZRTP, протокол Signal", "частину метаданих видно: IP, обсяги трафіку"],
+      ["Прослуховування мережі (Wi-Fi, оператор)", "TLS, SRTP + ZRTP, наскрізне шифрування повідомлень", "частину метаданих видно: IP, обсяги трафіку"],
       ["Злам сервера, пасивно", "ключів змісту на сервері немає", "метадані, довідник користувачів, службові паролі підключення"],
       ["Злам сервера, активно (підміна ключів)", "код безпеки в дзвінку, звірка ключів у чаті, попередження про новий пристрій співрозмовника", "без звірки підміну не видно — тому звіряйте"],
       ["Вкрадений або вилучений телефон", "PIN, біометрія, посилений захист, відкликання, віддалене стирання", "стирання — коли телефон вийде в мережу; знімки екрана не стираються"],
@@ -78,7 +78,7 @@ const T = {
   },
   en: {
     title: "Security",
-    desc: "How SCVP protects calls and messages: end-to-end encryption with ZRTP and the Signal protocol, the security code, on-device data protection, the threat model and honest limits.",
+    desc: "How SCVP protects calls and messages: end-to-end encryption of voice (ZRTP) and messages, the security code, on-device data protection, the threat model and honest limits.",
     eyebrow: "Security",
     h1: "Encryption keys <em>exist only on devices.</em>",
     lead: "The SCVP server delivers calls and messages but cannot read them. To reach the content it would have to actively substitute keys — and that shows up when you compare the security code.",
@@ -91,7 +91,7 @@ const T = {
     noise: "noise",
     layers: [
       ["Voice", "SRTP keyed by ZRTP", "only the two phones", true],
-      ["Chat messages", "TLS + Signal protocol (LIME)", "only participants’ devices", true],
+      ["Chat messages", "TLS + end-to-end message encryption", "only participants’ devices", true],
       ["Chat files", "encrypted on the phone", "only participants’ devices", true],
       ["Call signalling", "TLS to the server", "server — who calls whom", false],
       ["Access management", "HTTPS to the server", "server — access, not content", false],
@@ -116,7 +116,7 @@ const T = {
     dH: "Data protection <em>on the device.</em>",
     dP: "Conversations, chat keys and call history on the phone are always encrypted (AES-256-GCM). The mode decides where the key lives.",
     modes: [
-      ["Basic protection", "Default", "The key sits in the system keystore (Keychain / Keystore). The app receives calls in the background. Protects against file copying and a powered-off phone."],
+      ["Basic protection", "Default", "The key is kept in the system keystore (Keychain / Keystore). The app receives calls in the background. Data stays unreadable if the app’s files are copied off the device or if the phone is seized while powered off. Enhanced mode is designed to protect a phone that is powered on."],
       ["Enhanced protection", "Requires a PIN", "The key opens only with the PIN or biometrics; while the app is locked, the key is not even in memory. Data cannot be read even from a seized phone that is on. A forgotten PIN means the conversations are lost for good."],
     ],
     feats: [
@@ -129,7 +129,7 @@ const T = {
     tH: "Threats, controls <em>and limitations.</em>",
     th: ["Threat", "Protection", "Limits"],
     threats: [
-      ["Network eavesdropping (Wi-Fi, carrier)", "TLS, SRTP + ZRTP, Signal protocol", "some metadata is visible: IP addresses, traffic volume"],
+      ["Network eavesdropping (Wi-Fi, carrier)", "TLS, SRTP + ZRTP, end-to-end message encryption", "some metadata is visible: IP addresses, traffic volume"],
       ["Server compromise, passive", "there are no content keys on the server", "metadata, the user directory, connection credentials"],
       ["Server compromise, active (key substitution)", "the security code on calls, key verification in chat, warnings about a contact’s new device", "without verification a substitution is invisible — so verify"],
       ["Stolen or seized phone", "PIN, biometrics, enhanced protection, revocation, remote wipe", "wipe happens when the phone comes online; screenshots are not wiped"],

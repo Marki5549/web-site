@@ -23,9 +23,9 @@ const T = {
     labelA: "Пристрій A · ZRTP",
     labelS: "Сервер · ключа немає",
     labelB: "Пристрій B · ZRTP",
-    specs: [["Голос", "ZRTP · SRTP"], ["Повідомлення", "протокол Signal"], ["Ключі на сервері", "відсутні"], ["Розгортання", "Hosted · Sovereign"]],
+    specs: [["Голос", "ZRTP · SRTP"], ["Повідомлення", "E2EE · forward secrecy"], ["Ключі на сервері", "відсутні"], ["Розгортання", "Hosted · Sovereign"]],
     scroll: "Далі",
-    marquee: ["Наскрізне шифрування", "Код безпеки в кожному дзвінку", "Протокол Signal", "Окремий сервер для кожної компанії", "Підтвердження пристроїв", "Віддалене стирання", "PIN видалення", "Журнал дій з хеш-ланцюгом"],
+    marquee: ["Наскрізне шифрування", "Код безпеки в кожному дзвінку", "Окремий ключ для кожного повідомлення", "Окремий сервер для кожної компанії", "Підтвердження пристроїв", "Віддалене стирання", "PIN видалення", "Журнал дій з хеш-ланцюгом"],
     kpi: [
       ["0", "", "ключів шифрування змісту на сервері"],
       ["7", "днів", "максимальний строк зберігання шифротексту недоставлених повідомлень"],
@@ -51,9 +51,14 @@ const T = {
     noKey: "ключа немає",
     sasLabel: "Код безпеки",
     match: "Збігається",
+    states: [
+      ["Відкритий текст — лише тут", "Зашифровано на пристрої", "Надіслано шифротекстом", "Надіслано шифротекстом"],
+      ["Очікування", "Очікування", "Бачить лише шифротекст · ключа немає", "Доставив · змісту не бачив"],
+      ["Очікування", "Очікування", "Очікування", "Розшифровано на пристрої"],
+    ],
     steps: [
       ["Створення на пристрої", "Повідомлення чи голос існують у відкритому вигляді лише на пристрої відправника."],
-      ["Шифрування до відправлення", "Ключі генеруються на пристроях і не передаються на сервер. Голос — ZRTP/SRTP, повідомлення — протокол Signal."],
+      ["Шифрування до відправлення", "Ключі генеруються на пристроях і не передаються на сервер. Голос — ZRTP/SRTP, повідомлення — наскрізне шифрування з окремим ключем для кожного повідомлення."],
       ["Транзит через сервер", "Сервер маршрутизує шифротекст. Він бачить метадані доставки, але не має ключа до змісту."],
       ["Розшифрування в адресата", "Зміст відкривається лише на пристрої співрозмовника. Однаковий код безпеки на обох екранах підтверджує відсутність посередника."],
     ],
@@ -121,9 +126,9 @@ const T = {
     labelA: "Device A · ZRTP",
     labelS: "Server · no key",
     labelB: "Device B · ZRTP",
-    specs: [["Voice", "ZRTP · SRTP"], ["Messages", "Signal protocol"], ["Keys on server", "none"], ["Deployment", "Hosted · Sovereign"]],
+    specs: [["Voice", "ZRTP · SRTP"], ["Messages", "E2EE · forward secrecy"], ["Keys on server", "none"], ["Deployment", "Hosted · Sovereign"]],
     scroll: "Next",
-    marquee: ["End-to-end encryption", "Security code on every call", "Signal protocol", "A dedicated server per company", "Device approval", "Remote wipe", "Wipe PIN", "Hash-chained audit log"],
+    marquee: ["End-to-end encryption", "Security code on every call", "A separate key for every message", "A dedicated server per company", "Device approval", "Remote wipe", "Wipe PIN", "Hash-chained audit log"],
     kpi: [
       ["0", "", "content encryption keys on the server"],
       ["7", "days", "maximum retention of undelivered message ciphertext"],
@@ -149,9 +154,14 @@ const T = {
     noKey: "no key",
     sasLabel: "Security code",
     match: "Matches",
+    states: [
+      ["Plaintext — only here", "Encrypted on the device", "Sent as ciphertext", "Sent as ciphertext"],
+      ["Waiting", "Waiting", "Sees only ciphertext · no key", "Delivered · never saw content"],
+      ["Waiting", "Waiting", "Waiting", "Decrypted on the device"],
+    ],
     steps: [
       ["Created on the device", "The message or voice exists in readable form only on the sender’s device."],
-      ["Encrypted before sending", "Keys are generated on the devices and never sent to the server. Voice — ZRTP/SRTP, messages — the Signal protocol."],
+      ["Encrypted before sending", "Keys are generated on the devices and never sent to the server. Voice — ZRTP/SRTP, messages — end-to-end encryption with a separate key for every message."],
       ["Transit through the server", "The server routes ciphertext. It sees delivery metadata but holds no key to the content."],
       ["Decrypted by the recipient", "Content opens only on the other party’s device. The same security code on both screens confirms there is no intermediary."],
     ],
@@ -312,15 +322,15 @@ const revDevices = Array.from({ length: 32 });
         </div>
 
         <div class="jv" data-jv data-step="0" aria-hidden="true">
-          <div class="jv__phone">
+          <div class="jv__phone jv__phone--a">
             <p class="jv__who">{T.you}</p>
             <div class="jv__bubble jv__bubble--in jv__old">{T.old1}</div>
             <div class="jv__bubble jv__bubble--out jv__old">{T.old2}</div>
-            <div class="jv__bubble jv__bubble--out jv__main"><span data-bubble-a>{T.msg}</span><em class="jv__lock">E2E · Signal</em></div>
+            <div class="jv__bubble jv__bubble--out jv__main"><span data-bubble-a>{T.msg}</span><em class="jv__lock">E2EE</em></div>
             <div class="jv__sas"><span>{T.sasLabel}</span><b>7K·Q3</b><em>{T.match}</em></div>
           </div>
 
-          <div class="jv__mid">
+          <div class="jv__mid jv__node--s">
             <div class="jv__wire"><i class="jv__packet"></i></div>
             <div class="jv__server ticks">
               <p class="mono jv__srvname">{T.server}</p>
@@ -331,7 +341,7 @@ const revDevices = Array.from({ length: 32 });
             <div class="jv__wire"><i class="jv__packet jv__packet--2"></i></div>
           </div>
 
-          <div class="jv__phone">
+          <div class="jv__phone jv__phone--b">
             <p class="jv__who">{T.them}</p>
             <div class="jv__bubble jv__bubble--out jv__old jv__mirror">{T.old1}</div>
             <div class="jv__bubble jv__bubble--in jv__old">{T.old2}</div>
@@ -339,6 +349,9 @@ const revDevices = Array.from({ length: 32 });
             <div class="jv__typing"><i></i><i></i><i></i></div>
             <div class="jv__sas"><span>{T.sasLabel}</span><b>7K·Q3</b><em>{T.match}</em></div>
           </div>
+          {T.states.map((col) => (
+            <p class="jv__st">{col.map((t, i) => <b class={`s${i}`}>{t}</b>)}</p>
+          ))}
         </div>
       </div>
     </div>
@@ -733,4 +746,18 @@ const revDevices = Array.from({ length: 32 });
   @keyframes blink { 50% { opacity: 0.3; } }
   @media (min-width: 900px) { .deploy__grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .deploy__rack { display: none; } }
+  /* Рядок стану під кожним вузлом і підсвічування активного вузла */
+  .jv { row-gap: 14px; }
+  .jv__st { margin: 0; text-align: center; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-subtle); line-height: 1.4; min-height: 2.8em; padding: 8px 6px 0; border-top: 1px solid var(--line); transition: color 0.4s, border-color 0.4s; }
+  .jv__st b { display: none; font-weight: 400; }
+  .jv[data-step="0"] .jv__st .s0, .jv[data-step="1"] .jv__st .s1, .jv[data-step="2"] .jv__st .s2, .jv[data-step="3"] .jv__st .s3 { display: inline; }
+  .jv[data-step="0"] .jv__st:nth-of-type(1), .jv[data-step="1"] .jv__st:nth-of-type(1) { color: var(--moss); border-color: var(--moss); }
+  .jv[data-step="2"] .jv__st:nth-of-type(2) { color: var(--warn); border-color: var(--warn); }
+  .jv[data-step="3"] .jv__st:nth-of-type(3) { color: var(--ok); border-color: var(--ok); }
+  .jv__phone { transition: border-color 0.5s, box-shadow 0.5s, opacity 0.5s; }
+  .jv[data-step="0"] .jv__phone--a, .jv[data-step="1"] .jv__phone--a { border-color: var(--line-accent); box-shadow: 0 0 60px -20px rgba(169,196,154,.45), 0 40px 80px -30px rgba(0,0,0,.8); }
+  .jv[data-step="3"] .jv__phone--b { border-color: rgba(143,196,155,.45); box-shadow: 0 0 60px -20px rgba(143,196,155,.45), 0 40px 80px -30px rgba(0,0,0,.8); }
+  .jv[data-step="0"] .jv__phone--b, .jv[data-step="1"] .jv__phone--b, .jv[data-step="2"] .jv__phone--b { opacity: 0.55; }
+  .jv[data-step="2"] .jv__phone--a { opacity: 0.55; }
+  @media (max-width: 480px) { .jv__st { font-size: 0.52rem; letter-spacing: 0.02em; padding-inline: 2px; } }
 </style>

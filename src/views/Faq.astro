@@ -15,7 +15,7 @@ const T = {
     groups: [
       ["Довіра", [
         ["Чи може постачальник або власник сервера прослухати дзвінок?", "Ні: ключі розмови створюють і тримають лише два телефони (ZRTP), сервер пересилає зашифровані пакети. Щоб втрутитися, сервер мав би підмінити ключі — тоді коди безпеки на телефонах не збіглися б. Тому звіряйте код у кожному дзвінку."],
-        ["Чи читає сервер повідомлення?", "Ні. Повідомлення шифруються на телефоні під кожен пристрій отримувача (протокол Signal). Сервер зберігає нечитабельний шифротекст лише до доставки, максимум 7 днів, потім видаляє. Історії на сервері немає."],
+        ["Чи читає сервер повідомлення?", "Ні. Повідомлення шифруються на телефоні під кожен пристрій отримувача (окремий ключ для кожного повідомлення). Сервер зберігає нечитабельний шифротекст лише до доставки, максимум 7 днів, потім видаляє. Історії на сервері немає."],
         ["Що сервер про нас знає?", "Метадані: хто з ким і коли спілкується, тривалість, розміри повідомлень і файлів, IP-адреси, список користувачів компанії. Зміст — ні."],
         ["А якщо сервер зламають?", "Зловмисник отримає метадані, довідник і службові паролі підключення. Записаних розмов і листування там немає. Активну підміну ключів видно через звірку коду; про новий пристрій співрозмовника застосунок попереджає і просить підтвердити перше повідомлення."],
         ["Чи бачать щось Apple і Google?", "Що телефону надіслано сповіщення і коли. У сповіщенні про повідомлення немає ні тексту, ні відправника. У сповіщенні про дзвінок — лише внутрішній номер того, хто дзвонить, без імені: ім'я телефон бере зі свого списку контактів."],
@@ -43,7 +43,7 @@ const T = {
     groups: [
       ["Trust", [
         ["Can the provider or the server owner listen to a call?", "No: the conversation keys are created and held only by the two phones (ZRTP); the server relays encrypted packets. To interfere, the server would have to substitute keys — then the security codes on the phones would not match. That is why you compare the code on every call."],
-        ["Does the server read messages?", "No. Messages are encrypted on the phone for each recipient device (the Signal protocol). The server keeps unreadable ciphertext only until delivery, at most 7 days, then deletes it. There is no history on the server."],
+        ["Does the server read messages?", "No. Messages are encrypted on the phone for each recipient device (a separate key for every message). The server keeps unreadable ciphertext only until delivery, at most 7 days, then deletes it. There is no history on the server."],
         ["What does the server know about us?", "Metadata: who talks to whom and when, duration, sizes of messages and files, IP addresses, the company’s user list. Not the content."],
         ["What if the server is compromised?", "The attacker gets metadata, the directory and connection credentials. There are no recorded calls or conversations there. Active key substitution shows up in code verification; the app warns about a contact’s new device and asks to confirm the first message."],
         ["Do Apple and Google see anything?", "That a notification was sent to a phone, and when. A message notification carries neither text nor sender. A call notification carries only the caller’s internal number, without a name: the phone takes the name from its own contact list."],
