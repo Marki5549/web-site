@@ -8,14 +8,14 @@
 //   TELEGRAM_BOT_TOKEN   токен від BotFather
 //   TELEGRAM_CHAT_ID     id чату чи групи, куди слати заявки
 //   ALLOWED_HOSTS        дозволені домени сайту через кому (за замовчуванням scvpsolutions.com,www.scvpsolutions.com)
-//   PORT, HOST           за замовчуванням 3100 і 127.0.0.1
+//   PORT, HOST           за замовчуванням 3101 і 127.0.0.1
 //   DRY_RUN=1            не слати в Telegram, а друкувати заявку в консоль (для перевірки без бота)
 //   TELEGRAM_API_BASE    лише для тестів (адреса імітації Telegram)
 
 import http from "node:http";
 
 const env = process.env;
-const PORT = Number(env.PORT || 3100);
+const PORT = Number(env.PORT || 3101);
 const HOST = env.HOST || "127.0.0.1";
 const DRY = env.DRY_RUN === "1";
 const TOKEN = env.TELEGRAM_BOT_TOKEN || "";
@@ -139,7 +139,7 @@ const hostOf = (v) => {
 const server = http.createServer((req, res) => {
   const url = (req.url || "").split("?")[0].replace(/(.)\/+$/, "$1");
 
-  // CORS потрібен лише в режимі розробки (сайт на localhost:4321, сервіс на :3100). У продакшені все на одному домені.
+  // CORS потрібен лише в режимі розробки (сайт на localhost:4321, сервіс на :3101). У продакшені все на одному домені.
   if (DRY && HOSTS.includes(hostOf(req.headers.origin || ""))) {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
     res.setHeader("Access-Control-Allow-Headers", "content-type");

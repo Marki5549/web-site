@@ -2,12 +2,12 @@
 limit_req_zone $binary_remote_addr zone=scvp_lead:10m rate=6r/m;
 
 # --- 2) У server { } для scvpsolutions.com, ВИЩЕ за location / ---
-location /api/lead {
+location = /api/lead {   # точний збіг: /api/lead/health назовні не виставляється
     limit_req zone=scvp_lead burst=4 nodelay;
     limit_req_status 429;
     client_max_body_size 16k;
 
-    proxy_pass http://127.0.0.1:3100;
+    proxy_pass http://127.0.0.1:3101;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $remote_addr;   # не дописуємо чужі значення від клієнта

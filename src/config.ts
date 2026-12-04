@@ -14,7 +14,7 @@ export const CONTACT_EMAIL = "scvpsolutions@gmail.com";
  * Пізніше тут буде адреса обробника, який пересилає заявки в Telegram-бот.
  */
 // У режимі розробки (npm run dev) форма стукає прямо в локальний сервіс: DRY_RUN=1 node server/leads.mjs
-export const FORM_ENDPOINT = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV ? "http://127.0.0.1:3100/api/lead" : "/api/lead";
+export const FORM_ENDPOINT = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV ? "http://127.0.0.1:3101/api/lead" : "/api/lead";
 
 /**
  * Umami (власний сервер статистики). Порожні значення — статистика вимкнена.
