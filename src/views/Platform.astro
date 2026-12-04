@@ -35,7 +35,7 @@ const T = {
         ["Пробудження", "Якщо телефон співрозмовника спить, сервер просить Apple або Google його розбудити — у сповіщенні лише внутрішній номер."],
         ["Очікування", "Дзвінок «паркується» на сервері, доки телефон не прокинеться й не підключиться. Застосунок може бути навіть закритим."],
         ["Ключ", "Телефони домовляються про ключ напряму (ZRTP). Сервер пересилає лише зашифрований голос (SRTP)."],
-        ["Звірка", "Обидва бачать код безпеки й підтвердження пристрою співрозмовника. Мікрофон відкривається, щойно пристрій перевірено."],
+        ["Звірка", "Обидва телефони підписують код безпеки апаратним ключем і перевіряють підпис один одного, а люди можуть звірити код уголос. Мікрофон відкривається, щойно пристрій співрозмовника перевірено."],
       ]],
       ["Повідомлення", [
         ["Шифрування", "Повідомлення шифрується на телефоні окремо під кожен пристрій отримувача — наскрізне шифрування з окремим ключем для кожного повідомлення."],
@@ -46,15 +46,17 @@ const T = {
       ]],
       ["Новий пристрій", [
         ["Вхід", "Співробітник вводить адресу сервера, ідентифікатор компанії, номер і пароль."],
-        ["Код", "Застосунок показує код підтвердження, наприклад K7P-42X."],
-        ["Підтвердження", "Адміністратор у порталі вводить код, який співробітник прочитав. Портал сам коду не показує — лише модель телефона й IP."],
-        ["Доступ", "Після повторного входу паролем телефон отримує креди й може дзвонити та писати колегам."],
+        ["Код", "Застосунок показує 6-символьний код, наприклад K7P-4XQ, і статус «Очікує підтвердження»."],
+        ["Звірка", "Адміністратор у застосунку звіряє цей код з працівником особисто або дзвінком на відомий номер. Без звірки адміністратор міг би схвалити телефон зловмисника."],
+        ["Підпис", "Адміністратор підписує схвалення ключем, що існує лише в чипі його телефона (біометрія або код блокування). Якщо адміністраторів двоє, потрібні обидва підписи. Схвалити телефон не можуть ні портал, ні сервер, ні постачальник."],
+        ["Активація", "Телефон активується сам. Колеги перевіряють підпис самі, за ключами адміністраторів, які вони знають."],
       ]],
       ["Відкликання", [
-        ["Рішення", "Адміністратор натискає «Відкликати» — за потреби з «Також стерти дані»."],
+        ["Рішення", "Адміністратор натискає «Відкликати» в порталі або в застосунку — за потреби з «Також стерти дані»."],
         ["Пароль", "Пароль підключення користувача змінюється; інші його телефони мовчки отримують новий і працюють далі."],
         ["Розрив", "Активні з'єднання цього телефона з сервером розриваються, його ключі чату видаляються."],
-        ["Стирання", "Телефон виконує команду, щойно її отримає, і сам підтверджує це порталу."],
+        ["Підпис", "Адміністратор підписує відкликання в застосунку. Лише тоді телефони колег перестають довіряти пристрою остаточно, навіть якби сервер казав інакше."],
+        ["Стирання", "Android виконує команду за секунди, iPhone — через сповіщення або під час відкриття застосунку. Телефон сам підтверджує це порталу."],
       ]],
     ],
     stEye: "Стандарти",
@@ -90,7 +92,7 @@ const T = {
         ["Wake-up", "If the other phone is asleep, the server asks Apple or Google to wake it — the notification holds only an internal number."],
         ["Waiting", "The call is “parked” on the server until the phone wakes and connects. The app can even be closed."],
         ["Key", "The phones agree on a key directly (ZRTP). The server relays only encrypted voice (SRTP)."],
-        ["Verification", "Both see the security code and confirmation of the other device. The microphone opens once the device is verified."],
+        ["Verification", "Both phones sign the security code with a hardware key and verify each other’s signature, and people can compare the code aloud. The microphone opens once the other device is verified."],
       ]],
       ["Message", [
         ["Encryption", "The message is encrypted on the phone separately for each recipient device — end-to-end encryption with a separate key for every message."],
@@ -101,15 +103,17 @@ const T = {
       ]],
       ["New device", [
         ["Sign-in", "The employee enters the server address, company identifier, number and password."],
-        ["Code", "The app shows an approval code, for example K7P-42X."],
-        ["Approval", "The administrator types the code the employee reads out into the portal. The portal never shows the code — only the phone model and IP."],
-        ["Access", "After signing in again with the password, the phone receives credentials and can call and message colleagues."],
+        ["Code", "The app shows a 6-character code, for example K7P-4XQ, and the status “Awaiting approval”."],
+        ["Comparison", "The administrator in the app compares this code with the employee in person or by calling a known number. Without the comparison an administrator could approve an attacker’s phone."],
+        ["Signature", "The administrator signs the approval with a key that exists only in the chip of their phone (biometrics or the phone passcode). With two administrators, both signatures are needed. Neither the portal, the server nor the vendor can approve a phone."],
+        ["Activation", "The phone activates itself. Colleagues verify the signature themselves, against the administrator keys they know."],
       ]],
       ["Revocation", [
-        ["Decision", "The administrator presses Revoke — optionally with Also wipe data."],
+        ["Decision", "The administrator presses Revoke in the portal or in the app — optionally with Also wipe data."],
         ["Password", "The user’s connection password rotates; their other phones silently receive the new one and keep working."],
         ["Cut-off", "This phone’s live connections are dropped and its chat keys are deleted."],
-        ["Wipe", "The phone executes the command as soon as it receives it and confirms to the portal itself."],
+        ["Signature", "The administrator signs the revocation in the app. Only then do colleagues’ phones stop trusting the device for good, even if the server claimed otherwise."],
+        ["Wipe", "Android executes within seconds, iPhone through a notification or when the app is opened. The phone confirms to the portal itself."],
       ]],
     ],
     stEye: "Standards",
@@ -135,7 +139,7 @@ const P = {
 };
 ---
 <Base lang={lang} slug="platform" title={T.title} description={T.desc}>
-  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="02 / 07" />
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="03 / 08" />
 
   <section class="section">
     <div class="wrap">

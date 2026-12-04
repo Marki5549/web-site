@@ -25,7 +25,7 @@ const T = {
       server: "Сервер не має ключів і не бачить змісту — лише шифротекст",
       identity: "Підтверджені пристрої, код безпеки в кожному дзвінку, підпис застосунку",
       directory: "Закритий довідник: лише співробітники вашої компанії",
-      device: "Новий пристрій — лише за кодом, який вводить адміністратор",
+      device: "Новий пристрій — лише зі схваленням адміністратора в застосунку",
       history: "Історії на сервері немає; черга шифротексту — до 7 днів",
     } as Record<Cause, string>,
     all: "Усі",
@@ -52,7 +52,7 @@ const T = {
       server: "The server holds no keys and never sees content — only ciphertext",
       identity: "Approved devices, a security code on every call, app signature",
       directory: "Closed directory: only your company’s employees",
-      device: "A new device only with a code entered by the administrator",
+      device: "A new device only with the administrator’s approval in the app",
       history: "No history on the server; a ciphertext queue of up to 7 days",
     } as Record<Cause, string>,
     all: "All",
@@ -67,7 +67,7 @@ const T = {
 }[lang];
 ---
 <Base lang={lang} slug="incidents" title={T.title} description={T.desc}>
-  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="06 / 07" />
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="07 / 08" />
 
   <section class="section">
     <div class="wrap">

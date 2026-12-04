@@ -51,7 +51,7 @@ const T = {
     ],
     feats: [
       ["PIN застосунку", "Окремий від коду телефона, 4–8 цифр. Паузи після помилок, що ростуть до години; зміна годинника їх не скасовує."],
-      ["PIN видалення", "Введений замість звичайного — мовчки стирає всі дані застосунку. Для ситуації, коли змушують розблокувати телефон. Адміністратор може заборонити."],
+      ["PIN видалення", "Введений на екрані блокування замість звичайного — мовчки стирає всі дані застосунку, без жодного повідомлення; працює навіть під час паузи після помилок. Біометрія ніколи нічого не стирає. Сервер не знає, чи це був PIN, чи кнопка. Компанія може заборонити функцію."],
       ["Біометрія", "Face ID, Touch ID, відбиток пальця. Якщо біометрію в телефоні змінено — розблокування нею вимикається, лишається PIN."],
       ["Автовидалення", "За замовчуванням 12 днів після прочитання і 24 дні непрочитані. Діє коротший строк з двох сторін."],
     ],
@@ -65,13 +65,15 @@ const T = {
       ["Вкрадений або вилучений телефон", "PIN, біометрія, посилений захист, відкликання, віддалене стирання", "стирання — коли телефон вийде в мережу; знімки екрана не стираються"],
       ["Примус розблокувати телефон", "PIN видалення", "—"],
       ["Apple і Google", "у push повідомлення немає ні тексту, ні відправника", "у push дзвінка — внутрішній номер того, хто дзвонить, без імені"],
+      ["Пристрій у чужих руках або в іншій країні", "політика «Незвичні переміщення»: сповіщення або автоматичне відкликання при зміні країни; політика «Телефон без зв'язку»: блокування розблокування, відкликання або стирання", "місто визначається за IP, а не за GPS: VPN і роумінг дають хибні спрацювання; без PIN-блокування застосунку офлайн-блокування немає"],
+      ["Зловмисний або примушений адміністратор", "два адміністратори в застосунку (потрібні обидва підписи), перемикач «Також підтверджувати на порталі», жовте «новий пристрій» у колег і запитання «Він звіряв з вами код?»", "адміністратор у застосунку — довірена особа: один недобросовісний адміністратор може схвалити будь-який телефон"],
       ["Перебір паролів", "digest-автентифікація, блокування після невдалих спроб, 2FA для порталу", "блокування за IP: офіс за спільною адресою блокується разом"],
     ],
     aEye: "Доступ",
     aH: "Контроль <em>підключення пристроїв.</em>",
     access: [
-      ["Підтвердження кодом", "Новий телефон показує код підтвердження. Адміністратор вводить його в порталі — без збігу сервер не впустить пристрій."],
-      ["Підпис застосунку", "Кожен пристрій доводить, що це справжній SCVPPhone. Сторонній клієнт з украденим паролем отримує червоне попередження в розмовах."],
+      ["Схвалення адміністратором", "Новий телефон показує 6-символьний код. Адміністратор звіряє його з працівником і підписує схвалення ключем, що існує лише в чипі його телефона. Сервер, постачальник і викрадений пароль від порталу схвалити телефон не можуть."],
+      ["Справжній застосунок на справжньому телефоні", "Кожен телефон отримує від Apple або Google засвідчення, що це справжній SCVPPhone, а колеги перевіряють його самі за вбудованими кореневими сертифікатами. Емулятор і сторонній клієнт колеги бачать червоним."],
       ["Новий пристрій співрозмовника", "Якщо в співрозмовника з'явився новий телефон або змінився ключ — попередження в стрічці; після звірки — плашка і підтвердження першого повідомлення."],
       ["Портал з 2FA", "Пароль від 12 символів і обов'язковий код автентифікатора. Блокування після серії невдалих спроб, сесія до 12 годин."],
     ],
@@ -121,7 +123,7 @@ const T = {
     ],
     feats: [
       ["App PIN", "Separate from the phone passcode, 4–8 digits. Delays after failures grow up to an hour; changing the clock does not lift them."],
-      ["Wipe PIN", "Entered instead of the normal PIN, it silently erases all app data. For when you are forced to unlock. The administrator can disallow it."],
+      ["Wipe PIN", "Entered on the lock screen instead of the normal PIN, it silently erases all app data with no message, and works even during the delay after wrong attempts. Biometrics never erase anything. The server cannot tell the PIN from the button. The company can disallow the feature."],
       ["Biometrics", "Face ID, Touch ID, fingerprint. If biometrics change in the phone settings, biometric unlock turns off and the PIN remains."],
       ["Disappearing messages", "By default 12 days after reading and 24 days unread. The shorter of both sides’ settings wins."],
     ],
@@ -135,13 +137,15 @@ const T = {
       ["Stolen or seized phone", "PIN, biometrics, enhanced protection, revocation, remote wipe", "wipe happens when the phone comes online; screenshots are not wiped"],
       ["Forced to unlock the phone", "wipe PIN", "—"],
       ["Apple and Google", "a message push carries neither text nor sender", "a call push carries the caller’s internal number, without a name"],
+      ["A device in the wrong hands or in another country", "“Unusual device movement” policy: a notification or automatic revocation on a change of country; “Phone without server contact” policy: unlock lock-out, revocation or wipe", "the city comes from the IP, not GPS: VPNs and roaming cause false alerts; without an app PIN lock there is no offline lock"],
+      ["A malicious or coerced administrator", "two administrators in the app (both signatures required), the “Also confirm in portal” toggle, a yellow “new device” for colleagues and the question “Did he compare the code with you?”", "an administrator in the app is a trusted person: a single dishonest administrator can approve any phone"],
       ["Password guessing", "digest authentication, lock-out after failures, 2FA for the portal", "IP-based ban: an office behind one address is banned together"],
     ],
     aEye: "Access",
     aH: "Control over <em>device connections.</em>",
     access: [
-      ["Approval by code", "A new phone shows an approval code. The administrator types it into the portal — without a match the server will not admit the device."],
-      ["App signature", "Every device proves it is the genuine SCVPPhone. A third-party client with a stolen password triggers a red warning in conversations."],
+      ["Approval by the administrator", "A new phone shows a 6-character code. The administrator compares it with the employee and signs the approval with a key that exists only in the chip of their phone. The server, the vendor and a stolen portal password cannot approve a phone."],
+      ["Genuine app on a genuine phone", "Each phone receives an attestation from Apple or Google that this is the genuine SCVPPhone, and colleagues verify it themselves against built-in root certificates. Colleagues see an emulator or a third-party client in red."],
       ["A contact’s new device", "If the other party has a new phone or a changed key — a line in the timeline; after verification, a banner and confirmation of the first message."],
       ["Portal with 2FA", "A password of 12+ characters and a mandatory authenticator code. Lock-out after repeated failures, sessions of up to 12 hours."],
     ],
@@ -149,7 +153,7 @@ const T = {
 }[lang];
 ---
 <Base lang={lang} slug="security" title={T.title} description={T.desc}>
-  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="01 / 07" />
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="02 / 08" />
 
   <!-- Шари шифрування -->
   <section class="section">

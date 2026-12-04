@@ -4,6 +4,7 @@ import Arrow from "../components/Arrow.astro";
 import Device from "../components/Device.astro";
 import { href, type Lang } from "../i18n/ui";
 import { INCIDENTS, CAUSE_LABEL } from "../data/incidents";
+import { featureCount } from "../data/features";
 import { APP_SCREENS } from "../config";
 
 interface Props { lang: Lang }
@@ -77,12 +78,22 @@ const T = {
       ["03", "Виділений сервер", "Окремий сервер для кожної компанії — у нашій інфраструктурі або у вашій. Без історії листування на сервері.", "deployment"],
     ],
     more: "Детальніше",
+    fEye: "Можливості",
+    fH: "Що ще вміє SCVP — <em>і де межі цього.</em>",
+    fP: "Окрім дзвінків і повідомлень, у системі є політики, які адміністратор вмикає під свою ситуацію. Кожну можна спробувати в інтерактивній демонстрації.",
+    fCards: [
+      ["admin-approval", "Схвалення адміністратором", "Новий телефон працює лише після підпису ключем адміністратора, що живе в захищеному чипі його телефона."],
+      ["duress-pin", "PIN видалення", "Другий PIN мовчки стирає застосунок на екрані блокування. Біометрія ніколи нічого не стирає."],
+      ["offline-policy", "Телефон без зв'язку", "Через N годин застосунок не відкривається, через M днів сервер відкликає доступ або стирає дані."],
+      ["geo-watch", "Незвичні переміщення", "Місто й країна за IP, лише за згодою працівника. Зміна країни — сповіщення або автовідкликання."],
+    ],
+    fAll: `Усі ${featureCount} можливостей`,
     eEye: "Контроль доступу",
     eH: "Втрачений пристрій <em>відключається за секунди.</em>",
     eP: "Адміністратор відкликає доступ пристрою до дзвінків і повідомлень одразу, за потреби — разом з командою стерти дані застосунку. Режим «Тривога» застосовує це до всіх пристроїв компанії одним рішенням.",
     eList: [
-      ["Відкликання", "Пароль підключення змінюється, активні з'єднання розриваються, ключі месенджера цього пристрою видаляються. Інші пристрої співробітника продовжують працювати."],
-      ["Віддалене стирання", "Android виконує команду за секунди, якщо пристрій у мережі; iPhone — під час відкриття застосунку. Портал фіксує підтвердження від самого пристрою."],
+      ["Відкликання", "Пароль підключення змінюється, активні з'єднання розриваються, ключі месенджера цього пристрою видаляються. Інші пристрої співробітника працюють далі. Підпис адміністратора в застосунку робить відкликання остаточним і для телефонів колег."],
+      ["Віддалене стирання", "Android виконує команду за секунди, якщо пристрій у мережі; iPhone — через сповіщення або під час відкриття застосунку. Портал фіксує підтвердження від самого пристрою."],
       ["Режим «Тривога»", "Усі пристрої компанії відкликано, нові запити на підключення заблоковано, поточні дзвінки за потреби завершено."],
     ],
     eBtn: "Тривога",
@@ -180,12 +191,22 @@ const T = {
       ["03", "Dedicated server", "A separate server for every company — in our infrastructure or yours. No message history stored on the server.", "deployment"],
     ],
     more: "Learn more",
+    fEye: "Features",
+    fH: "What else SCVP does — <em>and where the limits are.</em>",
+    fP: "Besides calls and messaging, the system has policies the administrator turns on for their situation. Each can be tried in an interactive demo.",
+    fCards: [
+      ["admin-approval", "Approval by the administrator", "A new phone works only after a signature by the administrator’s key, which lives in the secure chip of their phone."],
+      ["duress-pin", "Wipe PIN", "A second PIN silently erases the app on the lock screen. Biometrics never erase anything."],
+      ["offline-policy", "Phone out of contact", "After N hours the app will not open; after M days the server revokes access or wipes data."],
+      ["geo-watch", "Unusual device movement", "City and country by IP, only with the employee’s consent. A change of country — a notification or auto-revocation."],
+    ],
+    fAll: `All ${featureCount} features`,
     eEye: "Access control",
     eH: "A lost device <em>is cut off in seconds.</em>",
     eP: "The administrator revokes a device’s access to calls and messages at once — optionally with a command to wipe the app’s data. Emergency mode applies this to every device in the company in a single decision.",
     eList: [
-      ["Revocation", "The connection password rotates, live connections drop and this device’s messaging keys are deleted. The employee’s other devices keep working."],
-      ["Remote wipe", "Android executes within seconds if online; iPhone when the app is opened. The portal records confirmation from the device itself."],
+      ["Revocation", "The connection password rotates, live connections drop and this device’s messaging keys are deleted. The employee’s other devices keep working. The administrator’s signature in the app makes the revocation final for colleagues’ phones too."],
+      ["Remote wipe", "Android executes within seconds if online; iPhone through a notification or when the app is opened. The portal records confirmation from the device itself."],
       ["Emergency mode", "Every company device is revoked, new connection requests are blocked and current calls can be terminated."],
     ],
     eBtn: "Emergency",
@@ -410,6 +431,25 @@ const revDevices = Array.from({ length: 32 });
           ))}
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ========================= МОЖЛИВОСТІ ========================= -->
+  <section class="section section--line morefeat">
+    <div class="wrap">
+      <div class="head head--split">
+        <p class="eyebrow" data-reveal>{T.fEye}</p>
+        <h2 class="h2" data-split set:html={T.fH} />
+        <p class="lead" data-reveal>{T.fP}</p>
+      </div>
+      <div class="morefeat__grid">
+        {T.fCards.map(([id, h, p]) => (
+          <a class="card ticks mf" href={`${href(lang, "features")}#${id}`} data-reveal data-umami-event="home-feature" data-umami-event-id={id}>
+            <h3 class="h3">{h}</h3><p class="body">{p}</p><span class="link">{T.more}<Arrow /></span>
+          </a>
+        ))}
+      </div>
+      <p style="margin-top:32px" data-reveal><a class="btn" href={href(lang, "features")} data-magnetic>{T.fAll}<Arrow /></a></p>
     </div>
   </section>
 
@@ -745,6 +785,12 @@ const revDevices = Array.from({ length: 32 });
   .deploy__rack--1 i { border-color: var(--line-accent); }
   @keyframes blink { 50% { opacity: 0.3; } }
   @media (min-width: 900px) { .deploy__grid { grid-template-columns: 1fr 1fr; } }
+  .morefeat__grid { display: grid; gap: 14px; }
+  .mf { display: grid; gap: 12px; align-content: start; padding: 24px; }
+  .mf .link { margin-top: 6px; justify-self: start; }
+  .mf:hover .h3 { color: var(--moss-bright); }
+  @media (min-width: 760px) { .morefeat__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .morefeat__grid { grid-template-columns: repeat(4, 1fr); } }
   @media (max-width: 600px) { .deploy__rack { display: none; } }
   /* Рядок стану під кожним вузлом і підсвічування активного вузла */
   .jv { row-gap: 14px; }

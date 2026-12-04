@@ -7,6 +7,7 @@ interface Props { lang: Lang; slug: string }
 const { lang, slug } = Astro.props;
 const t = ui[lang];
 const items = [
+  ["features", t.nav.features],
   ["security", t.nav.security],
   ["platform", t.nav.platform],
   ["app", t.nav.app],
@@ -21,7 +22,7 @@ const items = [
     <a href={href(lang)} class="hdr__logo" aria-label="SCVP Solutions — home"><Logo /></a>
 
     <nav class="hdr__nav" aria-label={t.menu}>
-      {items.map(([s, label]) => (
+      {items.filter(([s]) => s !== "deployment").map(([s, label]) => (
         <a href={href(lang, s)} class:list={["hdr__link", { "is-active": slug === s }]} aria-current={slug === s ? "page" : undefined}>{label}</a>
       ))}
     </nav>

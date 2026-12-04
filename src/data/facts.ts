@@ -4,6 +4,7 @@ import { SITE_URL, CONTACT_EMAIL, COMPANY, APP_NAME } from "../config";
 import { href, type Lang } from "../i18n/ui";
 import { FAQ } from "./faq";
 import { INCIDENTS } from "./incidents";
+import { FEATURES, CATS } from "./features";
 
 const abs = (lang: Lang, slug = "") => new URL(href(lang, slug), SITE_URL).href;
 
@@ -12,6 +13,7 @@ export const SUMMARY =
 
 export const PAGE_LIST: [string, string, string][] = [
   ["", "Home", "What SCVP is, how a message travels, what the server can and cannot see, deployment models."],
+  ["features", "Features", "Every feature of the app, portal and server, with its limits; interactive demos of the security policies."],
   ["security", "Security", "Encryption layers, the call security code, on-device data protection, access control, threat model with limits."],
   ["platform", "How it works", "Architecture diagram, step-by-step scenarios (call, message, new device, revocation), standards used."],
   ["app", APP_NAME, "The iOS and Android app: calls, messages and files, conversation security, app lock, contacts."],
@@ -72,8 +74,9 @@ SCVP stands for Secure Corporate Voice Platform. It is a product of ${COMPANY} f
 ## Components
 
 - ${APP_NAME}: the employee app for iOS (16.6 and later) and Android (8.0 and later). Calls, messages with files, conversation security, app lock, company contact directory.
-- Administrator portal: a web application for the company’s administrator (password of 12+ characters and mandatory two-factor authentication). Manages users and devices.
-- Provider console: used by the vendor to create companies and portal administrators.
+- Administrator portal: a web application for the company’s administrator (password of 12+ characters and mandatory two-factor authentication). Manages users and devices, policies, the audit log and alerts. It cannot approve ordinary phones.
+- Administrator mode in the app: one or two employees are marked “Administrator in the app”; only they approve phones, with a key that lives in the secure chip of their phone.
+- Provider console: used by the vendor to create companies and portal administrators. It cannot approve phones; any attempt is blocked and written to the customer’s log and Telegram.
 - Dedicated server: one server per company. Hosted (run by the vendor) or Sovereign (run in the customer’s infrastructure).
 
 ## How protection works
@@ -82,21 +85,33 @@ SCVP stands for Secure Corporate Voice Platform. It is a product of ${COMPANY} f
 - Messages: end-to-end encrypted on the device, separately for each recipient device, with a separate key for every message (forward secrecy). The server holds only ciphertext of undelivered messages, for at most 7 days. There is no message history on the server; a new device starts with an empty history.
 - Files: up to 100 MB, encrypted on the phone. The server stores the encrypted copy for 7 days and knows neither content nor file name. Only allowed file types are downloaded, and content is checked against the extension.
 - Contact verification: the app shows a security level per contact and warns when a contact gets a new device or a changed key.
-- Device authenticity: each device proves it is the genuine ${APP_NAME} app; third-party clients trigger a red warning and the microphone stays closed until the other device is verified.
+- Device authenticity: Apple and Google attest that a phone runs the genuine ${APP_NAME} app on an unmodified device, and every colleague’s phone verifies this itself against built-in root certificates. Third-party clients and emulators show in red; the microphone stays closed until the other device is verified (each phone signs the call’s security code with a hardware key).
 - Data on the phone: conversations, chat keys and call history are encrypted (AES-256-GCM). Basic protection keeps the key in the system keystore (Keychain / Keystore). Enhanced protection (requires a PIN) keeps no readable key anywhere until the app is unlocked; a forgotten PIN means the conversations on that phone are lost.
-- App lock: separate 4–8 digit PIN, biometrics, lock after backgrounding. A wipe PIN silently erases app data instead of opening the app. There is deliberately no automatic wipe after failed attempts.
+- App lock: a separate 4–8 digit PIN or a 6–64 character password, biometrics, lock after backgrounding, growing delays after wrong attempts. A wipe (duress) PIN entered on the lock screen silently erases all app data with no message and works even during a delay; biometrics never erase anything; the server cannot tell it from the “Delete all data” button; the company can disallow it. There is deliberately no automatic wipe after failed attempts.
 - Disappearing messages: set per conversation; defaults are 12 days after reading and 24 days if unread; the shorter setting of the two sides wins.
 
 ## Access control (administrator portal)
 
-- New device approval: the app shows an approval code; the administrator types it into the portal. A password alone does not admit a new device.
-- Revocation: the device loses access to calls and chat at once. The user’s connection password rotates, live connections are dropped, and that device’s chat keys are deleted. The user’s other devices keep working.
-- Remote wipe: optional with revocation. Android executes within seconds if online; iPhone when the app is opened. The portal shows “wiped” only after the phone itself confirms. A phone that never reconnects cannot be wiped.
-- Emergency mode: revokes every device of the company (optionally with wipe and dropping current calls) in one action; pending requests are blocked.
+- New device approval: the app shows a 6-character code; the administrator in the app compares it with the employee (in person or by calling a known number) and signs the approval with the company administrator key (biometrics or phone passcode required for each use). An approval lasts one year. With two administrators, every approval needs both signatures. The server, the vendor and a stolen portal password cannot approve a phone. A password alone does not admit a new device. The portal confirms only the first administrator’s own phone, by code, while the company has no administrator key.
+- Revocation: the device loses access to calls and chat at once. The user’s connection password rotates, live connections are dropped, and that device’s chat keys are deleted. The user’s other devices keep working. The administrator’s signature in the app makes the revocation final for colleagues’ phones; colleagues also keep a signed revocation list that must be no older than 30 days.
+- Remote wipe: optional with revocation. Android executes within seconds if online; iPhone through a notification (if allowed and the phone was unlocked once since boot) or when the app is opened. The portal shows “wiped” only after the phone itself confirms. A phone that never reconnects cannot be wiped.
+- Emergency mode: revokes every device of the company (optionally with wipe and dropping current calls) in one action; pending requests are blocked. It does not create a signed revocation: devices appear in the administrator’s app as “Revoked, not signed”.
+- “Phone without server contact” policy: after N hours without contact the app will not unlock with the PIN until it reaches the server (also after a phone restart); after M days the server notifies the administrator, revokes access or wipes data (the administrator chooses; in wipe mode the app also erases itself). Without an app PIN lock there is no offline lock.
+- “Unusual device movement” policy: with the employee’s consent, the server derives city and country from the IP address (not GPS) using a geolocation database on the customer’s own server; the IP is not stored and the city history is kept for 7 days, visible to the portal administrator. A change of country triggers a notification or, if chosen, automatic revocation. VPNs and roaming can cause false alerts.
+- Administrator-key loss: with two administrators, the other removes the lost key (72-hour wait); with one, the portal can reset the keys after 72 hours with a red warning on every phone, after which every phone is approved again.
+- Optional “Also confirm in portal”: after the administrator’s signature, a device must also be confirmed in the portal with a 2FA code.
 - Audit log: every entry carries the hash of the previous one; the portal can verify integrity. Entry numbers and hashes are mirrored to the customer’s Telegram alerts. Limit: deletion of the latest entries or recomputation of the whole chain by someone with full server access is not detected by the chain itself.
 - Telegram notifications: the customer’s own bot; events such as new device requests, revocations, certificate expiry, server down/up.
 - Encryption check: the portal can capture real traffic on the server and report that voice is random bytes and the message queue holds only ciphertext (report or .pcap for Wireshark). This is the server reporting on itself; independent proof is capturing a phone’s own traffic.
 - Contact directory: only the company’s employees. The administrator can show everyone or only people added by number.
+
+## Feature catalogue
+
+The full list of features, each with its limit. Interactive demos and details: ${abs("en", "features")}
+
+${(Object.keys(CATS.en) as (keyof typeof CATS.en)[])
+  .map((c) => `### ${CATS.en[c]}\n\n` + FEATURES.filter((f) => f.cat === c).map((f) => `- **${f.en[0]}**${f.isNew ? " (new)" : ""}: ${f.en[1]}${f.en[2] ? " " + f.en[2] : ""}${f.en[3] ? " Limit: " + f.en[3] : ""}`).join("\n"))
+  .join("\n\n")}
 
 ## What the server can and cannot see
 
@@ -109,7 +124,7 @@ SCVP stands for Secure Corporate Voice Platform. It is a product of ${COMPANY} f
 - Hosted: vendor runs the server; the vendor has technical access to the server but not to content because there are no content keys on it. Server sign-ins are recorded in the log and in Telegram.
 - Sovereign: the server runs inside the customer’s perimeter under its own administrators.
 - Licensing is by simultaneously active devices: a seat is taken only by an approved device whose data has not been wiped.
-- Onboarding: the vendor creates the company; the company administrator sets a password and enables 2FA via a one-time link (valid 24 hours); the administrator creates users; employees install the app and sign in; the administrator approves each device with its code.
+- Onboarding: the vendor creates the company; the company administrator sets a password and enables 2FA via a one-time link (valid 24 hours) and creates users, marking one or two as administrators in the app; the first administrator’s phone is confirmed in the portal by its code and creates the company administrator key; from then on each employee signs in, sees a 6-character code, and the administrator in the app compares it and signs the approval.
 
 ## Stated limitations
 

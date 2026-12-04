@@ -1,0 +1,547 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { FEATURES, CATS, type Cat } from "../data/features";
+import type { Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const cats = Object.keys(CATS[lang]) as Cat[];
+const items = FEATURES.map((f) => ({ id: f.id, cat: f.cat, isNew: !!f.isNew, t: f[lang][0], s: f[lang][1], m: f[lang][2] || "", l: f[lang][3] || "" }));
+const byCat = (c: Cat) => items.filter((x) => x.cat === c);
+const newCount = items.filter((x) => x.isNew).length;
+
+const T = {
+  uk: {
+    title: "Можливості",
+    desc: "Усі можливості SCVP: дзвінки й повідомлення, довіра до пристроїв, захист даних на телефоні, політики адміністратора (PIN видалення, геоконтроль за IP, політика «без зв'язку»), журнал, сповіщення. З межами кожної функції та інтерактивними демонстраціями.",
+    eyebrow: "Можливості",
+    h1: "Кожна функція — <em>з нюансами безпеки й межами.</em>",
+    lead: "Повний перелік можливостей застосунку, порталу й сервера. Для кожної вказано, що вона робить, як працює і де закінчується її захист. Політики безпеки можна спробувати нижче в інтерактивних демонстраціях.",
+    labsEye: "Спробуйте самі",
+    labsH: "Як працюють політики <em>на практиці.</em>",
+    labsP: "Це моделі з реальними правилами системи: змінюйте налаштування й дивіться, що станеться з телефоном. Значення в демонстраціях умовні.",
+    tabs: ["Схвалення телефона", "Телефон без зв'язку", "Переміщення за IP", "PIN видалення"],
+    catEye: "Повний перелік",
+    catH: "Усі можливості <em>за напрямами.</em>",
+    catP: "Шукайте за словом або фільтруйте за напрямом. Натисніть на картку, щоб побачити подробиці й межу захисту.",
+    search: "Пошук: PIN, IP, стирання",
+    all: "Усе", fresh: "Нове", shown: "Показано", of: "з", none: "Нічого не знайдено. Спробуйте інше слово або скиньте фільтр.",
+    more: "Докладніше", less: "Згорнути", limit: "Межа", isNew: "Нове", clear: "Скинути",
+    labs: {
+      next: "Далі", reset: "Спочатку", restart: "Скинути",
+      a: {
+        admins: "Адміністраторів у застосунку:",
+        steps: [
+          ["Працівник входить", "Телефон працівника показує 6-символьний код і «Очікує підтвердження»."],
+          ["Адміністратор звіряє код", "Адміністратор бачить запит і звіряє код з працівником особисто або дзвінком на відомий номер."],
+          ["Підпис адміністратора", "Біометрія відкриває ключ у захищеному чипі; ним підписується саме цей ключ цього телефона."],
+          ["Другий підпис", "Другий адміністратор підписує так само. Без обох підписів телефон не схвалено."],
+          ["Колеги перевіряють самі", "Телефон активовано. Колеги перевіряють підпис за ключами адміністраторів, які вони знають, а не вірять серверу на слово."],
+        ],
+        empPending: "Очікує підтвердження", empSigning: "Адміністратор підписує…", empSigs: "Підписів", empOk: "Активовано", empAsk: "Він звіряв з вами код?", yes: "Так", no: "Ні",
+        admNew: "Новий запит", admReq: "Олена Коваль · iPhone", admCompare: "Код збігається з тим, що бачить працівник?", admConfirm: "Звірено", admFace: "Підпис ключем у чипі", admSecond: "Підписує другий адміністратор", admDone: "Схвалено на 1 рік",
+        attackH: "Спробуйте схвалити телефон без адміністратора",
+        attackBtns: ["Сервер", "Постачальник (консоль)", "Портал із викраденим паролем"],
+        attackRes: [
+          "Не вдається: у сервера немає ключа адміністратора, а колеги відхилять підпис, який він підробить.",
+          "Заблоковано: консоль постачальника не вміє схвалювати. Спробу записано у ваш журнал і Telegram.",
+          "Не вдається: портал не схвалює звичайні телефони. Він може лише відкликати пристрої чи розпочати скидання ключів, яке чекає 72 години з червоним попередженням на всіх телефонах.",
+        ],
+        phoneEmp: "Телефон працівника", phoneAdm: "Телефон адміністратора",
+      },
+      b: {
+        lockH: "Блокувати застосунок після", wipeD: "Дія сервера після", action: "Що робити після цього строку",
+        actions: ["Сповістити адміністратора", "Відкликати доступ", "Відкликати й стерти дані"],
+        restarted: "Телефон перезавантажили", hasPin: "У застосунку ввімкнено PIN-блокування",
+        time: "Скільки телефон без зв'язку з сервером", hours: "год", days: "дн", axis: "Шкала часу без зв'язку",
+        okT: "Працює як зазвичай", okD: "Застосунок відкривається PIN-кодом чи біометрією.",
+        lockT: "Застосунок заблоковано", lockD: "PIN і біометрія не відкривають застосунок. Екран пояснює причину й щоразу перевіряє з'єднання: щойно сервер відповів, PIN працює як зазвичай.",
+        noPinT: "Офлайн-блокування немає", noPinD: "Без PIN-блокування застосунку нічого блокувати: застосунок відкривається.",
+        restartD: "Після перезавантаження телефона застосунок розблоковується лише після з'єднання з сервером.",
+        warnD: "Менш ніж за добу застосунок попереджає: «Дані буде видалено».",
+        a0T: "Сервер сповістив адміністратора", a0D: "Запис у журналі й Telegram. Доступ телефона не змінено.",
+        a1T: "Сервер відкликав доступ", a1D: "Як звичайне відкликання, без стирання. Повернути — «Відновити запит».",
+        a2T: "Відкликано, дані видаляються", a2D: "Сервер відкликав доступ і чекає на телефон, щоб передати команду стерти. Застосунок видаляє дані й сам при наступному запуску (на iPhone — коли його відкриють).",
+        bad: "Блокування має настати раніше за дію сервера: ми зменшили його до допустимого.",
+        marks: ["блокування", "дія сервера"],
+      },
+      c: {
+        mode: "Режим політики", modes: ["Вимкнено", "Лише сповіщати", "Сповіщати й блокувати"], consent: "Працівник дав згоду в застосунку",
+        move: "Куди «переїхав» телефон", places: ["Львів, UA", "Київ, UA", "Лондон, GB", "Франкфурт (VPN), DE"],
+        state: "Стан пристрою", active: "Активний", revoked: "Відкликано", restore: "Відновити запит", clear: "Очистити журнал",
+        log: "Журнал подій", hist: "Історія за 7 днів (IP не зберігається)", empty: "Подій поки немає. Оберіть, куди «переїхав» телефон.", histEmpty: "порожньо",
+        off: "Політика вимкнена: нічого не записується.",
+        noConsent: "Немає згоди працівника: нічого не записується. Адміністратор бачить, що згоди немає.",
+        first: "Перше місце записано", same: "Те саме місце: нічого нового.",
+        city: "Сповіщення адміністратору: змінилося місто",
+        country: "Сповіщення адміністратору: змінилася країна",
+        blocked: "Пристрій автоматично відкликано через зміну країни. Історію місць видалено, вона лишається в записі журналу.",
+        revokedMsg: "Пристрій відкликано: запити не обслуговуються. Відновіть запит, щоб повернути його.",
+        restoredMsg: "Пристрій повернуто в «очікує». Перший запит з дому його вже не відкличе.",
+        note: "Місто визначається за IP, а не за GPS. VPN і роумінг дають хибні спрацювання: спробуйте «Франкфурт (VPN)» у режимі блокування.",
+      },
+      d: {
+        phone: "Екран блокування", enter: "Введіть PIN", demo: "Демо-значення: основний PIN — 4829, PIN видалення — 7316.",
+        wrong: "Невірний PIN", delay: "Після кількох помилок — пауза, але PIN видалення працює й під час неї.",
+        face: "Face ID / відбиток", open: "Застосунок розблоковано", chats: ["Олена Коваль", "Андрій Мельник", "Ірина Бондар"],
+        signin: "Вхід", signinD: "Адреса сервера · компанія · номер · пароль", signinNote: "Нічого не показано: застосунок виглядає щойно встановленим.",
+        whatPerson: "Що бачить людина", whatServer: "Що бачить сервер", whatHappened: "Що сталося", reset: "Спочатку",
+        idle: ["Очікується введення PIN.", "Нічого", "Нічого, поки телефон не заблоковано."],
+        okP: "Звичайне розблокування.", okS: "Нічого особливого.", okW: "Основний PIN або біометрія відкрили застосунок. Дані на місці.",
+        wipeP: "Екран входу без жодного повідомлення.", wipeS: "«Дані стерто користувачем». Сервер не відрізняє PIN від кнопки.", wipeW: "Введено PIN видалення: усі дані застосунку мовчки стерто. Біометрія ніколи б цього не зробила.",
+        faceW: "Біометрія розблоковує застосунок і ніколи нічого не стирає.",
+        warn: "Видалення даних під тиском, зокрема на вимогу правоохоронців, у ряді країн може вважатися знищенням доказів. Порадьтеся з юристом організації.",
+      },
+    },
+  },
+  en: {
+    title: "Features",
+    desc: "Every SCVP feature: calls and messaging, device trust, on-device data protection, administrator policies (wipe PIN, IP-based movement watch, offline policy), audit log, alerts. With the limits of each feature and interactive demos.",
+    eyebrow: "Features",
+    h1: "Every feature — <em>with its security nuances and limits.</em>",
+    lead: "A full list of what the app, portal and server do. For each one we say what it does, how it works and where its protection ends. You can try the security policies below in interactive demos.",
+    labsEye: "Try it yourself",
+    labsH: "How the policies <em>work in practice.</em>",
+    labsP: "These are models with the system’s real rules: change the settings and see what happens to the phone. Values in the demos are illustrative.",
+    tabs: ["Phone approval", "Phone out of contact", "Movement by IP", "Wipe PIN"],
+    catEye: "The full list",
+    catH: "All features <em>by area.</em>",
+    catP: "Search by a word or filter by area. Tap a card to see the details and the limit of the protection.",
+    search: "Search: PIN, IP, wipe",
+    all: "All", fresh: "New", shown: "Showing", of: "of", none: "Nothing found. Try another word or reset the filter.",
+    more: "Details", less: "Collapse", limit: "Limit", isNew: "New", clear: "Reset",
+    labs: {
+      next: "Next", reset: "Restart", restart: "Reset",
+      a: {
+        admins: "Administrators in the app:",
+        steps: [
+          ["The employee signs in", "The employee’s phone shows a 6-character code and “Awaiting approval”."],
+          ["The administrator compares the code", "The administrator sees the request and compares the code with the employee in person or by calling a known number."],
+          ["The administrator signs", "Biometrics unlock the key in the secure chip; it signs exactly this key of this phone."],
+          ["A second signature", "The second administrator signs the same way. Without both signatures the phone is not approved."],
+          ["Colleagues verify for themselves", "The phone is active. Colleagues verify the signature against the administrator keys they know, rather than taking the server’s word."],
+        ],
+        empPending: "Awaiting approval", empSigning: "The administrator is signing…", empSigs: "Signatures", empOk: "Activated", empAsk: "Did he compare the code with you?", yes: "Yes", no: "No",
+        admNew: "New request", admReq: "Olena Koval · iPhone", admCompare: "Does the code match what the employee sees?", admConfirm: "Compared", admFace: "Signing with the chip key", admSecond: "The second administrator signs", admDone: "Approved for 1 year",
+        attackH: "Try to approve a phone without the administrator",
+        attackBtns: ["The server", "The vendor (console)", "The portal with a stolen password"],
+        attackRes: [
+          "Fails: the server has no administrator key, and colleagues will reject any signature it forges.",
+          "Blocked: the provider console cannot approve. The attempt is written to your log and Telegram.",
+          "Fails: the portal does not approve ordinary phones. It can only revoke devices or start a key reset, which waits 72 hours with a red warning on every phone.",
+        ],
+        phoneEmp: "Employee’s phone", phoneAdm: "Administrator’s phone",
+      },
+      b: {
+        lockH: "Lock the app after", wipeD: "Server action after", action: "What to do after that period",
+        actions: ["Notify the administrator", "Revoke access", "Revoke and wipe data"],
+        restarted: "The phone was restarted", hasPin: "The app’s PIN lock is on",
+        time: "How long the phone has been out of contact with the server", hours: "h", days: "d", axis: "Out-of-contact timeline",
+        okT: "Working as usual", okD: "The app opens with the PIN or biometrics.",
+        lockT: "The app is locked", lockD: "The PIN and biometrics do not open the app. The screen explains why and checks the connection every time: as soon as the server answers, the PIN works as usual.",
+        noPinT: "No offline lock", noPinD: "Without an app PIN lock there is nothing to lock: the app opens.",
+        restartD: "After a phone restart the app unlocks only after it contacts the server.",
+        warnD: "Less than a day ahead the app warns: “Data will be deleted”.",
+        a0T: "The server notified the administrator", a0D: "An entry in the log and Telegram. The phone’s access is unchanged.",
+        a1T: "The server revoked access", a1D: "Like an ordinary revocation, without a wipe. Bring it back with “Restore request”.",
+        a2T: "Revoked, data being deleted", a2D: "The server revoked access and waits for the phone to deliver the wipe command. The app also deletes its data itself on the next launch (on iPhone, when it is opened).",
+        bad: "The lock must come before the server action: we reduced it to a valid value.",
+        marks: ["lock", "server action"],
+      },
+      c: {
+        mode: "Policy mode", modes: ["Off", "Notify only", "Notify and block"], consent: "The employee agreed in the app",
+        move: "Where the phone “moved”", places: ["Lviv, UA", "Kyiv, UA", "London, GB", "Frankfurt (VPN), DE"],
+        state: "Device state", active: "Active", revoked: "Revoked", restore: "Restore request", clear: "Clear log",
+        log: "Event log", hist: "Last 7 days (the IP is not stored)", empty: "No events yet. Choose where the phone “moved”.", histEmpty: "empty",
+        off: "The policy is off: nothing is recorded.",
+        noConsent: "No employee consent: nothing is recorded. The administrator sees that consent is missing.",
+        first: "First place recorded", same: "The same place: nothing new.",
+        city: "Notification to the administrator: the city changed",
+        country: "Notification to the administrator: the country changed",
+        blocked: "The device was revoked automatically because of a change of country. Its place history was deleted; it stays in the log entry.",
+        revokedMsg: "The device is revoked: requests are not served. Restore the request to bring it back.",
+        restoredMsg: "The device is back to “pending”. Its first request from home will not revoke it again.",
+        note: "The city comes from the IP, not GPS. VPNs and roaming cause false alerts: try “Frankfurt (VPN)” in block mode.",
+      },
+      d: {
+        phone: "Lock screen", enter: "Enter PIN", demo: "Demo values: main PIN — 4829, wipe PIN — 7316.",
+        wrong: "Wrong PIN", delay: "After several mistakes there is a delay, but the wipe PIN works even during it.",
+        face: "Face ID / fingerprint", open: "The app is unlocked", chats: ["Olena Koval", "Andrii Melnyk", "Iryna Bondar"],
+        signin: "Sign in", signinD: "Server address · company · number · password", signinNote: "Nothing is shown: the app looks freshly installed.",
+        whatPerson: "What the person sees", whatServer: "What the server sees", whatHappened: "What happened", reset: "Restart",
+        idle: ["Waiting for a PIN.", "Nothing", "Nothing while the phone is locked."],
+        okP: "An ordinary unlock.", okS: "Nothing special.", okW: "The main PIN or biometrics opened the app. The data is intact.",
+        wipeP: "A sign-in screen with no message at all.", wipeS: "“Data wiped by the user”. The server cannot tell the PIN from the button.", wipeW: "The wipe PIN was entered: all app data was silently erased. Biometrics would never do this.",
+        faceW: "Biometrics unlock the app and never erase anything.",
+        warn: "Deleting data under pressure, including at the request of law enforcement, may in several countries be treated as destruction of evidence. Consult your organisation’s lawyer.",
+      },
+    },
+  },
+}[lang];
+const A = T.labs.a, B = T.labs.b, C = T.labs.c, D = T.labs.d;
+const keypad = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "face", "0", "back"];
+---
+<Base lang={lang} slug="features" title={T.title} description={T.desc}>
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="01 / 08" />
+
+  <!-- ======================= ЛАБОРАТОРІЯ ПОЛІТИК ======================= -->
+  <section class="section labs" id="labs">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.labsEye}</p>
+        <h2 class="h2" data-split set:html={T.labsH} />
+        <p class="lead" data-reveal>{T.labsP}</p>
+      </div>
+
+      <div class="tabs" role="tablist" data-labtabs data-reveal>
+        {T.tabs.map((t, i) => <button type="button" role="tab" id={`labtab-${i}`} aria-controls={`lab-${i}`} aria-selected={i === 0 ? "true" : "false"} data-lab-tab={i} data-umami-event="lab-tab" data-umami-event-lab={["approval", "offline", "geo", "duress"][i]}><span class="num">0{i + 1}</span>{t}</button>)}
+      </div>
+
+      <!-- A: схвалення -->
+      <div class="lab card ticks" role="tabpanel" id="lab-0" aria-labelledby="labtab-0" data-lab="approval">
+        <div class="lab__ctrl">
+          <span class="lab__lbl">{A.admins}</span>
+          <div class="seg" role="group" data-a-admins><button type="button" aria-pressed="true" data-v="1">1</button><button type="button" aria-pressed="false" data-v="2">2</button></div>
+          <button class="btn btn--small" type="button" data-a-next>{T.labs.next}</button>
+          <button class="link lab__reset" type="button" data-a-reset>{T.labs.reset}</button>
+        </div>
+        <div class="lab__grid">
+          <ol class="lsteps" data-a-steps>
+            {A.steps.map(([h, p], i) => <li data-i={i} data-two={i === 3 ? "1" : undefined}><span class="num">0{i + 1}</span><div><h3 class="h4">{h}</h3><p class="body">{p}</p></div></li>)}
+          </ol>
+          <div class="phones" data-a-phones>
+            <div class="mph">
+              <p class="mph__cap mono">{A.phoneEmp}</p>
+              <div class="mph__scr">
+                <div data-show="0,1" class="mph__c"><b class="mph__code">K7P-4XQ</b><span class="chip chip--warn">{A.empPending}</span></div>
+                <div data-show="2,3" class="mph__c"><span class="chip chip--warn">{A.empSigning}</span><span class="mono mph__sig">{A.empSigs}: <b data-a-sigs>0</b>/<b data-a-need>1</b></span></div>
+                <div data-show="4" class="mph__c"><span class="chip chip--ok">✓ {A.empOk}</span><p class="mph__q">{A.empAsk}</p><div class="mph__yn"><span>{A.yes}</span><span>{A.no}</span></div></div>
+              </div>
+            </div>
+            <div class="mph">
+              <p class="mph__cap mono">{A.phoneAdm}</p>
+              <div class="mph__scr">
+                <div data-show="0" class="mph__c"><span class="chip chip--moss">{A.admNew}</span><p class="mph__q">{A.admReq}</p></div>
+                <div data-show="1" class="mph__c"><b class="mph__code mph__code--s">K7P-4XQ</b><p class="mph__q">{A.admCompare}</p><div class="mph__yn"><span class="on">{A.admConfirm}</span></div></div>
+                <div data-show="2" class="mph__c"><span class="faceid" aria-hidden="true"></span><p class="mph__q">{A.admFace}</p></div>
+                <div data-show="3" class="mph__c"><span class="faceid faceid--2" aria-hidden="true"></span><p class="mph__q">{A.admSecond}</p></div>
+                <div data-show="4" class="mph__c"><span class="chip chip--ok">✓ {A.admDone}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="attack">
+          <p class="attack__h">{A.attackH}</p>
+          <div class="attack__btns">{A.attackBtns.map((b, i) => <button type="button" class="btn btn--ghost btn--small" data-a-attack={i}>{b}</button>)}</div>
+          <p class="attack__res" data-a-attack-res aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- B: політика «без зв'язку» -->
+      <div class="lab card ticks" role="tabpanel" id="lab-1" aria-labelledby="labtab-1" data-lab="offline" hidden>
+        <div class="lab__grid lab__grid--ctl">
+          <div class="ctl">
+            <label class="rng"><span>{B.lockH}: <b data-b-lock-o>24</b> {B.hours}</span><input type="range" min="1" max="168" value="24" data-b-lock /></label>
+            <label class="rng"><span>{B.wipeD}: <b data-b-wipe-o>7</b> {B.days}</span><input type="range" min="1" max="30" value="7" data-b-wipe /></label>
+            <label class="sel"><span>{B.action}</span><select data-b-action>{B.actions.map((a, i) => <option value={i} selected={i === 2}>{a}</option>)}</select></label>
+            <label class="chk"><input type="checkbox" data-b-pin checked /><span>{B.hasPin}</span></label>
+            <label class="chk"><input type="checkbox" data-b-restart /><span>{B.restarted}</span></label>
+            <p class="small" data-b-bad hidden>{B.bad}</p>
+          </div>
+          <div class="viz">
+            <label class="rng rng--big"><span>{B.time}: <b data-b-t-o>0 {B.hours}</b></span><input type="range" min="0" max="720" value="0" data-b-t aria-label={B.axis} /></label>
+            <div class="axis" data-b-axis aria-hidden="true"><i class="axis__ok"></i><i class="axis__lock"></i><i class="axis__act"></i><b class="axis__cur" data-b-cur></b><span class="axis__m axis__m--l" data-b-ml>{B.marks[0]}</span><span class="axis__m axis__m--w" data-b-mw>{B.marks[1]}</span></div>
+            <div class="state" data-b-state aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C: переміщення за IP -->
+      <div class="lab card ticks" role="tabpanel" id="lab-2" aria-labelledby="labtab-2" data-lab="geo" hidden>
+        <div class="lab__grid lab__grid--ctl">
+          <div class="ctl">
+            <p class="lab__lbl">{C.mode}</p>
+            <div class="seg seg--col" role="group" data-c-mode>{C.modes.map((m, i) => <button type="button" aria-pressed={i === 1 ? "true" : "false"} data-v={i}>{m}</button>)}</div>
+            <label class="chk"><input type="checkbox" data-c-consent checked /><span>{C.consent}</span></label>
+            <p class="lab__lbl">{C.move}</p>
+            <div class="places" data-c-places>{C.places.map((p, i) => <button type="button" class="btn btn--ghost btn--small" data-p={i}>{p}</button>)}</div>
+            <p class="small">{C.note}</p>
+          </div>
+          <div class="viz">
+            <div class="devstate"><span class="mono lab__lbl">{C.state}</span><span class="chip chip--ok" data-c-badge>{C.active}</span><button type="button" class="link" data-c-restore hidden>{C.restore}</button><button type="button" class="link lab__reset" data-c-clear>{C.clear}</button></div>
+            <p class="hist"><span class="mono lab__lbl">{C.hist}</span><span data-c-hist class="hist__v">{C.histEmpty}</span></p>
+            <ol class="evlog" data-c-log aria-live="polite"><li class="evlog__empty">{C.empty}</li></ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- D: PIN видалення -->
+      <div class="lab card ticks" role="tabpanel" id="lab-3" aria-labelledby="labtab-3" data-lab="duress" hidden>
+        <div class="lab__grid lab__grid--phone">
+          <div class="pinphone" data-d-phone data-state="locked">
+            <div class="pinphone__scr">
+              <div class="pin__locked">
+                <p class="pin__t">{D.enter}</p>
+                <div class="pin__dots" data-d-dots><i></i><i></i><i></i><i></i></div>
+                <p class="pin__msg" data-d-msg aria-live="polite"></p>
+                <div class="pin__pad">
+                  {keypad.map((k) => <button type="button" class="pin__k" data-k={k} aria-label={k === "face" ? D.face : k === "back" ? "⌫" : k}>{k === "face" ? "◉" : k === "back" ? "⌫" : k}</button>)}
+                </div>
+              </div>
+              <div class="pin__open">
+                <p class="pin__t">{D.open}</p>
+                <ul>{D.chats.map((c) => <li><i></i>{c}</li>)}</ul>
+              </div>
+              <div class="pin__wiped">
+                <b class="pin__logo"></b>
+                <p class="pin__t">{D.signin}</p>
+                <p class="small">{D.signinD}</p>
+              </div>
+            </div>
+          </div>
+          <div class="dside">
+            <p class="small dside__demo">{D.demo}</p>
+            <dl class="dres" data-d-res>
+              <div><dt>{D.whatPerson}</dt><dd data-d-person>{D.idle[0]}</dd></div>
+              <div><dt>{D.whatServer}</dt><dd data-d-server>{D.idle[1]}</dd></div>
+              <div><dt>{D.whatHappened}</dt><dd data-d-what>{D.idle[2]}</dd></div>
+            </dl>
+            <p class="small">{D.delay}</p>
+            <button type="button" class="link lab__reset" data-d-reset>{D.reset}</button>
+            <p class="dside__warn small">{D.warn}</p>
+          </div>
+        </div>
+      </div>
+
+      <script type="application/json" id="labs-i18n" set:html={JSON.stringify(T.labs)} />
+    </div>
+  </section>
+
+  <!-- ======================= КАТАЛОГ ======================= -->
+  <section class="section section--line cat" id="catalog">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.catEye}</p>
+        <h2 class="h2" data-split set:html={T.catH} />
+        <p class="lead" data-reveal>{T.catP}</p>
+      </div>
+
+      <div class="tools" data-tools data-reveal data-total={items.length} data-shown={T.shown} data-of={T.of}>
+        <label class="search"><span class="sr-only">{T.search}</span><input type="search" data-q placeholder={T.search} autocomplete="off" /></label>
+        <div class="chips" role="group">
+          <button type="button" aria-pressed="true" data-cat="all" data-umami-event="feature-filter" data-umami-event-cat="all">{T.all} <b>{items.length}</b></button>
+          {cats.map((c) => <button type="button" aria-pressed="false" data-cat={c} data-umami-event="feature-filter" data-umami-event-cat={c}>{CATS[lang][c]} <b>{byCat(c).length}</b></button>)}
+          <button type="button" aria-pressed="false" data-cat="new" data-umami-event="feature-filter" data-umami-event-cat="new">{T.fresh} <b>{newCount}</b></button>
+        </div>
+        <p class="count mono" data-shown-count aria-live="polite"></p>
+      </div>
+
+      {cats.map((c, gi) => (
+        <section class="grp" data-grp={c}>
+          <h3 class="grp__h"><span class="num">0{gi + 1}</span>{CATS[lang][c]}<span class="grp__n mono" data-grp-n>{byCat(c).length}</span></h3>
+          <div class="fgrid">
+            {byCat(c).map((f) => (
+              <article class="fc card" id={f.id} data-cat={f.cat} data-new={f.isNew ? "1" : "0"} data-text={`${f.t} ${f.s} ${f.m} ${f.l}`.toLowerCase()}>
+                {f.m || f.l ? (
+                  <button class="fc__btn" type="button" aria-expanded="false" aria-controls={`${f.id}-d`} data-umami-event="feature-open" data-umami-event-id={f.id}>
+                    {f.isNew && <span class="pill pill--moss fc__new"><i></i>{T.isNew}</span>}
+                    <h4 class="h3 fc__t">{f.t}</h4>
+                    <p class="body fc__s">{f.s}</p>
+                    <span class="fc__more"><span data-more>{T.more}</span><span data-less hidden>{T.less}</span><i aria-hidden="true"></i></span>
+                  </button>
+                ) : (
+                  <div class="fc__btn fc__btn--static">
+                    {f.isNew && <span class="pill pill--moss fc__new"><i></i>{T.isNew}</span>}
+                    <h4 class="h3 fc__t">{f.t}</h4>
+                    <p class="body fc__s">{f.s}</p>
+                  </div>
+                )}
+                {(f.m || f.l) && (
+                  <div class="fc__d" id={`${f.id}-d`} hidden>
+                    {f.m && <p class="body">{f.m}</p>}
+                    {f.l && <p class="fc__limit"><b class="mono">{T.limit}</b>{f.l}</p>}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p class="none body" data-none hidden>{T.none} <button type="button" class="link" data-reset>{T.clear}</button></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initFeatures } from "../scripts/features";
+  initFeatures();
+</script>
+
+<style is:global>
+  /* елементи, які створює скрипт демонстрацій */
+  .state__t { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; letter-spacing: -0.02em; }
+  .state__t.ok { color: var(--ok); } .state__t.warn { color: var(--warn); } .state__t.bad { color: var(--danger); }
+  .state p { color: var(--ink-muted); font-size: 0.92rem; line-height: 1.6; }
+  .evlog li { padding: 11px 0 11px 18px; border-bottom: 1px solid var(--line); font-size: 0.92rem; color: var(--ink-muted); line-height: 1.55; position: relative; }
+  .evlog li::before { content: ""; position: absolute; left: 0; top: 1.15em; width: 7px; height: 7px; background: var(--ink-subtle); }
+  .evlog li.ok { color: var(--ink); } .evlog li.ok::before { background: var(--ok); }
+  .evlog li.warn { color: var(--warn); } .evlog li.warn::before { background: var(--warn); }
+  .evlog li.bad { color: var(--danger); } .evlog li.bad::before { background: var(--danger); }
+  .evlog li.evlog__empty { color: var(--ink-subtle); padding-left: 0; } .evlog li.evlog__empty::before { display: none; }
+</style>
+
+<style>
+  /* ---------- вкладки лабораторії ---------- */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .tabs button { display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 3px; border: 1px solid var(--line-strong); background: none; color: var(--ink-muted); font-size: 0.9rem; cursor: pointer; transition: all 0.3s; }
+  .tabs button:hover { color: var(--ink); border-color: var(--ink-subtle); }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .tabs button[aria-selected="true"] .num { color: var(--moss-700); }
+
+  .lab { padding: clamp(18px, 3vw, 36px); display: grid; gap: 24px; }
+  .lab[hidden] { display: none; }
+  .lab__ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .lab__lbl { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-subtle); }
+  .lab__reset { background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; padding: 0 0 4px; color: var(--ink-muted); font: inherit; font-size: 0.86rem; }
+  .lab__grid { display: grid; gap: 28px; }
+  .seg { display: inline-flex; padding: 2px; border: 1px solid var(--line-strong); border-radius: 3px; }
+  .seg button { border: 0; background: none; padding: 7px 14px; border-radius: 2px; color: var(--ink-muted); font-size: 0.84rem; cursor: pointer; text-align: left; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .seg--col { display: grid; width: 100%; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 3px; border: 1px solid var(--line-strong); font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.05em; color: var(--ink-muted); }
+  .chip--ok { color: var(--ok); border-color: rgba(143,196,155,.4); }
+  .chip--warn { color: var(--warn); border-color: rgba(217,182,108,.4); }
+  .chip--moss { color: var(--moss); border-color: var(--line-accent); }
+  .chip--bad { color: var(--danger); border-color: rgba(224,113,95,.4); }
+
+  /* A */
+  .lsteps { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; }
+  .lsteps li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 13px 0; border-top: 1px solid var(--line); opacity: 0.3; transition: opacity 0.4s; }
+  .lsteps li[hidden] { display: none; }
+  .lsteps li.done { opacity: 0.6; }
+  .lsteps li.on { opacity: 1; }
+  .lsteps li.on .num { color: var(--moss); }
+  .lsteps .body { margin-top: 4px; font-size: 0.9rem; }
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+  .mph__cap { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 8px; text-align: center; }
+  .mph__scr { aspect-ratio: 9 / 15; border-radius: 22px; border: 1px solid var(--line-strong); background: linear-gradient(180deg, var(--surface-2), var(--surface)); display: grid; place-items: center; padding: 14px 8px; overflow: hidden; }
+  .mph__c { display: grid; gap: 10px; justify-items: center; text-align: center; }
+  .mph__c[hidden] { display: none; }
+  .mph__code { font-family: var(--font-mono); font-weight: 500; font-size: clamp(1.1rem, 2.4vw, 1.6rem); letter-spacing: 0.1em; padding: 8px 10px; border: 1px solid var(--line-accent); border-radius: 6px; color: var(--moss-bright); }
+  .mph__code--s { font-size: clamp(0.95rem, 2vw, 1.25rem); }
+  .mph__q { font-size: 0.74rem; color: var(--ink-muted); line-height: 1.4; max-width: 18ch; }
+  .mph__yn { display: flex; gap: 6px; }
+  .mph__yn span { padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 3px; font-size: 0.7rem; color: var(--ink-muted); }
+  .mph__yn span.on { background: var(--moss); color: #0b100c; border-color: var(--moss); }
+  .mph__sig { font-size: 0.66rem; color: var(--ink-muted); }
+  .faceid { position: relative; width: 52px; height: 52px; border-radius: 14px; border: 1.5px solid var(--moss); animation: facePulse 1.4s ease-in-out infinite; }
+  .faceid::before, .faceid::after { content: ""; position: absolute; top: 18px; width: 5px; height: 8px; border-radius: 3px; background: var(--moss); }
+  .faceid::before { left: 15px; } .faceid::after { right: 15px; }
+  .faceid--2 { border-color: var(--warn); } .faceid--2::before, .faceid--2::after { background: var(--warn); }
+  @keyframes facePulse { 50% { box-shadow: 0 0 22px -4px var(--moss); } }
+  .attack { display: grid; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .attack__h { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-subtle); }
+  .attack__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .attack__res { min-height: 3.2em; color: var(--ink); font-size: 0.94rem; line-height: 1.6; max-width: 80ch; }
+  .attack__res.bad { color: var(--warn); }
+
+  /* B, C */
+  .ctl { display: grid; gap: 18px; align-content: start; }
+  .rng { display: grid; gap: 8px; font-size: 0.88rem; color: var(--ink-muted); }
+  .rng b { color: var(--ink); font-weight: 500; }
+  .rng input[type="range"] { width: 100%; accent-color: var(--moss); }
+  .rng--big { font-size: 0.96rem; }
+  .sel { display: grid; gap: 8px; font-size: 0.88rem; color: var(--ink-muted); }
+  .sel select { padding: 11px 12px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: inherit; font-size: 0.92rem; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; color: var(--ink-muted); cursor: pointer; }
+  .chk input { margin-top: 3px; accent-color: var(--moss); width: 16px; height: 16px; flex: none; }
+  .viz { display: grid; gap: 22px; align-content: start; min-width: 0; }
+  .axis { --l: 3%; --w: 23%; --t: 0%; position: relative; height: 34px; margin-top: 6px; border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; }
+  .axis i { position: absolute; top: 0; bottom: 0; }
+  .axis__ok { left: 0; width: var(--l); background: rgba(143,196,155,.22); }
+  .axis__lock { left: var(--l); width: calc(var(--w) - var(--l)); background: rgba(217,182,108,.22); }
+  .axis__act { left: var(--w); right: 0; background: rgba(224,113,95,.22); }
+  .axis__cur { position: absolute; top: -1px; bottom: -1px; left: var(--t); width: 2px; background: var(--ink); box-shadow: 0 0 10px var(--ink); }
+  .axis__m { position: absolute; bottom: -24px; font-family: var(--font-mono); font-size: 0.6rem; color: var(--ink-subtle); white-space: nowrap; transform: translateX(-50%); }
+  .axis { margin-bottom: 26px; overflow: visible; }
+  .state { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg-2); min-height: 8.5em; }
+  .places { display: flex; flex-wrap: wrap; gap: 8px; }
+  .devstate { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .hist { display: grid; gap: 6px; }
+  .hist__v { font-size: 0.92rem; color: var(--ink); overflow-wrap: anywhere; }
+  .evlog { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); max-height: 300px; overflow-y: auto; }
+
+  /* D */
+  .pinphone { width: min(280px, 100%); justify-self: center; aspect-ratio: 9 / 17; border-radius: 36px; padding: 10px; background: linear-gradient(150deg, #29322c, #0d110f 45%, #1b221d); box-shadow: 0 0 0 1px rgba(196,214,200,.14), 0 40px 80px -30px rgba(0,0,0,.9); }
+  .pinphone__scr { height: 100%; border-radius: 27px; background: #0a0e0b; overflow: hidden; position: relative; }
+  .pinphone__scr > div { position: absolute; inset: 0; padding: 26px 16px 16px; display: none; flex-direction: column; align-items: center; }
+  .pinphone[data-state="locked"] .pin__locked, .pinphone[data-state="open"] .pin__open, .pinphone[data-state="wiped"] .pin__wiped { display: flex; }
+  .pin__t { font-size: 0.95rem; margin-bottom: 14px; }
+  .pin__dots { display: flex; gap: 12px; margin-bottom: 8px; }
+  .pin__dots i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--ink-muted); }
+  .pin__dots i.on { background: var(--ink); border-color: var(--ink); }
+  .pin__msg { min-height: 1.4em; font-size: 0.74rem; color: var(--danger); margin-bottom: 8px; }
+  .pin__pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin-top: auto; width: 100%; justify-items: center; }
+  .pin__k { width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(233,237,233,.06); color: var(--ink); font-size: 1.25rem; cursor: pointer; transition: background .2s, transform .2s; }
+  .pin__k:hover { background: rgba(233,237,233,.14); } .pin__k:active { transform: scale(.92); }
+  .pin__k[data-k="face"] { font-size: 0.9rem; color: var(--moss); }
+  .pin__open ul { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; }
+  .pin__open li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.86rem; }
+  .pin__open li i { width: 26px; height: 26px; border-radius: 50%; background: var(--surface-3); }
+  .pin__wiped { justify-content: center; text-align: center; gap: 6px; }
+  .pin__logo { width: 44px; height: 44px; border-radius: 11px; border: 1px solid var(--line-strong); background: var(--surface-2); margin-bottom: 10px; }
+  .shake { animation: shake .35s; } @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .dside { display: grid; gap: 16px; align-content: start; }
+  .dside__demo { padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 4px; font-family: var(--font-mono); font-size: 0.74rem; }
+  .dres { margin: 0; display: grid; }
+  .dres div { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .dres dt { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-subtle); }
+  .dres dd { margin: 0; color: var(--ink); font-size: 0.94rem; line-height: 1.55; }
+  .dside__warn { padding: 12px 14px; border-left: 2px solid var(--warn); background: rgba(217,182,108,.05); color: var(--ink-muted); }
+
+  @media (min-width: 900px) {
+    .lab__grid { grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .lab__grid--ctl { grid-template-columns: 0.8fr 1.2fr; }
+    .lab__grid--phone { grid-template-columns: 300px 1fr; align-items: center; }
+  }
+  @media (max-width: 520px) { .phones { gap: 8px; } .mph__scr { padding: 10px 4px; border-radius: 16px; } .mph__q { font-size: 0.66rem; } .tabs button { padding: 10px 12px; font-size: 0.82rem; } }
+
+  /* ---------- каталог ---------- */
+  .tools { position: static; top: calc(var(--header-h) + 8px); z-index: 20; display: grid; gap: 12px; padding: 14px; margin-bottom: 44px; border: 1px solid var(--line-strong); border-radius: 6px; background: rgba(7,9,8,.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .search input { width: 100%; padding: 13px 16px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: inherit; font-size: 0.96rem; }
+  .search input:focus { outline: none; border-color: var(--moss); box-shadow: 0 0 0 3px var(--moss-glow); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 3px; border: 1px solid var(--line-strong); background: none; color: var(--ink-muted); font-size: 0.8rem; cursor: pointer; transition: all .25s; }
+  .chips button b { font-family: var(--font-mono); font-weight: 400; font-size: 0.7rem; color: var(--ink-subtle); }
+  .chips button:hover { color: var(--ink); border-color: var(--ink-subtle); }
+  .chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chips button[aria-pressed="true"] b { color: var(--moss-700); }
+  .count { font-size: 0.7rem; color: var(--ink-subtle); letter-spacing: 0.04em; }
+  .grp { margin-bottom: clamp(40px, 6vw, 72px); }
+  .grp[hidden] { display: none; }
+  .grp__h { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: clamp(1.4rem, 2.4vw, 2rem); }
+  .grp__n { margin-left: auto; font-size: 0.74rem; color: var(--ink-subtle); font-weight: 400; letter-spacing: 0; }
+  .fgrid { display: grid; gap: 14px; align-items: start; }
+  .fc { display: grid; }
+  .fc[hidden] { display: none; }
+  .fc__btn { all: unset; box-sizing: border-box; display: grid; gap: 10px; padding: 22px; cursor: pointer; width: 100%; }
+  .fc__btn--static { cursor: default; }
+  .fc__btn:focus-visible { outline: 1px solid var(--moss-bright); outline-offset: -3px; }
+  .fc__new { justify-self: start; }
+  .fc__t { font-size: clamp(1.1rem, 1.5vw, 1.3rem); }
+  .fc__s { font-size: 0.93rem; }
+  .fc__more { display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moss); }
+  .fc__more i { width: 9px; height: 9px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .4s var(--ease); }
+  .fc__btn[aria-expanded="true"] .fc__more i { transform: rotate(225deg); }
+  .fc__d { display: grid; gap: 14px; padding: 0 22px 22px; }
+  .fc__d[hidden] { display: none; }
+  .fc__d .body { color: var(--ink); font-size: 0.92rem; }
+  .fc__limit { display: grid; gap: 4px; padding: 12px 14px; border-left: 2px solid var(--warn); background: rgba(217,182,108,.05); color: var(--ink-muted); font-size: 0.9rem; line-height: 1.6; }
+  .fc__limit b { font-weight: 400; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warn); }
+  .fc.is-target { border-color: var(--moss); box-shadow: 0 0 0 1px var(--moss), 0 0 40px -10px var(--moss); }
+  .none { padding: 40px 0; text-align: center; }
+  .none[hidden] { display: none; }
+  @media (min-width: 760px) { .fgrid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .fgrid { grid-template-columns: repeat(3, 1fr); } .tools { position: sticky; grid-template-columns: 280px 1fr auto; align-items: center; } }
+</style>

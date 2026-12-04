@@ -127,7 +127,7 @@ const UK: Incident[] = [
     causes: ["carrier", "transit"],
     scvp: [
       "Вхід у SCVP не прив'язаний ні до SMS, ні до номера телефону.",
-      "Новий пристрій отримує доступ лише після того, як адміністратор компанії введе код з екрана цього пристрою.",
+      "Новий пристрій отримує доступ лише після схвалення адміністратором у застосунку: він звіряє код з працівником і підписує схвалення ключем у захищеному чипі свого телефона.",
       "Повідомлення й дзвінки не проходять мережею оператора у відкритому вигляді.",
     ],
     limit: "SCVP не замінює банківську автентифікацію. Він прибирає SMS і мережу оператора з вашого корпоративного зв'язку.",
@@ -183,7 +183,7 @@ const UK: Incident[] = [
     cause: "Пароля й одного натискання «Підтвердити» вистачило для входу з чужого пристрою. Корпоративний чат зберігав історію на сервері.",
     causes: ["device", "history"],
     scvp: [
-      "Пароля недостатньо: новий пристрій потребує підтвердження адміністратором за кодом з екрана цього пристрою.",
+      "Пароля недостатньо: новий пристрій потребує схвалення адміністратором у застосунку, після звірки коду з працівником. Викрадений пароль від порталу схвалити телефон теж не дозволяє.",
       "Навіть маючи доступ до сервера, зловмисник не отримає історії листування — її там немає, ключі лише на телефонах.",
     ],
     sources: [
@@ -254,7 +254,7 @@ const EN: Incident[] = [
     cause: "SMS and the phone number are a channel controlled by the carrier, not by you. An SMS code can be intercepted in the network.",
     scvp: [
       "Signing in to SCVP is tied neither to SMS nor to a phone number.",
-      "A new device gets access only after the company administrator enters the code shown on that device’s screen.",
+      "A new device gets access only after approval by the administrator in the app: they compare the code with the employee and sign the approval with a key in the secure chip of their phone.",
       "Messages and calls never cross the carrier network in readable form.",
     ],
     limit: "SCVP does not replace banking authentication. It removes SMS and the carrier network from your corporate communication.",
@@ -293,7 +293,7 @@ const EN: Incident[] = [
     what: "An attacker bought a contractor’s corporate password, then flooded them with sign-in approval requests until one was accepted. The attacker gained access to internal systems, including Slack, and announced the breach in the company chat.",
     cause: "A password and a single “Approve” tap were enough to sign in from someone else’s device. The company chat stored its history on the server.",
     scvp: [
-      "A password is not enough: a new device needs administrator approval using the code shown on that device.",
+      "A password is not enough: a new device needs approval by the administrator in the app, after comparing the code with the employee. A stolen portal password does not let anyone approve a phone either.",
       "Even with server access, an attacker gets no message history — it isn’t there, and the keys exist only on phones.",
     ],
   },

@@ -6,6 +6,7 @@ export const LANGS: Lang[] = ["uk", "en"];
 /** Сторінки сайту. slug "" — головна. */
 export const PAGES = [
   "",
+  "features",
   "security",
   "platform",
   "app",
@@ -29,6 +30,7 @@ export const ui = {
   uk: {
     htmlLang: "uk",
     nav: {
+      features: "Можливості",
       security: "Безпека",
       platform: "Як це працює",
       app: "SCVPPhone",
@@ -58,6 +60,7 @@ export const ui = {
   en: {
     htmlLang: "en",
     nav: {
+      features: "Features",
       security: "Security",
       platform: "How it works",
       app: "SCVPPhone",

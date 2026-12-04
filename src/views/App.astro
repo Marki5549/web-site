@@ -38,6 +38,10 @@ const T = {
       ["Буфер обміну", "На iPhone скопійований текст очищується через 2 хвилини."],
       ["Новий пристрій у вашому акаунті", "Сповіщення й плашка: «Це я» — або негайно скажіть адміністратору."],
       ["Видалити всі дані", "Застосунок стає як щойно встановлений; сервер звільняє місце в ліцензії."],
+      ["Прибирання метаданих", "Перед відправленням з фото й відео видаляються геолокація, модель телефона, дати й серійні номери."],
+      ["«Збережене»", "Нотатки й файли лише на цьому телефоні: нікуди не надсилаються, зашифровані."],
+      ["Пересилання й пошук", "Пересилання з позначкою «Переслано від…», пошук у розмові за текстом і датою."],
+      ["Правила вашої організації", "У налаштуваннях працівник бачить політики компанії: блокування без зв'язку, геоконтроль за IP, дозвіл на PIN видалення."],
       ["Вихід з акаунта", "Push-токен видаляється, розмови лишаються на телефоні зашифрованими."],
     ],
   },
@@ -72,6 +76,10 @@ const T = {
       ["Clipboard", "On iPhone, copied text is cleared after 2 minutes."],
       ["A new device in your account", "A notification and a banner: “It’s me” — or tell the administrator at once."],
       ["Delete all data", "The app becomes freshly installed; the server frees the licence seat."],
+      ["Metadata stripping", "Before sending, photos and videos lose their geolocation, phone model, dates and serial numbers."],
+      ["“Saved”", "Notes and files only on this phone: never sent anywhere, encrypted."],
+      ["Forwarding and search", "Forward with a “Forwarded from…” mark, search a conversation by text and date."],
+      ["Your organisation’s rules", "In settings the employee sees company policies: offline lock, IP movement watch, permission for a wipe PIN."],
       ["Sign out", "The push token is removed; conversations stay encrypted on the phone."],
     ],
   },
@@ -87,7 +95,7 @@ const s = T.scr;
   inLanguage: ["uk", "en"],
   publisher: { "@id": `${SITE_URL}/#organization` },
 }]}>
-  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="03 / 07">
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="04 / 08">
     <div class="plat ph-plat">
       {T.plat.map(([k, v]) => <div><span class="plat__k">{k}</span><span class="small">{v}</span></div>)}
     </div>

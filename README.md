@@ -32,6 +32,8 @@ npm run build
 
 - `src/views/` — сторінки (тексти обома мовами всередині кожного файла)
 - `src/data/incidents.ts` — кейси інцидентів з джерелами
+- `src/data/features.ts` — каталог можливостей (сторінка «Можливості», `llms-full.txt`); тексти звірено з документацією `backup-all-projects/docs` на 04.12.2026
+- `src/data/faq.ts` — питання й відповіді (сторінка FAQ, FAQPage, `llms-full.txt`)
 - `src/styles/global.css` — дизайн-система (кольори, шрифти, кнопки)
 - `src/scripts/` — анімації, 3D-сцена першого екрана, форма
 - `public/` — логотип, favicon

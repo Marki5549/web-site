@@ -21,6 +21,8 @@ const T = {
       ["Технічний доступ до сервера", "постачальник", "лише ваші адміністратори"],
       ["Входи на сервер", "видно в журналі й Telegram", "під вашим контролем"],
       ["Оновлення й підтримка", "забезпечує постачальник", "за домовленістю"],
+      ["Хто схвалює телефони", "лише ваш адміністратор у застосунку", "лише ваш адміністратор у застосунку"],
+      ["Дії постачальника", "видно у вашому журналі й Telegram", "—"],
       ["Старт", "найшвидший", "потребує вашої інфраструктури"],
     ],
     oEye: "Архітектурне правило",
@@ -32,11 +34,11 @@ const T = {
     steps: [
       ["Компанія", "Постачальник створює компанію: назву, ідентифікатор для входу і ліміт пристроїв."],
       ["Адміністратор", "Адміністратор компанії отримує одноразове посилання (діє 24 години)."],
-      ["Портал", "Задає пароль від 12 символів і вмикає двофакторну автентифікацію."],
-      ["Користувачі", "Створює співробітників: ім'я, внутрішній номер, пароль для застосунку. Портал показує «Дані для входу»."],
-      ["Застосунок", "Співробітник встановлює SCVPPhone і входить. Застосунок показує код підтвердження."],
-      ["Підтвердження", "Адміністратор вводить код у порталі. Сервер перевіряє збіг."],
-      ["Перший дзвінок", "Співробітник входить ще раз — і може дзвонити та писати колегам."],
+      ["Портал", "Задає пароль від 12 символів, вмикає двофакторну автентифікацію й створює співробітників: ім'я, внутрішній номер, пароль для застосунку. Одного або двох позначає «Адміністратор у застосунку»."],
+      ["Перший телефон", "Майбутній адміністратор входить у застосунок. Це єдиний телефон, який портал підтверджує кодом з екрана, і лише поки в компанії немає ключа адміністратора."],
+      ["Ключ адміністратора", "На своєму телефоні адміністратор створює ключ компанії. Він живе в захищеному чипі й нікуди не виходить. Відтепер усі телефони схвалює лише він, у застосунку."],
+      ["Працівники", "Кожен працівник входить і бачить 6-символьний код. Адміністратор звіряє його особисто або дзвінком і підписує схвалення біометрією. Якщо адміністраторів двоє, потрібні обидва підписи."],
+      ["Перший дзвінок", "Телефон активується сам, і працівник може дзвонити та писати колегам."],
     ],
     lEye: "Ліцензія",
     lH: "Ліцензування <em>за активними пристроями.</em>",
@@ -57,6 +59,8 @@ const T = {
       ["Technical access to the server", "the provider", "your administrators only"],
       ["Server sign-ins", "visible in the log and Telegram", "under your control"],
       ["Updates and support", "handled by the provider", "by agreement"],
+      ["Who approves phones", "only your administrator in the app", "only your administrator in the app"],
+      ["Provider actions", "visible in your log and Telegram", "—"],
       ["Start", "fastest", "needs your infrastructure"],
     ],
     oEye: "Architectural rule",
@@ -68,11 +72,11 @@ const T = {
     steps: [
       ["Company", "The provider creates the company: name, sign-in identifier and device limit."],
       ["Administrator", "The company administrator receives a one-time link (valid for 24 hours)."],
-      ["Portal", "They set a password of 12+ characters and enable two-factor authentication."],
-      ["Users", "They create employees: name, internal number, app password. The portal shows the “Sign-in details”."],
-      ["App", "The employee installs SCVPPhone and signs in. The app shows an approval code."],
-      ["Approval", "The administrator enters the code in the portal. The server checks the match."],
-      ["First call", "The employee signs in once more — and can call and message colleagues."],
+      ["Portal", "They set a password of 12+ characters, enable two-factor authentication and create employees: name, internal number, app password. One or two are marked “Administrator in the app”."],
+      ["First phone", "The future administrator signs in to the app. This is the only phone the portal confirms by the code on its screen, and only while the company has no administrator key."],
+      ["Administrator key", "On their phone the administrator creates the company key. It lives in the secure chip and never leaves it. From now on only they approve phones, in the app."],
+      ["Employees", "Each employee signs in and sees a 6-character code. The administrator compares it in person or by phone and signs the approval with biometrics. With two administrators, both signatures are needed."],
+      ["First call", "The phone activates itself and the employee can call and message colleagues."],
     ],
     lEye: "Licence",
     lH: "Licensing <em>by active devices.</em>",
@@ -81,7 +85,7 @@ const T = {
 }[lang];
 ---
 <Base lang={lang} slug="deployment" title={T.title} description={T.desc}>
-  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="05 / 07" />
+  <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="06 / 08" />
 
   <section class="section">
     <div class="wrap">
