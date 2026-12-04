@@ -155,7 +155,7 @@ function build(lang: Lang): Record<LegalSlug, Doc> {
             "У межах, дозволених законом, ми не відповідаємо за збитки, що виникли внаслідок використання чи неможливості використання сайту або покладання на його інформацію. Це не обмежує відповідальності, яку закон не дозволяє обмежувати.",
           ]},
           { id: "law", h: "8. Застосовне право", p: [
-            `До цих умов застосовується: ${L.governingLaw}. Країна реєстрації: ${L.country}.`,
+            `До цих умов застосовується: ${L.governingLaw.uk}. Країна реєстрації: ${L.country}.`,
           ]},
           { id: "changes", h: "9. Зміни і контакти", p: [
             `Ми можемо змінювати ці умови; актуальна версія завжди тут. Оновлено: ${L.updated}. Питання: ${mail(CONTACT_EMAIL)}. Обробку персональних даних описує ${a("privacy", "Політика конфіденційності")}.`,
@@ -348,7 +348,7 @@ function build(lang: Lang): Record<LegalSlug, Doc> {
           "To the extent permitted by law, we are not liable for loss arising from using or being unable to use the website or relying on its information. This does not limit liability that the law does not allow to be limited.",
         ]},
         { id: "law", h: "8. Governing law", p: [
-          `These terms are governed by: ${L.governingLaw}. Country of registration: ${L.country}.`,
+          `These terms are governed by: ${L.governingLaw.en}. Country of registration: ${L.country}.`,
         ]},
         { id: "changes", h: "9. Changes and contact", p: [
           `We may change these terms; the current version is always here. Updated: ${L.updated}. Questions: ${mail(CONTACT_EMAIL)}. Processing of personal data is described in the ${a("privacy", "Privacy policy")}.`,

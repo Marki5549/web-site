@@ -82,7 +82,7 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": grap
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("reduced");
     </script>
     {UMAMI.src && UMAMI.websiteId && (
-      <script is:inline defer src={UMAMI.src} data-website-id={UMAMI.websiteId} data-do-not-track="true"></script>
+      <script is:inline defer src={UMAMI.src} data-website-id={UMAMI.websiteId} data-domains={new URL(SITE_URL).hostname} data-do-not-track="true"></script>
     )}
   </head>
   <body data-page={slug || "home"}>

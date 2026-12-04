@@ -21,8 +21,8 @@ export const FORM_ENDPOINT = "";
  * websiteId — ідентифікатор сайту з панелі Umami.
  */
 export const UMAMI = {
-  src: "",
-  websiteId: "",
+  src: "https://stats.scvpsolutions.com/script.js",
+  websiteId: "4165bdfe-6bc9-4058-ab93-59a509423a65",
 };
 
 export const COMPANY = "SCVP Solutions";
@@ -65,7 +65,12 @@ export const LEGAL = {
   regNo: PRIVATE.regNo ?? "[ЗАМІНИТИ / REPLACE: код ЄДРПОУ або РНОКПП / registration number]",
   address: PRIVATE.address ?? "[ЗАМІНИТИ / REPLACE: юридична адреса / registered address]",
   country: "Україна / Ukraine",
-  governingLaw: "[ЗАМІНИТИ / REPLACE: застосовне право і суд / governing law and court]",
+  // Типове формулювання для власника з України; споживачів не позбавляє захисту права країни їхнього проживання.
+  // Як і решту юридичних текстів, варто показати юристу.
+  governingLaw: {
+    uk: "право України; спори розглядають суди України за встановленою законом підсудністю, що не позбавляє споживача захисту, який надають обов'язкові норми права країни його проживання",
+    en: "the law of Ukraine; disputes are resolved by the competent courts of Ukraine, without depriving consumers of the protection of the mandatory laws of their country of residence",
+  },
   /** Дата останнього оновлення юридичних текстів (YYYY-MM-DD). */
   updated: "2026-12-04",
 };
