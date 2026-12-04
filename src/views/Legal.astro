@@ -1,0 +1,71 @@
+---
+import Base from "../layouts/Base.astro";
+import { DOCS } from "../data/legal";
+import { ui, type Lang, type LegalSlug } from "../i18n/ui";
+interface Props { lang: Lang; doc: LegalSlug }
+const { lang, doc } = Astro.props;
+const d = DOCS[lang][doc];
+const t = { uk: { updated: "Оновлено", toc: "Зміст", draft: "Правова інформація" }, en: { updated: "Updated", toc: "Contents", draft: "Legal" } }[lang];
+import { LEGAL } from "../config";
+---
+<Base lang={lang} slug={doc} title={d.title} description={d.desc} cta={false}>
+  <section class="lg">
+    <div class="wrap lg__grid">
+      <header class="lg__head">
+        <p class="eyebrow">{t.draft}</p>
+        <h1 class="display lg__title">{d.title}</h1>
+        <p class="lead">{d.lead}</p>
+        <p class="mono lg__date">{t.updated}: {LEGAL.updated}</p>
+      </header>
+
+      <nav class="lg__toc" aria-label={t.toc}>
+        <p class="eyebrow eyebrow--plain">{t.toc}</p>
+        <ol>{d.blocks.map((b) => <li><a href={`#${b.id}`}>{b.h.replace(/^\d+\.\s*/, "")}</a></li>)}</ol>
+      </nav>
+
+      <article class="prose">
+        {d.blocks.map((b) => (
+          <section id={b.id}>
+            <h2 class="h3">{b.h}</h2>
+            {b.p?.map((x) => <p class="body" set:html={x} />)}
+            {b.ul && <ul>{b.ul.map((x) => <li set:html={x} />)}</ul>}
+            {b.table && (
+              <dl class="kv">{b.table.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>
+            )}
+          </section>
+        ))}
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lg { padding-top: calc(var(--header-h) + clamp(48px, 8vw, 110px)); padding-bottom: clamp(72px, 10vw, 140px); }
+  .lg__grid { display: grid; gap: 40px; }
+  .lg__head { display: grid; gap: 22px; max-width: 760px; }
+  .lg__title { font-size: clamp(2.1rem, 4.6vw, 4rem); }
+  .lg__date { font-size: 0.74rem; color: var(--ink-subtle); letter-spacing: 0.04em; }
+  .lg__toc { display: none; }
+  .lg__toc ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; border-left: 1px solid var(--line); }
+  .lg__toc a { display: block; padding: 8px 0 8px 16px; font-size: 0.86rem; color: var(--ink-subtle); border-left: 1px solid transparent; margin-left: -1px; transition: color 0.3s, border-color 0.3s; }
+  .lg__toc a:hover { color: var(--ink); border-color: var(--moss); }
+  .prose { max-width: 760px; border-top: 1px solid var(--line); }
+  .prose section { padding: 34px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 96px; display: grid; gap: 14px; }
+  .prose :global(p), .prose :global(li) { color: var(--ink-muted); font-size: 0.98rem; line-height: 1.75; }
+  .prose :global(a) { color: var(--ink); border-bottom: 1px solid var(--line-accent); transition: border-color 0.3s, color 0.3s; overflow-wrap: anywhere; }
+  .prose :global(a:hover) { color: var(--moss-bright); border-color: var(--moss); }
+  .prose ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .prose li { position: relative; padding-left: 22px; }
+  .prose li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 8px; height: 1px; background: var(--moss); }
+  .kv { margin: 0; display: grid; }
+  .kv div { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .kv div:first-child { border-top: 0; padding-top: 0; }
+  .kv dt { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-subtle); }
+  .kv dd { margin: 0; color: var(--ink-muted); font-size: 0.96rem; line-height: 1.65; }
+  @media (min-width: 760px) { .kv div { grid-template-columns: 220px 1fr; gap: 24px; } }
+  @media (min-width: 1100px) {
+    .lg__grid { grid-template-columns: 240px minmax(0, 1fr); column-gap: 72px; }
+    .lg__head { grid-column: 1 / -1; }
+    .lg__toc { display: block; position: sticky; top: 100px; align-self: start; }
+  }
+</style>

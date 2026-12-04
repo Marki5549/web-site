@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import type { Lang } from "../i18n/ui";
-import { APP_SCREENS } from "../config";
+import { APP_SCREENS, SITE_URL } from "../config";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
@@ -78,7 +78,15 @@ const T = {
 }[lang];
 const s = T.scr;
 ---
-<Base lang={lang} slug="app" title={T.title} description={T.desc}>
+<Base lang={lang} slug="app" title={T.title} description={T.desc} schema={[{
+  "@type": "SoftwareApplication",
+  name: "SCVPPhone",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "iOS 16.6+, Android 8.0+",
+  description: T.desc,
+  inLanguage: ["uk", "en"],
+  publisher: { "@id": `${SITE_URL}/#organization` },
+}]}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="03 / 07">
     <div class="plat ph-plat">
       {T.plat.map(([k, v]) => <div><span class="plat__k">{k}</span><span class="small">{v}</span></div>)}

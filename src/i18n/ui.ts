@@ -15,6 +15,8 @@ export const PAGES = [
   "faq",
   "contact",
 ] as const;
+export const LEGAL_SLUGS = ["privacy", "terms", "cookies", "legal", "responsible-disclosure"] as const;
+export type LegalSlug = (typeof LEGAL_SLUGS)[number];
 export type Slug = (typeof PAGES)[number];
 
 /** Адреса сторінки потрібною мовою: українська — без префікса, англійська — /en/. */
@@ -40,12 +42,14 @@ export const ui = {
     close: "Закрити",
     skip: "Перейти до змісту",
     langLabel: "Мова",
+    legalNav: { privacy: "Політика конфіденційності", terms: "Умови використання", cookies: "Cookies і статистика", legal: "Юридична інформація", "responsible-disclosure": "Повідомити про вразливість" },
     footer: {
       tagline:
         "Корпоративні дзвінки та месенджер з наскрізним шифруванням, окремим сервером для кожної компанії й централізованим керуванням пристроями.",
       product: "Продукт",
       company: "Компанія",
       contact: "Контакти",
+      legal: "Правова інформація",
       rights: "Усі права захищено.",
       honest:
         "Описуємо лише підтверджені властивості системи. Обмеження зазначені окремо.",
@@ -67,12 +71,14 @@ export const ui = {
     close: "Close",
     skip: "Skip to content",
     langLabel: "Language",
+    legalNav: { privacy: "Privacy policy", terms: "Terms of use", cookies: "Cookies & analytics", legal: "Legal information", "responsible-disclosure": "Report a vulnerability" },
     footer: {
       tagline:
         "Corporate calls and messaging with end-to-end encryption, a dedicated server per company and centralised device management.",
       product: "Product",
       company: "Company",
       contact: "Contact",
+      legal: "Legal",
       rights: "All rights reserved.",
       honest:
         "We describe only verified properties of the system. Limitations are stated separately.",

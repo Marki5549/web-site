@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Arrow from "../components/Arrow.astro";
-import type { Lang } from "../i18n/ui";
+import { href, type Lang } from "../i18n/ui";
 import { CONTACT_EMAIL, FORM_ENDPOINT } from "../config";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -19,7 +19,7 @@ const T = {
     f: {
       name: "Ім'я", company: "Компанія", role: "Посада", email: "Робоча пошта", phone: "Телефон або Telegram", size: "Скільки людей", deploy: "Розгортання", msg: "Що для вас важливо",
       sizes: ["до 10", "10–50", "50–200", "понад 200"], deploys: ["Hosted", "Sovereign", "Ще не знаю"],
-      opt: "необов'язково", consent: "Погоджуюсь, що SCVP Solutions використає ці дані лише для відповіді на мій запит.",
+      opt: "необов'язково", consent: "Погоджуюсь, що SCVP Solutions обробить ці дані для відповіді на мій запит, як описано в <a href=\"{PRIVACY}\">Політиці конфіденційності</a>.", hint: "Не вказуйте у формі конфіденційних відомостей: заявки пересилаються службовим повідомленням у закритий чат нашої команди.",
       send: "Надіслати запит", sending: "Надсилаємо…",
       ok: "Дякуємо! Запит отримано — ми зв'яжемося з вами.", err: "Не вдалося надіслати. Спробуйте ще раз або напишіть нам на пошту.",
       mail: "Форма ще не підключена — відкриємо лист у вашій пошті з уже заповненим текстом.",
@@ -38,7 +38,7 @@ const T = {
     f: {
       name: "Name", company: "Company", role: "Role", email: "Work email", phone: "Phone or Telegram", size: "Team size", deploy: "Deployment", msg: "What matters to you",
       sizes: ["up to 10", "10–50", "50–200", "over 200"], deploys: ["Hosted", "Sovereign", "Not sure yet"],
-      opt: "optional", consent: "I agree that SCVP Solutions will use this data only to respond to my request.",
+      opt: "optional", consent: "I agree that SCVP Solutions will process this data to respond to my request as described in the <a href=\"{PRIVACY}\">Privacy policy</a>.", hint: "Please do not put confidential information in the form: submissions are forwarded as a service message to a private chat of our team.",
       send: "Send request", sending: "Sending…",
       ok: "Thank you! Your request has been received — we’ll be in touch.", err: "Could not send. Please try again or email us.",
       mail: "The form isn’t connected yet — we’ll open an email in your mail app with the text filled in.",
@@ -77,7 +77,8 @@ const f = T.f;
         <fieldset class="chips"><legend>{f.deploy}</legend>{f.deploys.map((s, i) => <label><input type="radio" name="deployment" value={s} checked={i === 2} /><span>{s}</span></label>)}</fieldset>
         <label class="fld"><span>{f.msg} <em>{f.opt}</em></span><textarea name="message" rows="4"></textarea></label>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-        <label class="consent"><input type="checkbox" name="consent" required /><span>{f.consent}</span></label>
+        <label class="consent"><input type="checkbox" name="consent" required /><span set:html={f.consent.replace("{PRIVACY}", href(lang, "privacy"))} /></label>
+        <p class="small form__hint">{f.hint}</p>
         <div class="form__foot">
           <button class="btn" type="submit" data-magnetic data-label={f.send} data-sending={f.sending}>{f.send}<Arrow /></button>
           <p class="form__msg" data-msg aria-live="polite" data-ok={f.ok} data-err={f.err} data-mail={f.mail} data-req={f.required}></p>
@@ -121,6 +122,8 @@ const f = T.f;
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 0.84rem; color: var(--ink-muted); cursor: pointer; }
   .consent input { margin-top: 3px; accent-color: var(--sage); width: 16px; height: 16px; flex: none; }
+  .consent :global(a) { color: var(--ink); border-bottom: 1px solid var(--line-accent); }
+  .form__hint { margin-top: -6px; }
   .form__foot { display: grid; gap: 14px; justify-items: start; margin-top: 6px; }
   .form__msg { font-size: 0.9rem; min-height: 1.4em; }
   .form__msg.ok { color: var(--ok); }

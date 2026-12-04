@@ -1,6 +1,6 @@
 ---
 import Logo from "./Logo.astro";
-import { ui, href, type Lang } from "../i18n/ui";
+import { ui, href, LEGAL_SLUGS, type Lang } from "../i18n/ui";
 import { CONTACT_EMAIL, COMPANY } from "../config";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -30,6 +30,10 @@ const year = new Date().getFullYear();
           <a href={href(lang, "contact")}>{t.cta}</a>
         </div>
         <div>
+          <p class="eyebrow eyebrow--plain">{t.footer.legal}</p>
+          {LEGAL_SLUGS.map((s) => <a href={href(lang, s)}>{t.legalNav[s]}</a>)}
+        </div>
+        <div>
           <p class="eyebrow eyebrow--plain">{t.footer.contact}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} data-umami-event="email-click">{CONTACT_EMAIL}</a>
         </div>
@@ -47,13 +51,15 @@ const year = new Date().getFullYear();
   .ftr { position: relative; border-top: 1px solid var(--line); padding-top: clamp(64px, 8vw, 110px); overflow: hidden; }
   .ftr__top { display: grid; gap: 48px; }
   .ftr__tag { max-width: 36ch; margin-top: 22px; }
-  .ftr__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 36px; }
+  .ftr__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px; }
   .ftr__cols div { display: grid; gap: 12px; align-content: start; }
   .ftr__cols .eyebrow { margin-bottom: 8px; }
   .ftr__cols a { color: var(--ink-muted); font-size: 0.92rem; transition: color 0.3s; overflow-wrap: anywhere; }
   .ftr__cols a:hover { color: var(--ink); }
+  .ftr__cols a[href^="mailto"] { font-size: 0.86rem; }
+  @media (min-width: 900px) { .ftr__cols a[href^="mailto"] { overflow-wrap: normal; white-space: nowrap; } }
   .ftr__giant { margin-top: clamp(56px, 8vw, 110px); font-family: var(--font-display); font-weight: 600; font-size: clamp(2.4rem, 10.2vw, 9.8rem); line-height: 0.85; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1px rgba(214, 226, 208, 0.14); white-space: nowrap; user-select: none; }
   .ftr__giant span { color: var(--moss-700); -webkit-text-stroke: 0; margin: 0 0.06em; }
   .ftr__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding: 26px 0 34px; margin-top: 18px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-subtle); }
-  @media (min-width: 900px) { .ftr__top { grid-template-columns: 1fr 1.4fr; } }
+  @media (min-width: 900px) { .ftr__top { grid-template-columns: 0.8fr 1.6fr; } }
 </style>

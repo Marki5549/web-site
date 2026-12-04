@@ -22,6 +22,10 @@ npm run build
 | `CONTACT_EMAIL` | **ЗАМІНИТИ** на пошту для заявок |
 | `FORM_ENDPOINT` | адреса обробника форми (пізніше — пересилання в Telegram-бот). Порожньо — форма відкриває поштовий клієнт |
 | `UMAMI.src`, `UMAMI.websiteId` | власний сервер статистики Umami. Порожньо — статистика вимкнена |
+| `LEGAL.*` | реквізити власника сайту для юридичних сторінок (назва, код, адреса, країна, застосовне право) |
+| `SECURITY_EMAIL` | пошта для повідомлень про вразливості (потрапляє в `security.txt`) |
+| `RETENTION` | строки зберігання, названі в Політиці конфіденційності — мають збігатися з реальністю |
+| `SAME_AS` | профілі компанії (LinkedIn тощо) для структурованих даних; порожньо — не виводяться |
 | `APP_SCREENS` | шляхи до скриншотів SCVPPhone (покласти в `public/screens/`). Порожньо — показуються намальовані екрани |
 
 ## Структура
@@ -33,3 +37,26 @@ npm run build
 - `public/` — логотип, favicon
 
 Події для Umami вже розмічені (`data-umami-event`): `cta-demo`, `demo-submit`, `lang-switch`, `incident-filter`, `faq-open`, `sas-demo`, `chain-tamper`, `arch-flow`, `email-click`.
+
+## Юридичні сторінки
+
+`/privacy/`, `/terms/`, `/cookies/`, `/legal/`, `/responsible-disclosure/` (та `/en/...`). Тексти — у `src/data/legal.ts`.
+Це **чернетки**: перед публікацією їх має переглянути юрист, а значення `LEGAL.*` у `src/config.ts` — заповнити.
+`npm run check` (і автоматично перед `npm run build`) перелічує все, що ще не замінено.
+
+Твердження в політиці мають бути правдивими для вашого сервера. Перевірте:
+- журнали nginx зберігаються не довше `RETENTION.logsDays`;
+- Umami не зберігає IP-адреси (за замовчуванням не зберігає) і налаштований без cookies;
+- коли підключите форму до Telegram — це описано в розділі 5 політики (вже описано).
+
+## Видимість для пошуку й ШІ
+
+Генеруються під час збірки: `/robots.txt`, `/sitemap.xml` (з hreflang), `/llms.txt`, `/llms-full.txt`,
+`/.well-known/security.txt`, а на кожній сторінці — структуровані дані JSON-LD (Organization, WebSite, BreadcrumbList,
+SoftwareApplication, FAQPage).
+
+Після публікації на домені:
+1. Nginx має віддавати ці файли як `text/plain` / `application/xml`, а ботів — не блокувати й не обмежувати (перевірте fail2ban і rate-limit).
+2. Додайте сайт у Google Search Console і Bing Webmaster Tools, подайте `https://<домен>/sitemap.xml`.
+   Пошук ChatGPT і Copilot спирається на індекс Bing, Gemini і AI Overviews — на індекс Google.
+3. Перебудовуйте сайт хоча б раз на півроку: `security.txt` рахує `Expires` від дати збірки.

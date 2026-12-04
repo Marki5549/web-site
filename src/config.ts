@@ -39,3 +39,33 @@ export const APP_SCREENS = {
   lock: "", // екран PIN
   contacts: "", // контакти
 };
+
+/**
+ * Юридичні дані власника сайту. Усе, що в квадратних дужках, — ЗАМІНИТИ перед публікацією.
+ * Ці значення підставляються в Політику конфіденційності, Умови використання й «Юридичну інформацію».
+ */
+export const LEGAL = {
+  entity: "[ЗАМІНИТИ / REPLACE: повна назва юридичної особи або ФОП / full legal name]",
+  regNo: "[ЗАМІНИТИ / REPLACE: код ЄДРПОУ або РНОКПП / registration number]",
+  address: "[ЗАМІНИТИ / REPLACE: юридична адреса / registered address]",
+  country: "[ЗАМІНИТИ / REPLACE: країна реєстрації / country of registration]",
+  governingLaw: "[ЗАМІНИТИ / REPLACE: застосовне право і суд / governing law and court]",
+  /** Дата останнього оновлення юридичних текстів (YYYY-MM-DD). */
+  updated: "2026-12-04",
+};
+
+/** Пошта для повідомлень про вразливості (security.txt і сторінка Responsible disclosure). ЗАМІНИТИ. */
+export const SECURITY_EMAIL = "security@scvp.example.com";
+
+/**
+ * Строки зберігання, які названо в Політиці конфіденційності.
+ * Мають збігатися з реальністю: перевірте налаштування nginx (журнали) і Umami.
+ */
+export const RETENTION = {
+  requestsMonths: 24, // заявки з форми: після останнього контакту
+  logsDays: 30, // журнали вебсервера (IP, URL, час)
+  analyticsMonths: 24, // подієва статистика Umami
+};
+
+/** Профілі компанії для структурованих даних (sameAs), наприклад LinkedIn. Порожньо — не виводиться. */
+export const SAME_AS: string[] = [];

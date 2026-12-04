@@ -1,0 +1,9 @@
+---
+import Legal from "../../views/Legal.astro";
+import { LEGAL_SLUGS } from "../../i18n/ui";
+export function getStaticPaths() {
+  return LEGAL_SLUGS.map((doc) => ({ params: { doc }, props: { doc } }));
+}
+const { doc } = Astro.props;
+---
+<Legal lang="en" doc={doc} />
