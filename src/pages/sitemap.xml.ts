@@ -2,12 +2,13 @@
 import type { APIRoute } from "astro";
 import { SITE_URL } from "../config";
 import { PAGES, LEGAL_SLUGS, href } from "../i18n/ui";
+import { TOPIC_SLUGS } from "../data/topics";
 
 const abs = (path: string) => new URL(path, SITE_URL).href;
-const PRIORITY: Record<string, string> = { "": "1.0", security: "0.9", platform: "0.8", app: "0.8", management: "0.8", incidents: "0.8", deployment: "0.7", faq: "0.7", contact: "0.7" };
+const PRIORITY: Record<string, string> = { "": "1.0", security: "0.9", platform: "0.8", app: "0.8", management: "0.8", incidents: "0.8", deployment: "0.7", faq: "0.7", contact: "0.7", "remote-wipe": "0.8", "on-premise": "0.8", byod: "0.8", compare: "0.8" };
 
 export const GET: APIRoute = () => {
-  const slugs = [...PAGES, ...LEGAL_SLUGS] as string[];
+  const slugs = [...PAGES, ...TOPIC_SLUGS, ...LEGAL_SLUGS] as string[];
   const entry = (lang: "uk" | "en", slug: string) => {
     const links = [
       `<xhtml:link rel="alternate" hreflang="uk" href="${abs(href("uk", slug))}"/>`,

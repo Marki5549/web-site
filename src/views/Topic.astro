@@ -1,0 +1,86 @@
+---
+// Тематична сторінка під конкретний запит (віддалене стирання, власний сервер, BYOD, порівняння).
+// Текст — у src/data/topics.ts; тут лише розмітка. FAQPage допомагає пошуковикам і ШІ-системам знайти прямі відповіді.
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Arrow from "../components/Arrow.astro";
+import { TOPICS, type TopicSlug } from "../data/topics";
+import { ui, href, type Lang } from "../i18n/ui";
+interface Props { lang: Lang; topic: TopicSlug }
+const { lang, topic } = Astro.props;
+const d = TOPICS[lang][topic];
+const t = {
+  uk: { key: "Головне", toc: "Зміст", faq: "Питання й відповіді", more: "Докладніше" },
+  en: { key: "Key points", toc: "Contents", faq: "Questions and answers", more: "Read more" },
+}[lang];
+const nav = ui[lang].nav as Record<string, string>;
+const relName = (s: string) => nav[s] ?? (TOPICS[lang] as Record<string, { nav: string }>)[s]?.nav ?? s;
+const faqLd = {
+  "@type": "FAQPage",
+  mainEntity: d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+---
+<Base lang={lang} slug={topic} title={d.title} description={d.desc} schema={[faqLd]}>
+  <PageHero eyebrow={d.eyebrow} title={d.h1} lead={d.lead} />
+
+  <section class="section tp">
+    <div class="wrap tp__grid">
+      <aside class="tp__key card ticks" data-reveal>
+        <p class="eyebrow eyebrow--plain">{t.key}</p>
+        <ul>{d.points.map((x) => <li>{x}</li>)}</ul>
+      </aside>
+
+      <article class="prose">
+        {d.blocks.map((b) => (
+          <section id={b.id}>
+            <h2 class="h3">{b.h}</h2>
+            {b.p?.map((x) => <p class="body" set:html={x} />)}
+            {b.ul && <ul>{b.ul.map((x) => <li set:html={x} />)}</ul>}
+          </section>
+        ))}
+
+        <section id="faq">
+          <h2 class="h3">{t.faq}</h2>
+          <dl class="tp__faq">
+            {d.faq.map(([q, a]) => (<div><dt>{q}</dt><dd>{a}</dd></div>))}
+          </dl>
+        </section>
+
+        <section id="more">
+          <h2 class="h3">{t.more}</h2>
+          <p class="tp__rel">
+            {d.related.map((s) => <a class="link" href={href(lang, s)}>{relName(s)}<Arrow /></a>)}
+          </p>
+        </section>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tp__grid { display: grid; gap: 40px; }
+  .tp__key { display: grid; gap: 16px; padding: 28px; align-self: start; }
+  .tp__key ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .tp__key li { position: relative; padding-left: 22px; color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; }
+  .tp__key li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 8px; height: 1px; background: var(--moss); }
+  .prose { max-width: 760px; border-top: 1px solid var(--line); }
+  .prose section { padding: 34px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 96px; display: grid; gap: 14px; }
+  .prose :global(p), .prose :global(li) { color: var(--ink-muted); font-size: 0.98rem; line-height: 1.75; }
+  .prose :global(strong) { color: var(--ink); font-weight: 500; }
+  .prose :global(a:not(.link)) { color: var(--ink); border-bottom: 1px solid var(--line-accent); transition: border-color 0.3s, color 0.3s; }
+  .prose :global(a:not(.link):hover) { color: var(--moss-bright); border-color: var(--moss); }
+  .prose ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .prose li { position: relative; padding-left: 22px; }
+  .prose li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 8px; height: 1px; background: var(--moss); }
+  .tp__faq { margin: 0; display: grid; }
+  .tp__faq div { display: grid; gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .tp__faq div:first-child { border-top: 0; padding-top: 0; }
+  .tp__faq dt { color: var(--ink); font-size: 1.02rem; font-weight: 500; line-height: 1.5; }
+  .tp__faq dd { margin: 0; color: var(--ink-muted); font-size: 0.96rem; line-height: 1.7; }
+  .tp__rel { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+  @media (min-width: 1100px) {
+    .tp__grid { grid-template-columns: minmax(0, 1fr) 340px; column-gap: 72px; }
+    .tp__key { grid-column: 2; grid-row: 1; position: sticky; top: 100px; }
+    .prose { grid-column: 1; grid-row: 1; }
+  }
+</style>

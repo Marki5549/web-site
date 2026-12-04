@@ -5,7 +5,8 @@ import Device from "../components/Device.astro";
 import { href, type Lang } from "../i18n/ui";
 import { INCIDENTS, CAUSE_LABEL } from "../data/incidents";
 import { featureCount } from "../data/features";
-import { APP_SCREENS } from "../config";
+import { APP_SCREENS, SITE_URL } from "../config";
+import { TOPICS, TOPIC_SLUGS } from "../data/topics";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,8 +15,21 @@ const causeLabel = CAUSE_LABEL[lang];
 
 const T = {
   uk: {
-    title: "SCVP Solutions — захищений корпоративний зв'язок",
-    desc: "Корпоративні дзвінки та месенджер з наскрізним шифруванням, окремим сервером для кожної компанії й централізованим керуванням пристроями. Для юридичних, фінансових і керівних команд.",
+    title: "SCVP Solutions — захищений корпоративний месенджер і дзвінки",
+    desc: "Захищений корпоративний месенджер і зашифровані дзвінки: наскрізне шифрування, окремий сервер для кожної компанії, підтвердження пристроїв і віддалене стирання. iOS і Android. Для юридичних, фінансових і керівних команд.",
+    wEye: "Що таке SCVP",
+    wH: "Корпоративний захищений месенджер і дзвінки <em>з контролем над кожним пристроєм.</em>",
+    wP: "SCVP (Secure Corporate Voice Platform) — платформа захищеного корпоративного зв'язку від SCVP Solutions: наскрізно зашифровані дзвінки й повідомлення з файлами один-на-один у застосунку SCVPPhone для iOS і Android, портал адміністратора для керування пристроями й окремий сервер для кожної компанії. Для організацій, де витік розмови має реальну ціну: юридичних, фінансових і керівних команд.",
+    wList: [
+      "Наскрізно зашифровані повідомлення й файли до 100 МБ",
+      "Зашифровані голосові дзвінки з кодом безпеки (ZRTP)",
+      "Підтвердження кожного нового пристрою адміністратором компанії",
+      "Відкликання доступу й віддалене стирання даних застосунку",
+      "Режим «Тривога», PIN видалення, журнал дій із хеш-ланцюгом",
+      "iOS 16.6+ і Android 8.0+",
+      "Окремий сервер: Hosted або Sovereign — у вашій інфраструктурі",
+    ],
+    wMore: "Під конкретну задачу",
     eyebrow: "Secure Corporate Voice Platform",
     h1: "Захищений зв'язок для компаній, <em>де інформація має ціну.</em>",
     lead: "Дзвінки та месенджер для юридичних, фінансових і керівних команд. Наскрізне шифрування, окремий сервер для кожної компанії і повний контроль над пристроями співробітників.",
@@ -127,8 +141,21 @@ const T = {
     screen: "Скриншот застосунку",
   },
   en: {
-    title: "SCVP Solutions — secure corporate communication",
-    desc: "Corporate calls and messaging with end-to-end encryption, a dedicated server per company and centralised device management. For legal, financial and executive teams.",
+    title: "SCVP Solutions — enterprise secure messenger and encrypted calls",
+    desc: "Enterprise secure messenger and encrypted calls: end-to-end encryption, a dedicated server per company, device approval and remote wipe. iOS and Android. For legal, financial and executive teams.",
+    wEye: "What is SCVP",
+    wH: "An enterprise secure messenger and calling platform <em>with control over every device.</em>",
+    wP: "SCVP (Secure Corporate Voice Platform) by SCVP Solutions is an enterprise secure communication platform: end-to-end encrypted one-to-one calls and messaging with file sharing in the SCVPPhone app for iOS and Android, an administrator portal for device management, and a dedicated server for every company. It is built for organisations where a leaked conversation has a real cost: legal, financial and executive teams.",
+    wList: [
+      "End-to-end encrypted messaging and file sharing up to 100 MB",
+      "Encrypted voice calls with a security code (ZRTP)",
+      "Company administrator approval of every new device",
+      "Access revocation and remote wipe of app data",
+      "Emergency mode, wipe PIN, hash-chained audit log",
+      "iOS 16.6+ and Android 8.0+",
+      "Dedicated server: Hosted, or Sovereign in your own infrastructure (on-premise)",
+    ],
+    wMore: "For your use case",
     eyebrow: "Secure Corporate Voice Platform",
     h1: "Secure communication for companies <em>where information has a price.</em>",
     lead: "Calls and messaging for legal, financial and executive teams. End-to-end encryption, a dedicated server for every company and full control over employees’ devices.",
@@ -242,8 +269,23 @@ const T = {
 }[lang];
 
 const revDevices = Array.from({ length: 32 });
+// Опис продукту для пошуковиків і ШІ-систем: що це за програма, на яких платформах і що вміє.
+const productLd = {
+  "@type": "SoftwareApplication",
+  "@id": `${SITE_URL}/#scvp`,
+  name: "SCVP — Secure Corporate Voice Platform",
+  alternateName: ["SCVP", "SCVPPhone"],
+  applicationCategory: "BusinessApplication",
+  applicationSubCategory: "Secure enterprise messaging and calling",
+  operatingSystem: "iOS 16.6+, Android 8.0+",
+  description: T.wP,
+  featureList: T.wList,
+  url: new URL(lang === "uk" ? "/" : "/en/", SITE_URL).href,
+  inLanguage: ["uk", "en"],
+  publisher: { "@id": `${SITE_URL}/#organization` },
+};
 ---
-<Base lang={lang} slug="" title={T.title} description={T.desc}>
+<Base lang={lang} slug="" title={T.title} description={T.desc} schema={[productLd]}>
   <!-- ============================== HERO ============================== -->
   <section class="hero" data-hero>
     <div class="hero__stage">
@@ -284,6 +326,22 @@ const revDevices = Array.from({ length: 32 });
           <p class="small">{l}</p>
         </div>
       ))}
+    </div>
+  </section>
+
+  <!-- ============================ ЩО ТАКЕ SCVP ============================ -->
+  <section class="section section--line what">
+    <div class="wrap what__grid">
+      <div class="what__head">
+        <p class="eyebrow" data-reveal>{T.wEye}</p>
+        <h2 class="h2" data-split set:html={T.wH} />
+        <p class="lead" data-reveal>{T.wP}</p>
+      </div>
+      <div class="what__side" data-reveal>
+        <ul class="what__list">{T.wList.map((x) => <li>{x}</li>)}</ul>
+        <p class="eyebrow eyebrow--plain">{T.wMore}</p>
+        <p class="what__links">{TOPIC_SLUGS.map((s) => <a class="link" href={href(lang, s)}>{TOPICS[lang][s].nav}<Arrow /></a>)}</p>
+      </div>
     </div>
   </section>
 
@@ -618,6 +676,14 @@ const revDevices = Array.from({ length: 32 });
   @media (min-width: 1000px) { .risk__grid { grid-template-columns: repeat(3, 1fr); } }
 
   /* ---------------- PRINCIPLE ---------------- */
+  .what__grid { display: grid; gap: 48px; }
+  .what__head { display: grid; gap: 24px; max-width: 780px; }
+  .what__side { display: grid; gap: 22px; align-content: start; }
+  .what__list { margin: 0; padding: 0; list-style: none; display: grid; border-top: 1px solid var(--line); }
+  .what__list li { padding: 13px 0 13px 22px; border-bottom: 1px solid var(--line); position: relative; color: var(--ink-muted); font-size: 0.95rem; line-height: 1.55; }
+  .what__list li::before { content: ""; position: absolute; left: 0; top: 1.35em; width: 8px; height: 1px; background: var(--moss); }
+  .what__links { display: flex; flex-wrap: wrap; gap: 12px 26px; }
+  @media (min-width: 1100px) { .what__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 80px; } }
   .intro__in { display: grid; gap: 30px; }
   .intro__text { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.025em; font-size: clamp(1.5rem, 3.2vw, 2.9rem); line-height: 1.22; max-width: 34ch; }
   @media (min-width: 1100px) { .intro__text { margin-left: 22%; } }

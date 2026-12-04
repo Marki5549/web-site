@@ -21,6 +21,10 @@ export const PAGE_LIST: [string, string, string][] = [
   ["deployment", "Deployment", "Hosted and Sovereign models, one company per server, onboarding steps, licensing."],
   ["incidents", "Incidents", "Real security incidents in communication channels, their root causes, and how SCVP’s architecture addresses each."],
   ["faq", "FAQ", "Direct answers to security-team questions."],
+  ["remote-wipe", "Remote wipe and device revocation", "What happens when a phone is lost: immediate revocation, remote wipe of the app’s data on iPhone and Android with device confirmation, wipe PIN, Emergency mode, limits."],
+  ["on-premise", "Dedicated and on-premise server", "One server per company: Hosted or Sovereign (on-premise); what the server stores and cannot see; requirements for self-hosting."],
+  ["byod", "Personal phones (BYOD)", "Work calls and messages on employees’ own phones without MDM: app-level encryption and lock, wipe of app data only, what the company can and cannot see."],
+  ["compare", "SCVP vs Signal, WhatsApp, Threema, Wire, Element", "How SCVP differs from consumer and enterprise secure messengers, and when SCVP is not the right fit."],
   ["contact", "Request a demo", "Contact form for a demonstration."],
 ];
 

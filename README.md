@@ -62,3 +62,6 @@ SoftwareApplication, FAQPage).
 2. Додайте сайт у Google Search Console і Bing Webmaster Tools, подайте `https://<домен>/sitemap.xml`.
    Пошук ChatGPT і Copilot спирається на індекс Bing, Gemini і AI Overviews — на індекс Google.
 3. Перебудовуйте сайт хоча б раз на півроку: `security.txt` рахує `Expires` від дати збірки.
+4. Після кожного викладання нової збірки: `node scripts/indexnow.mjs` — повідомляє Bing, Yandex та інших учасників IndexNow про всі адреси з `sitemap.xml`. Ключ — файл `public/<ключ>.txt` (публічний за задумом протоколу).
+
+Тематичні сторінки під пошукові запити (`/remote-wipe/`, `/on-premise/`, `/byod/`, `/compare/` та `/en/...`) — тексти в `src/data/topics.ts`, розмітка в `src/views/Topic.astro`. Нову тему додавайте туди ж і в `TOPIC_SLUGS`; вона автоматично потрапить у підвал, sitemap і блок «Що таке SCVP» на головній (у `llms.txt` — додати рядок у `PAGE_LIST` у `src/data/facts.ts`).

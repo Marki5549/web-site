@@ -2,6 +2,7 @@
 import Logo from "./Logo.astro";
 import { ui, href, LEGAL_SLUGS, type Lang } from "../i18n/ui";
 import { CONTACT_EMAIL, COMPANY, CONTACTS } from "../config";
+import { TOPICS, TOPIC_SLUGS } from "../data/topics";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -22,6 +23,10 @@ const year = new Date().getFullYear();
           <a href={href(lang, "platform")}>{t.nav.platform}</a>
           <a href={href(lang, "app")}>{t.nav.app}</a>
           <a href={href(lang, "management")}>{t.nav.management}</a>
+        </div>
+        <div>
+          <p class="eyebrow eyebrow--plain">{t.footer.solutions}</p>
+          {TOPIC_SLUGS.map((s) => <a href={href(lang, s)}>{TOPICS[lang][s].nav}</a>)}
         </div>
         <div>
           <p class="eyebrow eyebrow--plain">{t.footer.company}</p>

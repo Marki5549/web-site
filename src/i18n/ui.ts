@@ -49,6 +49,7 @@ export const ui = {
       tagline:
         "Корпоративні дзвінки та месенджер з наскрізним шифруванням, окремим сервером для кожної компанії й централізованим керуванням пристроями.",
       product: "Продукт",
+      solutions: "Рішення",
       company: "Компанія",
       contact: "Контакти",
       legal: "Правова інформація",
@@ -79,6 +80,7 @@ export const ui = {
       tagline:
         "Corporate calls and messaging with end-to-end encryption, a dedicated server per company and centralised device management.",
       product: "Product",
+      solutions: "Solutions",
       company: "Company",
       contact: "Contact",
       legal: "Legal",
