@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
+
 // Налаштування сайту. Значення, які треба замінити перед публікацією, позначено «ЗАМІНИТИ».
 
 /** Повна адреса сайту, без слеша в кінці. ЗАМІНИТИ на реальний домен. */
-export const SITE_URL = "https://scvp.example.com";
+export const SITE_URL = "https://scvpsolutions.com";
 
 /** Пошта для запитів (запасний шлях, якщо форма недоступна). ЗАМІНИТИ. */
-export const CONTACT_EMAIL = "hello@scvp.example.com";
+export const CONTACT_EMAIL = "scvpsolutions@gmail.com";
 
 /**
  * Куди форма «Запросити демо» надсилає заявку (POST, JSON).
@@ -41,21 +43,35 @@ export const APP_SCREENS = {
 };
 
 /**
- * Юридичні дані власника сайту. Усе, що в квадратних дужках, — ЗАМІНИТИ перед публікацією.
- * Ці значення підставляються в Політику конфіденційності, Умови використання й «Юридичну інформацію».
+ * Особисті реквізити (назва, податковий номер, адреса) беруться з файлу `private.json` у корені проєкту.
+ * Файл НЕ потрапляє в git (див. .gitignore), бо репозиторій публічний. Зразок — private.example.json.
+ * Якщо файлу немає, у текстах з'являються заглушки [ЗАМІНИТИ].
+ */
+type Private = { entity?: string; regNo?: string; address?: string };
+const PRIVATE: Private = (() => {
+  try {
+    return JSON.parse(readFileSync(`${process.cwd()}/private.json`, "utf8"));
+  } catch {
+    return {};
+  }
+})();
+
+/**
+ * Юридичні дані власника сайту. Підставляються в Політику конфіденційності, Умови використання
+ * й «Юридичну інформацію». Усе, що в квадратних дужках, — ЗАМІНИТИ перед публікацією.
  */
 export const LEGAL = {
-  entity: "[ЗАМІНИТИ / REPLACE: повна назва юридичної особи або ФОП / full legal name]",
-  regNo: "[ЗАМІНИТИ / REPLACE: код ЄДРПОУ або РНОКПП / registration number]",
-  address: "[ЗАМІНИТИ / REPLACE: юридична адреса / registered address]",
-  country: "[ЗАМІНИТИ / REPLACE: країна реєстрації / country of registration]",
+  entity: PRIVATE.entity ?? "[ЗАМІНИТИ / REPLACE: повна назва юридичної особи або ФОП / full legal name]",
+  regNo: PRIVATE.regNo ?? "[ЗАМІНИТИ / REPLACE: код ЄДРПОУ або РНОКПП / registration number]",
+  address: PRIVATE.address ?? "[ЗАМІНИТИ / REPLACE: юридична адреса / registered address]",
+  country: "Україна / Ukraine",
   governingLaw: "[ЗАМІНИТИ / REPLACE: застосовне право і суд / governing law and court]",
   /** Дата останнього оновлення юридичних текстів (YYYY-MM-DD). */
   updated: "2026-12-04",
 };
 
 /** Пошта для повідомлень про вразливості (security.txt і сторінка Responsible disclosure). ЗАМІНИТИ. */
-export const SECURITY_EMAIL = "security@scvp.example.com";
+export const SECURITY_EMAIL = "scvpsolutions@gmail.com";
 
 /**
  * Строки зберігання, які названо в Політиці конфіденційності.
