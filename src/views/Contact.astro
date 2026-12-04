@@ -2,45 +2,47 @@
 import Base from "../layouts/Base.astro";
 import Arrow from "../components/Arrow.astro";
 import { href, type Lang } from "../i18n/ui";
-import { CONTACT_EMAIL, FORM_ENDPOINT } from "../config";
+import { CONTACT_EMAIL, FORM_ENDPOINT, CONTACTS } from "../config";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
 const T = {
   uk: {
-    title: "Запросити демо",
-    desc: "Запросіть демонстрацію SCVP: дзвінок зі звіркою коду, чат, відкликання пристрою наживо і відповіді на питання вашої служби безпеки.",
+    title: "Контакти й запит на демо",
+    desc: "Контакти SCVP Solutions і запит на демонстрацію: електронна пошта, Telegram, телефон та форма. Дзвінок зі звіркою коду, чат, відкликання пристрою наживо й відповіді на питання вашої служби безпеки.",
     eyebrow: "Контакти",
     h1: "Запит на <em>демонстрацію.</em>",
     lead: "Опишіть коротко вашу організацію та вимоги. Ми зв'яжемося, щоб узгодити формат і час демонстрації.",
     next: "Що буде далі",
     steps: [["Знайомство", "Коротко про ваші задачі, кількість людей і вимоги служби безпеки."], ["Демо", "Тридцять хвилин: дзвінок зі звіркою коду, чат, відкликання пристрою наживо."], ["Технічний бриф", "Для вашої служби безпеки — архітектура, модель загроз і чесні межі системи."]],
-    direct: "Або напишіть напряму",
+    direct: "Контакти",
+    cEmail: "Пошта", cTg: "Telegram", cPhone: "Телефон", cTgNote: "Напишіть нам у Telegram", cPhoneNote: "Дзвінки й повідомлення",
     f: {
       name: "Ім'я", company: "Компанія", role: "Посада", email: "Робоча пошта", phone: "Телефон або Telegram", size: "Скільки людей", deploy: "Розгортання", msg: "Що для вас важливо",
       sizes: ["до 10", "10–50", "50–200", "понад 200"], deploys: ["Hosted", "Sovereign", "Ще не знаю"],
       opt: "необов'язково", consent: "Погоджуюсь, що SCVP Solutions обробить ці дані для відповіді на мій запит, як описано в <a href=\"{PRIVACY}\">Політиці конфіденційності</a>.", hint: "Не вказуйте у формі конфіденційних відомостей: заявки пересилаються службовим повідомленням у закритий чат нашої команди.",
       send: "Надіслати запит", sending: "Надсилаємо…",
-      ok: "Дякуємо! Запит отримано — ми зв'яжемося з вами.", err: "Не вдалося надіслати. Спробуйте ще раз або напишіть нам на пошту.",
+      ok: "Дякуємо! Запит отримано — ми зв'яжемося з вами.", err: "Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram чи на пошту.", rate: "Забагато запитів з вашої адреси. Спробуйте пізніше або напишіть нам у Telegram чи на пошту.",
       mail: "Форма ще не підключена — відкриємо лист у вашій пошті з уже заповненим текстом.",
       required: "Заповніть обов'язкові поля.",
     },
   },
   en: {
-    title: "Request a demo",
-    desc: "Request an SCVP demo: a call with code verification, chat, a live device revocation and answers to your security team’s questions.",
+    title: "Contact & demo request",
+    desc: "Contact SCVP Solutions and request a demo: email, Telegram, phone and a form. Request an SCVP demo: a call with code verification, chat, a live device revocation and answers to your security team’s questions.",
     eyebrow: "Contact",
     h1: "Request <em>a demonstration.</em>",
     lead: "Tell us a little about your team — we’ll get in touch to arrange a demo at a convenient time.",
     next: "What happens next",
     steps: [["Introduction", "Briefly: your needs, team size and your security team’s requirements."], ["Demo", "Thirty minutes: a call with code verification, chat, a live device revocation."], ["Technical brief", "For your security team — architecture, threat model and the system’s honest limits."]],
-    direct: "Or write to us directly",
+    direct: "Contact",
+    cEmail: "Email", cTg: "Telegram", cPhone: "Phone", cTgNote: "Message us on Telegram", cPhoneNote: "Calls and messages",
     f: {
       name: "Name", company: "Company", role: "Role", email: "Work email", phone: "Phone or Telegram", size: "Team size", deploy: "Deployment", msg: "What matters to you",
       sizes: ["up to 10", "10–50", "50–200", "over 200"], deploys: ["Hosted", "Sovereign", "Not sure yet"],
       opt: "optional", consent: "I agree that SCVP Solutions will process this data to respond to my request as described in the <a href=\"{PRIVACY}\">Privacy policy</a>.", hint: "Please do not put confidential information in the form: submissions are forwarded as a service message to a private chat of our team.",
       send: "Send request", sending: "Sending…",
-      ok: "Thank you! Your request has been received — we’ll be in touch.", err: "Could not send. Please try again or email us.",
+      ok: "Thank you! Your request has been received — we’ll be in touch.", err: "Could not send. Please try again or message us on Telegram or by email.", rate: "Too many requests from your address. Please try later or message us on Telegram or by email.",
       mail: "The form isn’t connected yet — we’ll open an email in your mail app with the text filled in.",
       required: "Please fill in the required fields.",
     },
@@ -60,7 +62,14 @@ const f = T.f;
           <p class="eyebrow eyebrow--plain">{T.next}</p>
           <ol>{T.steps.map(([h, p], i) => <li><span class="num">0{i + 1}</span><div><h2 class="h4">{h}</h2><p class="small">{p}</p></div></li>)}</ol>
         </div>
-        <p class="ct__direct" data-reveal><span class="small">{T.direct}</span><a class="link" href={`mailto:${CONTACT_EMAIL}`} data-umami-event="email-click">{CONTACT_EMAIL}</a></p>
+        <div class="ct__direct" data-reveal>
+          <p class="eyebrow eyebrow--plain">{T.direct}</p>
+          <ul class="ct__list">
+            <li><span class="mono">{T.cEmail}</span><a href={`mailto:${CONTACT_EMAIL}`} data-umami-event="contact-email">{CONTACT_EMAIL}</a></li>
+            <li><span class="mono">{T.cTg}</span><a href={`https://t.me/${CONTACTS.telegram}`} target="_blank" rel="noopener noreferrer" data-umami-event="contact-telegram">@{CONTACTS.telegram}</a><em class="small">{T.cTgNote}</em></li>
+            <li><span class="mono">{T.cPhone}</span><a href={`tel:${CONTACTS.phone}`} data-umami-event="contact-phone">{CONTACTS.phoneDisplay}</a><em class="small">{T.cPhoneNote}</em></li>
+          </ul>
+        </div>
       </div>
 
       <form class="form card" data-form data-endpoint={FORM_ENDPOINT} data-email={CONTACT_EMAIL} data-lang={lang} novalidate data-reveal>
@@ -81,7 +90,7 @@ const f = T.f;
         <p class="small form__hint">{f.hint}</p>
         <div class="form__foot">
           <button class="btn" type="submit" data-magnetic data-label={f.send} data-sending={f.sending}>{f.send}<Arrow /></button>
-          <p class="form__msg" data-msg aria-live="polite" data-ok={f.ok} data-err={f.err} data-mail={f.mail} data-req={f.required}></p>
+          <p class="form__msg" data-msg aria-live="polite" data-ok={f.ok} data-err={f.err} data-rate={f.rate} data-mail={f.mail} data-req={f.required}></p>
         </div>
       </form>
     </div>
@@ -102,7 +111,14 @@ const f = T.f;
   .ct__next ol { list-style: none; margin: 0; padding: 0; display: grid; }
   .ct__next li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 16px 0; border-top: 1px solid var(--line); }
   .ct__next .small { margin-top: 4px; }
-  .ct__direct { display: grid; gap: 8px; }
+  .ct__direct { display: grid; gap: 14px; }
+  .ct__list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+  .ct__list li { display: grid; gap: 4px 18px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .ct__list .mono { font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-subtle); }
+  .ct__list em { font-style: normal; }
+  .ct__list a { font-size: 1.05rem; color: var(--ink); border-bottom: 1px solid var(--line-accent); justify-self: start; transition: color .3s, border-color .3s; overflow-wrap: anywhere; }
+  .ct__list a:hover { color: var(--moss-bright); border-color: var(--moss); }
+  @media (min-width: 640px) { .ct__list li { grid-template-columns: 110px auto 1fr; } }
 
   .form { padding: clamp(24px, 4vw, 44px); display: grid; gap: 20px; align-content: start; }
   .row2 { display: grid; gap: 20px; }

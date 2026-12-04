@@ -1,6 +1,6 @@
 // Фактичний опис продукту для llms.txt і llms-full.txt (англійською: ШІ-системи краще її індексують;
 // українське резюме додано в кінці). Усе тут має збігатися з тим, що сказано на сайті.
-import { SITE_URL, CONTACT_EMAIL, COMPANY, APP_NAME } from "../config";
+import { SITE_URL, CONTACT_EMAIL, COMPANY, APP_NAME, CONTACTS } from "../config";
 import { href, type Lang } from "../i18n/ui";
 import { FAQ } from "./faq";
 import { INCIDENTS } from "./incidents";
@@ -44,7 +44,9 @@ export function llmsTxt(): string {
     "",
     "## Contact",
     `- Email: ${CONTACT_EMAIL}`,
-    `- Demo request: ${abs("en", "contact")}`,
+    `- Telegram: https://t.me/${CONTACTS.telegram}`,
+    `- Phone: ${CONTACTS.phoneDisplay}`,
+    `- Contact page and demo request: ${abs("en", "contact")}`,
     "",
   ];
   return lines.join("\n");

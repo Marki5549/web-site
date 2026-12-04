@@ -4,7 +4,7 @@
 // сторонніх ресурсів сайт не вантажить, статистика — власний Umami без cookies.
 
 import { href, type Lang, type LegalSlug } from "../i18n/ui";
-import { CONTACT_EMAIL, SECURITY_EMAIL, LEGAL, RETENTION, COMPANY, UMAMI } from "../config";
+import { CONTACT_EMAIL, SECURITY_EMAIL, LEGAL, RETENTION, COMPANY, UMAMI, CONTACTS } from "../config";
 
 export interface Block {
   id: string;
@@ -66,7 +66,7 @@ function build(lang: Lang): Record<LegalSlug, Doc> {
           ], ul: [
             "наш хостинг-провайдер — технічно приймає запити до сайту;",
             "наш поштовий сервіс — коли ви пишете нам листа;",
-            "Telegram — заявки з форми пересилаються службовим повідомленням у закритий чат нашої команди, щоб ми відповіли швидше. Telegram обробляє повідомлення на власних серверах, які можуть розташовуватися за межами вашої країни, і повідомлення в такому чаті не мають наскрізного шифрування. Тому не вказуйте у формі конфіденційну інформацію;",
+            "Telegram — заявки з форми пересилаються службовим повідомленням у закритий чат нашої команди, щоб ми відповіли швидше. Telegram обробляє повідомлення на власних серверах, які можуть розташовуватися за межами вашої країни, і повідомлення в такому чаті не мають наскрізного шифрування. Сервер сайту лише передає заявку в Telegram і не зберігає її на диску та не пише її зміст у журнали. Тому не вказуйте у формі конфіденційну інформацію;",
             "органи влади — лише якщо цього вимагає закон.",
           ]},
           { id: "transfer", h: "6. Передача за кордон", p: [
@@ -176,6 +176,8 @@ function build(lang: Lang): Record<LegalSlug, Doc> {
             ["Юридична адреса", L.address],
             ["Країна реєстрації", L.country],
             ["Пошта для запитів", CONTACT_EMAIL],
+            ["Telegram", `<a href="https://t.me/${CONTACTS.telegram}">@${CONTACTS.telegram}</a>`],
+            ["Телефон", `<a href="tel:${CONTACTS.phone}">${CONTACTS.phoneDisplay}</a>`],
             ["Пошта з питань безпеки", SECURITY_EMAIL],
           ]},
           { id: "docs", h: "Документи", p: [
@@ -261,7 +263,7 @@ function build(lang: Lang): Record<LegalSlug, Doc> {
         ], ul: [
           "our hosting provider — technically receives requests to the website;",
           "our email service — when you write to us;",
-          "Telegram — form submissions are forwarded as a service message to a private chat of our team so that we can reply faster. Telegram processes messages on its own servers, which may be outside your country, and messages in such a chat are not end-to-end encrypted. Therefore do not put confidential information in the form;",
+          "Telegram — form submissions are forwarded as a service message to a private chat of our team so that we can reply faster. Telegram processes messages on its own servers, which may be outside your country, and messages in such a chat are not end-to-end encrypted. The website server only relays the submission to Telegram: it does not store it on disk or write its content to logs. Therefore do not put confidential information in the form;",
           "public authorities — only where the law requires it.",
         ]},
         { id: "transfer", h: "6. International transfers", p: [
@@ -368,6 +370,8 @@ function build(lang: Lang): Record<LegalSlug, Doc> {
           ["Registered address", L.address],
           ["Country of registration", L.country],
           ["Email for enquiries", CONTACT_EMAIL],
+          ["Telegram", `<a href="https://t.me/${CONTACTS.telegram}">@${CONTACTS.telegram}</a>`],
+          ["Phone", `<a href="tel:${CONTACTS.phone}">${CONTACTS.phoneDisplay}</a>`],
           ["Email for security matters", SECURITY_EMAIL],
         ]},
         { id: "docs", h: "Documents", p: [

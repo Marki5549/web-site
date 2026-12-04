@@ -1,7 +1,7 @@
 ---
 import Logo from "./Logo.astro";
 import { ui, href, LEGAL_SLUGS, type Lang } from "../i18n/ui";
-import { CONTACT_EMAIL, COMPANY } from "../config";
+import { CONTACT_EMAIL, COMPANY, CONTACTS } from "../config";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -37,6 +37,8 @@ const year = new Date().getFullYear();
         <div>
           <p class="eyebrow eyebrow--plain">{t.footer.contact}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} data-umami-event="email-click">{CONTACT_EMAIL}</a>
+          <a href={`https://t.me/${CONTACTS.telegram}`} target="_blank" rel="noopener noreferrer" data-umami-event="contact-telegram">Telegram @{CONTACTS.telegram}</a>
+          <a href={`tel:${CONTACTS.phone}`} data-umami-event="contact-phone">{CONTACTS.phoneDisplay}</a>
         </div>
       </div>
     </div>

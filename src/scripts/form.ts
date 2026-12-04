@@ -40,6 +40,7 @@ export function initForm() {
       size: data.size || "",
       deployment: data.deployment || "",
       message: (data.message || "").trim(),
+      consent: true,
       lang: form.dataset.lang || "",
       page: location.pathname,
     };
@@ -56,6 +57,7 @@ export function initForm() {
     btn.firstChild!.textContent = btn.dataset.sending!;
     try {
       const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (res.status === 429) { say(msg.dataset.rate!, "err"); return; }
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
       say(msg.dataset.ok!, "ok");

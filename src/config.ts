@@ -13,7 +13,8 @@ export const CONTACT_EMAIL = "scvpsolutions@gmail.com";
  * Порожньо — форма пропонує написати на пошту замість надсилання.
  * Пізніше тут буде адреса обробника, який пересилає заявки в Telegram-бот.
  */
-export const FORM_ENDPOINT = "";
+// У режимі розробки (npm run dev) форма стукає прямо в локальний сервіс: DRY_RUN=1 node server/leads.mjs
+export const FORM_ENDPOINT = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV ? "http://127.0.0.1:3100/api/lead" : "/api/lead";
 
 /**
  * Umami (власний сервер статистики). Порожні значення — статистика вимкнена.
@@ -23,6 +24,13 @@ export const FORM_ENDPOINT = "";
 export const UMAMI = {
   src: "https://stats.scvpsolutions.com/script.js",
   websiteId: "4165bdfe-6bc9-4058-ab93-59a509423a65",
+};
+
+/** Прямі контакти: показуються на сторінці «Контакти», у футері, в юридичній інформації й структурованих даних. */
+export const CONTACTS = {
+  telegram: "SilentSCVP", // без @
+  phone: "+380739474788",
+  phoneDisplay: "+380 73 947 47 88",
 };
 
 export const COMPANY = "SCVP Solutions";

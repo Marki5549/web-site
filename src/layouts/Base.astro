@@ -8,7 +8,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { ui, href, type Lang } from "../i18n/ui";
-import { SITE_URL, UMAMI, COMPANY, CONTACT_EMAIL, LEGAL, SAME_AS } from "../config";
+import { SITE_URL, UMAMI, COMPANY, CONTACT_EMAIL, LEGAL, SAME_AS, CONTACTS } from "../config";
 
 interface Props {
   lang: Lang;
@@ -37,6 +37,7 @@ const graph: Record<string, unknown>[] = [
     url: SITE_URL,
     logo: new URL("/apple-touch-icon.png", SITE_URL).href,
     email: CONTACT_EMAIL,
+    telephone: CONTACTS.phone,
     description: "Secure corporate voice and messaging platform (SCVP) with end-to-end encryption and a dedicated server per company.",
     ...(LEGAL.entity.includes("ЗАМІНИТИ") ? {} : { legalName: LEGAL.entity }),
     ...(SAME_AS.length ? { sameAs: SAME_AS } : {}),
