@@ -166,7 +166,7 @@ function build(lang: Lang): Record<LegalSlug, Doc> {
       /* ===================================================== LEGAL INFO */
       legal: {
         title: "Юридична інформація",
-        desc: "Реквізити власника сайту SCVP Solutions і контакти.",
+        desc: "Реквізити власника сайту SCVP Solutions: повна назва, реєстраційний номер, адреса, країна реєстрації й контакти.",
         lead: "Дані про особу, що керує сайтом і продуктом.",
         blocks: [
           { id: "entity", h: "Власник сайту", table: [
@@ -360,7 +360,7 @@ function build(lang: Lang): Record<LegalSlug, Doc> {
 
     legal: {
       title: "Legal information",
-      desc: "Details of the owner of the SCVP Solutions website and contacts.",
+      desc: "Details of the owner of the SCVP Solutions website: full legal name, registration number, address, country of registration and contacts.",
       lead: "Details of the person operating the website and the product.",
       blocks: [
         { id: "entity", h: "Website owner", table: [

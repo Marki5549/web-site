@@ -1,19 +1,22 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
-import type { Lang } from "../i18n/ui";
+import Arrow from "../components/Arrow.astro";
+import { href, type Lang } from "../i18n/ui";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
 const T = {
   uk: {
     title: "Розгортання",
+    seo: "Розгортання SCVP: окремий сервер, Hosted або Sovereign",
     desc: "Як розгортається SCVP: окремий сервер для кожної компанії, моделі Hosted і Sovereign, ліцензія за кількістю пристроїв і шлях від нуля до першого дзвінка.",
     eyebrow: "Розгортання",
     h1: "Окремий сервер <em>для кожної компанії.</em>",
     lead: "Жодної спільної хмари з чужими компаніями. Ваш сервер обслуговує лише вашу команду — у нас або у вас.",
     cEye: "Моделі",
     cH: "Моделі розгортання: <em>Hosted і Sovereign.</em>",
+    topicMore: "Вимоги до власного сервера (Sovereign, on-premise)",
     cols: ["", "Hosted", "Sovereign"],
     rows: [
       ["Хто тримає сервер", "ми", "ви"],
@@ -46,12 +49,14 @@ const T = {
   },
   en: {
     title: "Deployment",
+    seo: "SCVP deployment: dedicated server, Hosted or Sovereign",
     desc: "How SCVP is deployed: a dedicated server per company, Hosted and Sovereign models, licensing by device count and the path from zero to the first call.",
     eyebrow: "Deployment",
     h1: "A dedicated server <em>for every company.</em>",
     lead: "No shared cloud with other companies. Your server serves only your team — run by us or by you.",
     cEye: "Models",
     cH: "Deployment models: <em>Hosted and Sovereign.</em>",
+    topicMore: "Requirements for your own server (Sovereign, on-premise)",
     cols: ["", "Hosted", "Sovereign"],
     rows: [
       ["Who runs the server", "we do", "you do"],
@@ -84,7 +89,7 @@ const T = {
   },
 }[lang];
 ---
-<Base lang={lang} slug="deployment" title={T.title} description={T.desc}>
+<Base lang={lang} slug="deployment" title={T.title} seoTitle={T.seo} description={T.desc}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="06 / 08" />
 
   <section class="section">
@@ -97,6 +102,7 @@ const T = {
         <div class="cmp__row cmp__row--h">{T.cols.map((c, i) => <div class:list={{ k: i > 0 }}>{c}</div>)}</div>
         {T.rows.map(([a, b, c]) => <div class="cmp__row"><div>{a}</div><div>{b}</div><div>{c}</div></div>)}
       </div>
+      <p style="margin-top:28px" data-reveal><a class="link" href={href(lang, "on-premise")}>{T.topicMore}<Arrow /></a></p>
     </div>
   </section>
 

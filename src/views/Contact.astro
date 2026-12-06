@@ -9,6 +9,7 @@ const { lang } = Astro.props;
 const T = {
   uk: {
     title: "Контакти й запит на демо",
+    seo: "Контакти SCVP Solutions і запит на демо",
     desc: "Контакти SCVP Solutions: пошта, Telegram, телефон і форма запиту на демо — дзвінок зі звіркою коду, чат і відкликання пристрою наживо.",
     eyebrow: "Контакти",
     h1: "Запит на <em>демонстрацію.</em>",
@@ -29,6 +30,7 @@ const T = {
   },
   en: {
     title: "Contact & demo request",
+    seo: "Contact SCVP Solutions and request a demo",
     desc: "Contact SCVP Solutions by email, Telegram or phone, or request a demo: a call with code verification, chat and a live device revocation.",
     eyebrow: "Contact",
     h1: "Request <em>a demonstration.</em>",
@@ -50,7 +52,7 @@ const T = {
 }[lang];
 const f = T.f;
 ---
-<Base lang={lang} slug="contact" title={T.title} description={T.desc} cta={false}>
+<Base lang={lang} slug="contact" title={T.title} seoTitle={T.seo} description={T.desc} cta={false} pageType="ContactPage" about="organization">
   <section class="ct">
     <div class="glow" style="width:700px;height:600px;left:-200px;top:0"></div>
     <div class="wrap ct__grid">

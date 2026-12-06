@@ -12,6 +12,7 @@ const causes = Object.keys(labels) as Cause[];
 const T = {
   uk: {
     title: "Інциденти",
+    seo: "Інциденти з корпоративним зв'язком і як їх закриває SCVP",
     desc: "Реальні інциденти з корпоративним зв'язком — Salt Typhoon, TeleMessage, Arup, Signalgate та інші — їхні причини й як їх закриває SCVP.",
     eyebrow: "Інциденти",
     h1: "Витоки через канали зв'язку <em>мають конкретні причини.</em>",
@@ -39,6 +40,7 @@ const T = {
   },
   en: {
     title: "Incidents",
+    seo: "Corporate communication incidents and how SCVP addresses them",
     desc: "Real incidents in corporate communication — Salt Typhoon, TeleMessage, Arup, Signalgate and more — their root causes and how SCVP addresses them.",
     eyebrow: "Incidents",
     h1: "Communication breaches <em>have concrete causes.</em>",
@@ -66,7 +68,7 @@ const T = {
   },
 }[lang];
 ---
-<Base lang={lang} slug="incidents" title={T.title} description={T.desc}>
+<Base lang={lang} slug="incidents" title={T.title} seoTitle={T.seo} description={T.desc}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="07 / 08" />
 
   <section class="section">

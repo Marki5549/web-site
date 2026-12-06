@@ -3,13 +3,13 @@
 // без порівняння «функція за функцією», яке ми не можемо перевірити; читача відсилаємо до самих постачальників.
 import { href, type Lang } from "../i18n/ui";
 
-export const TOPIC_SLUGS = ["remote-wipe", "on-premise", "byod", "compare"] as const;
+export const TOPIC_SLUGS = ["secure-calls", "remote-wipe", "on-premise", "byod", "compare"] as const;
 export type TopicSlug = (typeof TOPIC_SLUGS)[number];
 
 export interface TopicBlock { id: string; h: string; p?: string[]; ul?: string[] }
 export interface Topic {
   nav: string; // коротка назва для меню й підвалу
-  title: string; // <title> і хлібні крихти
+  title: string; // повний <title> для пошуку (до ~65 символів); у хлібних крихтах — nav
   desc: string; // meta description
   eyebrow: string;
   h1: string;
@@ -24,9 +24,57 @@ const a = (lang: Lang, slug: string, text: string) => `<a href="${href(lang, slu
 
 export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
   uk: {
+    "secure-calls": {
+      nav: "Зашифровані дзвінки",
+      title: "Зашифровані дзвінки для компаній з кодом безпеки — SCVP",
+      desc: "Зашифровані корпоративні дзвінки SCVP: ключ створюють два телефони (ZRTP), код безпеки в кожному дзвінку, мікрофон закритий до перевірки співрозмовника.",
+      eyebrow: "Зашифровані дзвінки",
+      h1: "Дзвінок, який чують <em>лише двоє.</em>",
+      lead: "Голосові дзвінки SCVP шифруються між двома телефонами. Сервер з'єднує дзвінок і пересилає зашифрований звук, але ключа не має, а код безпеки на екранах показує, чи немає посередника.",
+      points: [
+        "Ключ розмови створюють самі телефони (ZRTP); голос іде як SRTP.",
+        "Дзвінок без шифрування не з'єднується.",
+        "Код безпеки з 4 символів — у кожному дзвінку, заново.",
+        "Мікрофон закритий, доки телефон співрозмовника не доведе свою справжність.",
+      ],
+      blocks: [
+        { id: "encryption", h: "1. Як шифрується дзвінок", p: [
+          "На початку розмови два телефони домовляються про ключ між собою (ZRTP), і голос передається зашифрованим (SRTP). Сервер з'єднує дзвінок і пересилає зашифровані пакети, але ключа не знає й прослухати розмову не може. Дзвінок без шифрування не з'єднується взагалі.",
+          `Як це вписується в загальну схему захисту — на сторінці ${a("uk", "security", "Безпека")}.`,
+        ]},
+        { id: "code", h: "2. Код безпеки: чи немає посередника", ul: [
+          "Обидва екрани показують однаковий код із 4 символів, отриманий із ключа розмови. Збігається — посередника немає.",
+          "Код показується в кожному дзвінку заново: рішення з минулих дзвінків не переноситься.",
+          "Якщо хтось підмінив ключі, коди відрізнятимуться; шанс випадкового збігу — близько 1 до мільйона.",
+          "Код зручно звірити голосом: ви чуєте знайомий голос співрозмовника, а не лише текст на екрані.",
+        ]},
+        { id: "attestation", h: "3. Мікрофон закритий до перевірки", p: [
+          "Кожен телефон підписує код безпеки апаратним ключем, а співрозмовник перевіряє підпис. Apple або Google підтверджують, що це справжній застосунок SCVPPhone на справжньому телефоні. Поки перевірки немає, мікрофон закритий — зазвичай це частка секунди.",
+          "Якщо перевірка не пройшла, лишається червоне попередження, а говорити можна лише свідомою кнопкою «Говорити все одно».",
+        ]},
+        { id: "ringing", h: "4. Дзвінок доходить і на заблокований телефон", ul: [
+          "Сервер будить телефон через Apple або Google. У сповіщенні — лише внутрішній номер, без імені: ім'я телефон бере зі свого довідника.",
+          "Дзвінок «паркується» на сервері на кілька секунд, доки телефон прокинеться й підключиться. Застосунок може бути закритим.",
+          "Якщо в працівника кілька пристроїв, сповіщення отримують усі, а дзвінок — той, що першим підключився.",
+          "Другий вхідний під час розмови отримує «зайнято». На Android звичайний GSM-дзвінок ставить SCVP на паузу й відновлює розмову після завершення.",
+        ]},
+        { id: "limits", h: "5. Межі", ul: [
+          "Лише дзвінки один-на-один: групових дзвінків і відео немає.",
+          "Сервер бачить метадані: хто кому дзвонив, коли й скільки тривала розмова, IP-адреси пристроїв.",
+          "Без звірки коду активну підміну ключів не помітити — тому звіряйте код.",
+          "Дзвонити можна лише колегам своєї компанії.",
+        ]},
+      ],
+      faq: [
+        ["Чи може постачальник або власник сервера прослухати дзвінок SCVP?", "Ні. Ключ розмови створюють і тримають лише два телефони, а сервер пересилає зашифровані пакети. Щоб втрутитися, сервер мав би підмінити ключі — тоді коди безпеки на телефонах не збіглися б."],
+        ["Навіщо звіряти код безпеки в кожному дзвінку?", "Код показує, що між телефонами немає посередника. Він створюється заново для кожної розмови, тож перевірка в минулому дзвінку не гарантує безпеки наступного."],
+        ["Чи можна подзвонити через SCVP на звичайний номер?", "Ні. SCVP з'єднує лише співробітників вашої компанії між собою; дзвінків на звичайні телефонні номери немає."],
+      ],
+      related: ["security", "app", "compare"],
+    },
     "remote-wipe": {
       nav: "Віддалене стирання",
-      title: "Віддалене стирання й відкликання пристрою",
+      title: "Віддалене стирання й відкликання телефона — SCVP",
       desc: "Віддалене стирання в SCVP: відкликання втраченого телефона за секунди, стирання даних застосунку на iPhone і Android з підтвердженням, «Тривога».",
       eyebrow: "Віддалене стирання",
       h1: "Телефон втрачено. <em>Доступ закрито за секунди.</em>",
@@ -71,7 +119,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
     "on-premise": {
       nav: "Власний сервер",
-      title: "Окремий або власний сервер для захищеного зв'язку",
+      title: "Власний сервер для захищеного зв'язку — SCVP",
       desc: "Окремий сервер SCVP для кожної компанії: Hosted або Sovereign у вашій інфраструктурі. Що зберігає сервер, чого не бачить і що потрібно для розгортання.",
       eyebrow: "Розгортання",
       h1: "Один сервер — <em>одна компанія.</em>",
@@ -112,7 +160,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
     byod: {
       nav: "Особисті телефони",
-      title: "Захищений робочий зв'язок на особистих телефонах (BYOD)",
+      title: "BYOD: робочий зв'язок на особистих телефонах — SCVP",
       desc: "SCVP на особистих телефонах (BYOD): робочий зв'язок в окремому застосунку без MDM, стирання лише даних застосунку. Що бачить компанія, а що ні.",
       eyebrow: "Особисті телефони",
       h1: "Робочий зв'язок на особистому телефоні — <em>без контролю над рештою телефона.</em>",
@@ -154,7 +202,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
     compare: {
       nav: "SCVP і інші месенджери",
-      title: "SCVP, Signal, WhatsApp, Threema, Wire і Element: як вибрати",
+      title: "SCVP, Signal, WhatsApp, Threema, Wire, Element: порівняння",
       desc: "SCVP, Signal, WhatsApp, Threema Work, Wire і Element: чим відрізняються споживчі й корпоративні захищені месенджери і коли SCVP не підійде.",
       eyebrow: "Порівняння",
       h1: "SCVP і інші захищені месенджери: <em>чесно про різницю.</em>",
@@ -196,9 +244,57 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
   },
   en: {
+    "secure-calls": {
+      nav: "Encrypted calls",
+      title: "Encrypted business calls with a security code — SCVP",
+      desc: "Encrypted business calls with SCVP: the phones create the key (ZRTP), a security code on every call, the mic stays closed until the other phone is verified.",
+      eyebrow: "Encrypted calls",
+      h1: "A call only <em>the two of you hear.</em>",
+      lead: "SCVP voice calls are encrypted between the two phones. The server connects the call and relays encrypted audio but holds no key, and the security code on the screens shows whether anyone is in the middle.",
+      points: [
+        "The phones create the call key themselves (ZRTP); voice travels as SRTP.",
+        "A call without encryption does not connect.",
+        "A 4-character security code on every call, generated anew.",
+        "The microphone stays closed until the other phone proves it is genuine.",
+      ],
+      blocks: [
+        { id: "encryption", h: "1. How a call is encrypted", p: [
+          "At the start of a call the two phones agree on a key between themselves (ZRTP), and the voice is carried encrypted (SRTP). The server connects the call and relays encrypted packets but never learns the key and cannot listen in. A call without encryption does not connect at all.",
+          `How this fits the overall protection: ${a("en", "security", "Security")}.`,
+        ]},
+        { id: "code", h: "2. The security code: is anyone in the middle", ul: [
+          "Both screens show the same 4-character code derived from the call key. If it matches, there is no one in the middle.",
+          "The code is shown anew on every call: decisions from earlier calls do not carry over.",
+          "If someone substituted the keys, the codes would differ; the chance of a coincidental match is about one in a million.",
+          "The code is easy to compare by voice: you hear the familiar voice of the other party, not just text on a screen.",
+        ]},
+        { id: "attestation", h: "3. The microphone stays closed until verification", p: [
+          "Each phone signs the security code with a hardware key and the other side verifies the signature. Apple or Google confirm that it is the genuine SCVPPhone app on a genuine phone. Until verification completes, the microphone stays closed — usually a fraction of a second.",
+          "If verification fails, a red warning remains and speaking is possible only through the deliberate “Speak anyway” button.",
+        ]},
+        { id: "ringing", h: "4. Calls reach a locked phone", ul: [
+          "The server wakes the phone through Apple or Google. The notification carries only an internal number, no name: the phone takes the name from its own directory.",
+          "The call is “parked” on the server for a few seconds while the phone wakes and connects. The app may be closed.",
+          "If an employee has several devices, all get the notification and the call goes to the one that connects first.",
+          "A second incoming call during a conversation gets “busy”. On Android an ordinary GSM call pauses SCVP and resumes the conversation when it ends.",
+        ]},
+        { id: "limits", h: "5. Limits", ul: [
+          "One-to-one calls only: there are no group calls and no video.",
+          "The server sees metadata: who called whom, when and for how long, and device IP addresses.",
+          "Without comparing the code, an active key substitution goes unnoticed — so compare it.",
+          "You can call only colleagues in your own company.",
+        ]},
+      ],
+      faq: [
+        ["Can the vendor or the server owner listen to an SCVP call?", "No. The call key is created and held only by the two phones, and the server relays encrypted packets. To interfere, the server would have to substitute keys — and then the security codes on the phones would not match."],
+        ["Why compare the security code on every call?", "The code shows there is no one between the phones. It is generated anew for each conversation, so a check on an earlier call says nothing about the next one."],
+        ["Can SCVP call ordinary phone numbers?", "No. SCVP connects only your company’s employees with each other; there are no calls to ordinary phone numbers."],
+      ],
+      related: ["security", "app", "compare"],
+    },
     "remote-wipe": {
       nav: "Remote wipe",
-      title: "Remote wipe and device revocation",
+      title: "Remote wipe and revocation for lost phones — SCVP",
       desc: "Remote wipe in SCVP: revoke a lost or stolen phone in seconds and wipe the app’s data on iPhone and Android with device confirmation; Emergency mode.",
       eyebrow: "Remote wipe",
       h1: "Phone lost. <em>Access closed in seconds.</em>",
@@ -243,7 +339,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
     "on-premise": {
       nav: "Dedicated & on-premise server",
-      title: "Dedicated or on-premise server for secure communication",
+      title: "Dedicated or on-premise secure messaging server — SCVP",
       desc: "A dedicated SCVP server per company: Hosted, or Sovereign on-premise in your infrastructure. What the server stores, cannot see and what self-hosting needs.",
       eyebrow: "Deployment",
       h1: "One server — <em>one company.</em>",
@@ -284,7 +380,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
     byod: {
       nav: "Personal phones (BYOD)",
-      title: "Secure work communication on personal phones (BYOD)",
+      title: "BYOD: secure work messaging on personal phones — SCVP",
       desc: "SCVP on personal phones (BYOD): work calls and messages in a separate app, no MDM, remote wipe of app data only. What the company can and cannot see.",
       eyebrow: "BYOD",
       h1: "Work communication on a personal phone — <em>without control over the rest of it.</em>",
@@ -326,7 +422,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
     compare: {
       nav: "SCVP vs other messengers",
-      title: "SCVP vs Signal, WhatsApp, Threema, Wire and Element: how to choose",
+      title: "SCVP vs Signal, WhatsApp, Threema, Wire and Element",
       desc: "SCVP vs Signal, WhatsApp, Threema Work, Wire and Element: consumer vs enterprise secure messengers, and when SCVP is not the right fit.",
       eyebrow: "Comparison",
       h1: "SCVP and other secure messengers: <em>the honest difference.</em>",

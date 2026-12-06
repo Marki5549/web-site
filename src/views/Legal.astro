@@ -8,7 +8,7 @@ const d = DOCS[lang][doc];
 const t = { uk: { updated: "Оновлено", toc: "Зміст", draft: "Правова інформація" }, en: { updated: "Updated", toc: "Contents", draft: "Legal" } }[lang];
 import { LEGAL } from "../config";
 ---
-<Base lang={lang} slug={doc} title={d.title} description={d.desc} cta={false}>
+<Base lang={lang} slug={doc} title={d.title} description={d.desc} cta={false} about="organization">
   <section class="lg">
     <div class="wrap lg__grid">
       <header class="lg__head">

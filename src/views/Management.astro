@@ -9,6 +9,7 @@ const { lang } = Astro.props;
 const T = {
   uk: {
     title: "Керування",
+    seo: "Портал адміністратора SCVP: пристрої, стирання, журнал",
     desc: "Портал адміністратора SCVP: підтвердження телефонів, відкликання й віддалене стирання, «Тривога», журнал із хеш-ланцюгом, сповіщення в Telegram.",
     eyebrow: "Портал адміністратора",
     h1: "Централізоване керування <em>користувачами й пристроями.</em>",
@@ -21,6 +22,7 @@ const T = {
     waiting: "чекає підпису адміністратора",
     signed: "підписано ✓",
     licence: "Ліцензія",
+    topicMore: "Як працює віддалене стирання",
     dEye: "Пристрої",
     dH: "Повний життєвий цикл <em>пристрою.</em>",
     acts: [
@@ -68,6 +70,7 @@ const T = {
   },
   en: {
     title: "Management",
+    seo: "SCVP admin portal: device approval, remote wipe, audit log",
     desc: "SCVP administrator portal: phone approval, revocation and remote wipe, Emergency mode, a hash-chained audit log, Telegram alerts and server status.",
     eyebrow: "Administrator portal",
     h1: "Centralised management <em>of users and devices.</em>",
@@ -80,6 +83,7 @@ const T = {
     waiting: "waiting for admin signature",
     signed: "signed ✓",
     licence: "Licence",
+    topicMore: "How remote wipe works",
     dEye: "Devices",
     dH: "The full device <em>lifecycle.</em>",
     acts: [
@@ -127,7 +131,7 @@ const T = {
   },
 }[lang];
 ---
-<Base lang={lang} slug="management" title={T.title} description={T.desc}>
+<Base lang={lang} slug="management" title={T.title} seoTitle={T.seo} description={T.desc}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="05 / 08" />
 
   <!-- Макет порталу -->
@@ -167,6 +171,7 @@ const T = {
       <div class="head" style="margin:0">
         <p class="eyebrow" data-reveal>{T.dEye}</p>
         <h2 class="h2" data-split set:html={T.dH} />
+        <p style="margin-top:28px" data-reveal><a class="link" href={href(lang, "remote-wipe")}>{T.topicMore}<Arrow /></a></p>
       </div>
       <ol class="acts">
         {T.acts.map(([h, p], i) => <li data-reveal><span class="num">0{i + 1}</span><h3 class="h3">{h}</h3><p class="body">{p}</p></li>)}

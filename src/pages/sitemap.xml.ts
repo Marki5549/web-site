@@ -1,11 +1,13 @@
-// sitemap.xml з hreflang-альтернативами (українська і англійська версії кожної сторінки).
+// sitemap.xml з hreflang-альтернативами (українська і англійська версії кожної сторінки) і датою зміни змісту.
+// x-default — англійська версія: її показують тим, чия мова не українська й не англійська.
 import type { APIRoute } from "astro";
 import { SITE_URL } from "../config";
 import { PAGES, LEGAL_SLUGS, href } from "../i18n/ui";
 import { TOPIC_SLUGS } from "../data/topics";
+import { lastModified } from "../lib/lastmod";
 
 const abs = (path: string) => new URL(path, SITE_URL).href;
-const PRIORITY: Record<string, string> = { "": "1.0", security: "0.9", platform: "0.8", app: "0.8", management: "0.8", incidents: "0.8", deployment: "0.7", faq: "0.7", contact: "0.7", "remote-wipe": "0.8", "on-premise": "0.8", byod: "0.8", compare: "0.8" };
+const PRIORITY: Record<string, string> = { "": "1.0", security: "0.9", platform: "0.8", app: "0.8", management: "0.8", incidents: "0.8", deployment: "0.7", faq: "0.7", contact: "0.7", "remote-wipe": "0.8", "on-premise": "0.8", byod: "0.8", compare: "0.8", "secure-calls": "0.8" };
 
 export const GET: APIRoute = () => {
   const slugs = [...PAGES, ...TOPIC_SLUGS, ...LEGAL_SLUGS] as string[];
@@ -13,10 +15,11 @@ export const GET: APIRoute = () => {
     const links = [
       `<xhtml:link rel="alternate" hreflang="uk" href="${abs(href("uk", slug))}"/>`,
       `<xhtml:link rel="alternate" hreflang="en" href="${abs(href("en", slug))}"/>`,
-      `<xhtml:link rel="alternate" hreflang="x-default" href="${abs(href("uk", slug))}"/>`,
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${abs(href("en", slug))}"/>`,
     ].join("");
     const pr = PRIORITY[slug] ?? "0.3";
-    return `<url><loc>${abs(href(lang, slug))}</loc>${links}<priority>${pr}</priority></url>`;
+    const lm = lastModified(slug);
+    return `<url><loc>${abs(href(lang, slug))}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ""}${links}<priority>${pr}</priority></url>`;
   };
   const urls = slugs.flatMap((s) => [entry("uk", s), entry("en", s)]).join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;

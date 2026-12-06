@@ -1,13 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
-import type { Lang } from "../i18n/ui";
+import Arrow from "../components/Arrow.astro";
+import { href, type Lang } from "../i18n/ui";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
 const T = {
   uk: {
     title: "Безпека",
+    seo: "Безпека SCVP: наскрізне шифрування дзвінків і повідомлень",
     desc: "Як SCVP захищає дзвінки й повідомлення: наскрізне шифрування голосу (ZRTP) і повідомлень, код безпеки, захист даних на телефоні, модель загроз і чесні межі.",
     eyebrow: "Безпека",
     h1: "Ключі шифрування <em>існують лише на пристроях.</em>",
@@ -37,6 +39,7 @@ const T = {
     sBtn2: "Скинути",
     sYou: "Пристрій A",
     sThem: "Пристрій B",
+    topicMore: "Як працюють зашифровані дзвінки",
     sNotes: [
       "Звірка виконується в кожному дзвінку: попередня перевірка не переноситься на наступні.",
       "Мікрофон закритий, доки пристрій співрозмовника не підтвердить, що це справжній застосунок SCVPPhone на справжньому телефоні — зазвичай частку секунди.",
@@ -80,6 +83,7 @@ const T = {
   },
   en: {
     title: "Security",
+    seo: "SCVP security: end-to-end encrypted calls and messages",
     desc: "How SCVP protects calls and messages: end-to-end encryption (ZRTP for voice), the call security code, on-device data protection and honest limits.",
     eyebrow: "Security",
     h1: "Encryption keys <em>exist only on devices.</em>",
@@ -109,6 +113,7 @@ const T = {
     sBtn2: "Reset",
     sYou: "Device A",
     sThem: "Device B",
+    topicMore: "How encrypted calls work",
     sNotes: [
       "Compare on every call: the app never treats a call as verified because of an earlier verification.",
       "The microphone stays closed until the other device proves it is the genuine SCVPPhone app on a genuine phone — usually a fraction of a second.",
@@ -152,7 +157,7 @@ const T = {
   },
 }[lang];
 ---
-<Base lang={lang} slug="security" title={T.title} description={T.desc}>
+<Base lang={lang} slug="security" title={T.title} seoTitle={T.seo} description={T.desc}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="02 / 08" />
 
   <!-- Шари шифрування -->
@@ -194,6 +199,7 @@ const T = {
         <h2 class="h2" data-split set:html={T.sH} style="margin-top:28px" />
         <p class="body" data-reveal style="margin-top:28px;max-width:56ch">{T.sP}</p>
         <ul class="sas__notes">{T.sNotes.map((n) => <li data-reveal>{n}</li>)}</ul>
+        <p style="margin-top:28px" data-reveal><a class="link" href={href(lang, "secure-calls")}>{T.topicMore}<Arrow /></a></p>
       </div>
       <div class="sasd card" data-reveal>
         <div class="sasd__phones">

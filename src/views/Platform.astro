@@ -8,6 +8,7 @@ const { lang } = Astro.props;
 const T = {
   uk: {
     title: "Як це працює",
+    seo: "Як працює SCVP: архітектура захищеного зв'язку",
     desc: "Архітектура SCVP: два окремі захищені канали для дзвінків і чату, медіа-релей, що пересилає шифротекст, push для пробудження телефона, і покрокові сценарії.",
     eyebrow: "Як це працює",
     h1: "Архітектура: <em>два ізольовані канали і жодного ключа на сервері.</em>",
@@ -65,6 +66,7 @@ const T = {
   },
   en: {
     title: "How it works",
+    seo: "How SCVP works: secure communication architecture",
     desc: "SCVP architecture: separate protected channels for calls and chat, a media relay that forwards only ciphertext, push wake-up and step-by-step scenarios.",
     eyebrow: "How it works",
     h1: "Architecture: <em>two isolated channels and no keys on the server.</em>",
@@ -138,7 +140,7 @@ const P = {
   pushB: "M1080 70 C 1100 150, 1090 220, 1060 285",
 };
 ---
-<Base lang={lang} slug="platform" title={T.title} description={T.desc}>
+<Base lang={lang} slug="platform" title={T.title} seoTitle={T.seo} description={T.desc}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="03 / 08" />
 
   <section class="section">

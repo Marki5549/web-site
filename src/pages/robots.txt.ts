@@ -23,13 +23,16 @@ const TRAINING = ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended",
 
 export const GET: APIRoute = () => {
   const group = (names: string[], comment: string) =>
-    `# ${comment}\n${names.map((n) => `User-agent: ${n}`).join("\n")}\nAllow: /\n`;
+    `# ${comment}\n${names.map((n) => `User-agent: ${n}`).join("\n")}\nAllow: /\nDisallow: /api/\n`;
   const body = [
     "# SCVP Solutions — https://" + new URL(SITE_URL).host,
     "# Індексація дозволена, у тому числі ШІ-системам. Зміст також описано в /llms.txt і /llms-full.txt.",
     "",
+    "# /api/ — службова адреса форми (лише POST), сторінок там немає. Правило повторено в кожній групі:",
+    "# бот, для якого є власна група, правил групи * не читає.",
     "User-agent: *",
     "Allow: /",
+    "Disallow: /api/",
     "",
     group(SEARCH_AND_ASSISTANT, "Пошук і ШІ-асистенти"),
     group(TRAINING, "Збір даних для навчання моделей"),

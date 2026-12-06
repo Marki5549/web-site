@@ -19,7 +19,7 @@ const items = [
 ---
 <header class="hdr" data-hdr>
   <div class="wrap hdr__in">
-    <a href={href(lang)} class="hdr__logo" aria-label="SCVP Solutions — home"><Logo /></a>
+    <a href={href(lang)} class="hdr__logo" aria-label={lang === "uk" ? "SCVP Solutions — головна" : "SCVP Solutions — home"}><Logo /></a>
 
     <nav class="hdr__nav" aria-label={t.menu}>
       {items.filter(([s]) => s !== "deployment").map(([s, label]) => (

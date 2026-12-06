@@ -1,7 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
-import type { Lang } from "../i18n/ui";
+import Arrow from "../components/Arrow.astro";
+import { href, type Lang } from "../i18n/ui";
 import { APP_SCREENS, SITE_URL } from "../config";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -9,6 +10,7 @@ const { lang } = Astro.props;
 const T = {
   uk: {
     title: "SCVPPhone",
+    seo: "SCVPPhone — захищені дзвінки й чат для iOS і Android",
     desc: "SCVPPhone для iOS і Android: захищені дзвінки й чат 1-на-1 з файлами, код безпеки, перевірка пристрою співрозмовника, PIN і PIN видалення.",
     eyebrow: "Застосунок",
     h1: "SCVPPhone — <em>захищений робочий зв'язок у смартфоні.</em>",
@@ -30,6 +32,7 @@ const T = {
     },
     fEye: "Усе в одному",
     fH: "Функції <em>SCVPPhone.</em>",
+    topicMore: "SCVPPhone на особистих телефонах співробітників (BYOD)",
     feats: [
       ["Push без змісту", "У сповіщенні про повідомлення немає ні тексту, ні відправника."],
       ["Один дзвінок за раз", "Другий вхідний під час розмови отримує «зайнято» — поточна не обривається."],
@@ -47,6 +50,7 @@ const T = {
   },
   en: {
     title: "SCVPPhone",
+    seo: "SCVPPhone — secure calls and messaging for iOS and Android",
     desc: "SCVPPhone for iOS and Android: secure one-to-one calls and chat with files, a call security code, verification of the other device, app PIN and wipe PIN.",
     eyebrow: "The app",
     h1: "SCVPPhone — <em>secure work communication on a smartphone.</em>",
@@ -68,6 +72,7 @@ const T = {
     },
     fEye: "All in one",
     fH: "<em>SCVPPhone</em> features.",
+    topicMore: "SCVPPhone on employees’ personal phones (BYOD)",
     feats: [
       ["Push without content", "A message notification carries neither text nor sender."],
       ["One call at a time", "A second incoming call during a conversation gets “busy” — the current one continues."],
@@ -86,13 +91,15 @@ const T = {
 }[lang];
 const s = T.scr;
 ---
-<Base lang={lang} slug="app" title={T.title} description={T.desc} schema={[{
-  "@type": "SoftwareApplication",
+<Base lang={lang} slug="app" title={T.title} seoTitle={T.seo} description={T.desc} about="app" schema={[{
+  "@type": "MobileApplication",
+  "@id": `${SITE_URL}/#scvpphone`,
   name: "SCVPPhone",
   applicationCategory: "BusinessApplication",
   operatingSystem: "iOS 16.6+, Android 8.0+",
   description: T.desc,
   inLanguage: ["uk", "en"],
+  isPartOf: { "@id": `${SITE_URL}/#scvp` },
   publisher: { "@id": `${SITE_URL}/#organization` },
 }]}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="04 / 08">
@@ -193,6 +200,7 @@ const s = T.scr;
       <div class="feats">
         {T.feats.map(([h, p]) => <div class="card feat" data-reveal><h3 class="h4">{h}</h3><p class="body">{p}</p></div>)}
       </div>
+      <p style="margin-top:28px" data-reveal><a class="link" href={href(lang, "byod")}>{T.topicMore}<Arrow /></a></p>
     </div>
   </section>
 </Base>

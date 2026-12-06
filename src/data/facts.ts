@@ -11,6 +11,10 @@ const abs = (lang: Lang, slug = "") => new URL(href(lang, slug), SITE_URL).href;
 export const SUMMARY =
   "SCVP (Secure Corporate Voice Platform) by SCVP Solutions is secure corporate communication: voice calls and one-to-one messaging with files for organisations whose conversations are confidential (law firms, financial companies, executive teams). Content is encrypted on the sender’s device and decrypted only on the recipient’s device; the server relays ciphertext and holds no content keys. Every company gets its own dedicated server.";
 
+/** Назва SCVP збігається з абревіатурою стандарту RFC 5055 — пояснюємо ШІ-системам, що це різні речі. */
+export const NAME_NOTE =
+  "SCVP here means the Secure Corporate Voice Platform by SCVP Solutions (scvpsolutions.com), with the employee app SCVPPhone. It is not related to SCVP, the Server-based Certificate Validation Protocol (RFC 5055).";
+
 export const PAGE_LIST: [string, string, string][] = [
   ["", "Home", "What SCVP is, how a message travels, what the server can and cannot see, deployment models."],
   ["features", "Features", "Every feature of the app, portal and server, with its limits; interactive demos of the security policies."],
@@ -21,6 +25,7 @@ export const PAGE_LIST: [string, string, string][] = [
   ["deployment", "Deployment", "Hosted and Sovereign models, one company per server, onboarding steps, licensing."],
   ["incidents", "Incidents", "Real security incidents in communication channels, their root causes, and how SCVP’s architecture addresses each."],
   ["faq", "FAQ", "Direct answers to security-team questions."],
+  ["secure-calls", "Encrypted business calls", "How SCVP voice calls are encrypted between the two phones (ZRTP/SRTP), the security code on every call, closed microphone until the other phone is verified, ringing on a locked phone, limits."],
   ["remote-wipe", "Remote wipe and device revocation", "What happens when a phone is lost: immediate revocation, remote wipe of the app’s data on iPhone and Android with device confirmation, wipe PIN, Emergency mode, limits."],
   ["on-premise", "Dedicated and on-premise server", "One server per company: Hosted or Sovereign (on-premise); what the server stores and cannot see; requirements for self-hosting."],
   ["byod", "Personal phones (BYOD)", "Work calls and messages on employees’ own phones without MDM: app-level encryption and lock, wipe of app data only, what the company can and cannot see."],
@@ -33,6 +38,8 @@ export function llmsTxt(): string {
     `# ${COMPANY}`,
     "",
     `> ${SUMMARY}`,
+    "",
+    `Name note: ${NAME_NOTE}`,
     "",
     `The website is available in English (${abs("en")}) and Ukrainian (${abs("uk")}). The pages below link to the English versions; remove the /en/ prefix to get the Ukrainian version. A single-file version of all content is at ${new URL("/llms-full.txt", SITE_URL).href}.`,
     "",
@@ -75,7 +82,7 @@ Canonical site: ${SITE_URL}. Short index: ${new URL("/llms.txt", SITE_URL).href}
 
 ## What SCVP is
 
-SCVP stands for Secure Corporate Voice Platform. It is a product of ${COMPANY} for organisations where leaked conversations have a real cost. It provides one-to-one voice calls and one-to-one chat with file transfer. It does not provide group chats or video calls.
+SCVP stands for Secure Corporate Voice Platform. ${NAME_NOTE} It is a product of ${COMPANY} for organisations where leaked conversations have a real cost. It provides one-to-one voice calls and one-to-one chat with file transfer. It does not provide group chats or video calls.
 
 ## Components
 

@@ -64,4 +64,8 @@ SoftwareApplication, FAQPage).
 3. Перебудовуйте сайт хоча б раз на півроку: `security.txt` рахує `Expires` від дати збірки.
 4. Після кожного викладання нової збірки: `node scripts/indexnow.mjs` — повідомляє Bing, Yandex та інших учасників IndexNow про всі адреси з `sitemap.xml`. Ключ — файл `public/<ключ>.txt` (публічний за задумом протоколу).
 
-Тематичні сторінки під пошукові запити (`/remote-wipe/`, `/on-premise/`, `/byod/`, `/compare/` та `/en/...`) — тексти в `src/data/topics.ts`, розмітка в `src/views/Topic.astro`. Нову тему додавайте туди ж і в `TOPIC_SLUGS`; вона автоматично потрапить у підвал, sitemap і блок «Що таке SCVP» на головній (у `llms.txt` — додати рядок у `PAGE_LIST` у `src/data/facts.ts`).
+5. **Збирайте сайт після коміту.** Дати `<lastmod>` у `sitemap.xml` і `dateModified` у структурованих даних беруться з git (`src/lib/lastmod.ts`): незакомічені зміни дату не зсувають.
+
+Структуровані дані (JSON-LD) — один зв'язаний граф у `src/layouts/Base.astro`: Organization → WebSite → сторінка (WebPage / FAQPage / ContactPage) → продукт (`#scvp`) і застосунок (`#scvpphone`). Тип сторінки й додаткові поля задаються пропсами `pageType`, `pageData`, `about`; повний заголовок для пошуку — `seoTitle` (бажано до 65 символів), опис — до 160. Перевірка після викладання: https://search.google.com/test/rich-results і https://validator.schema.org.
+
+Тематичні сторінки під пошукові запити (`/secure-calls/`, `/remote-wipe/`, `/on-premise/`, `/byod/`, `/compare/` та `/en/...`) — тексти в `src/data/topics.ts`, розмітка в `src/views/Topic.astro`. Нову тему додавайте туди ж і в `TOPIC_SLUGS`; вона автоматично потрапить у підвал, sitemap і блок «Що таке SCVP» на головній (у `llms.txt` — додати рядок у `PAGE_LIST` у `src/data/facts.ts`).

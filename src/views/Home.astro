@@ -30,6 +30,7 @@ const T = {
       "Окремий сервер: Hosted або Sovereign — у вашій інфраструктурі",
     ],
     wMore: "Під конкретну задачу",
+    wNote: "SCVP Solutions не пов'язана з протоколом перевірки сертифікатів SCVP (Server-based Certificate Validation Protocol, RFC 5055).",
     eyebrow: "Secure Corporate Voice Platform",
     h1: "Захищений зв'язок для компаній, <em>де інформація має ціну.</em>",
     lead: "Дзвінки та месенджер для юридичних, фінансових і керівних команд. Наскрізне шифрування, окремий сервер для кожної компанії і повний контроль над пристроями співробітників.",
@@ -156,6 +157,7 @@ const T = {
       "Dedicated server: Hosted, or Sovereign in your own infrastructure (on-premise)",
     ],
     wMore: "For your use case",
+    wNote: "Not to be confused with SCVP, the Server-based Certificate Validation Protocol (RFC 5055).",
     eyebrow: "Secure Corporate Voice Platform",
     h1: "Secure communication for companies <em>where information has a price.</em>",
     lead: "Calls and messaging for legal, financial and executive teams. End-to-end encryption, a dedicated server for every company and full control over employees’ devices.",
@@ -273,8 +275,9 @@ const revDevices = Array.from({ length: 32 });
 const productLd = {
   "@type": "SoftwareApplication",
   "@id": `${SITE_URL}/#scvp`,
-  name: "SCVP — Secure Corporate Voice Platform",
-  alternateName: ["SCVP", "SCVPPhone"],
+  name: "SCVP (Secure Corporate Voice Platform)",
+  alternateName: ["SCVP", "Secure Corporate Voice Platform"],
+  disambiguatingDescription: "Enterprise secure calls and messaging by SCVP Solutions; not related to the Server-based Certificate Validation Protocol (RFC 5055).",
   applicationCategory: "BusinessApplication",
   applicationSubCategory: "Secure enterprise messaging and calling",
   operatingSystem: "iOS 16.6+, Android 8.0+",
@@ -282,6 +285,7 @@ const productLd = {
   featureList: T.wList,
   url: new URL(lang === "uk" ? "/" : "/en/", SITE_URL).href,
   inLanguage: ["uk", "en"],
+  hasPart: { "@id": `${SITE_URL}/#scvpphone` },
   publisher: { "@id": `${SITE_URL}/#organization` },
 };
 ---
@@ -341,6 +345,7 @@ const productLd = {
         <ul class="what__list">{T.wList.map((x) => <li>{x}</li>)}</ul>
         <p class="eyebrow eyebrow--plain">{T.wMore}</p>
         <p class="what__links">{TOPIC_SLUGS.map((s) => <a class="link" href={href(lang, s)}>{TOPICS[lang][s].nav}<Arrow /></a>)}</p>
+        <p class="small what__note">{T.wNote}</p>
       </div>
     </div>
   </section>
@@ -683,6 +688,7 @@ const productLd = {
   .what__list li { padding: 13px 0 13px 22px; border-bottom: 1px solid var(--line); position: relative; color: var(--ink-muted); font-size: 0.95rem; line-height: 1.55; }
   .what__list li::before { content: ""; position: absolute; left: 0; top: 1.35em; width: 8px; height: 1px; background: var(--moss); }
   .what__links { display: flex; flex-wrap: wrap; gap: 12px 26px; }
+  .what__note { color: var(--ink-subtle); max-width: 52ch; }
   @media (min-width: 1100px) { .what__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 80px; } }
   .intro__in { display: grid; gap: 30px; }
   .intro__text { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.025em; font-size: clamp(1.5rem, 3.2vw, 2.9rem); line-height: 1.22; max-width: 34ch; }

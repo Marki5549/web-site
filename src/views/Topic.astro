@@ -15,12 +15,10 @@ const t = {
 }[lang];
 const nav = ui[lang].nav as Record<string, string>;
 const relName = (s: string) => nav[s] ?? (TOPICS[lang] as Record<string, { nav: string }>)[s]?.nav ?? s;
-const faqLd = {
-  "@type": "FAQPage",
-  mainEntity: d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-};
+// Сторінка з розділом питань і відповідей: FAQPage у загальному графі (Base), питання — mainEntity.
+const mainEntity = d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }));
 ---
-<Base lang={lang} slug={topic} title={d.title} description={d.desc} schema={[faqLd]}>
+<Base lang={lang} slug={topic} title={d.nav} seoTitle={d.title} description={d.desc} pageType="FAQPage" pageData={{ mainEntity }}>
   <PageHero eyebrow={d.eyebrow} title={d.h1} lead={d.lead} />
 
   <section class="section tp">

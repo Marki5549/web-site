@@ -14,6 +14,7 @@ const newCount = items.filter((x) => x.isNew).length;
 const T = {
   uk: {
     title: "Можливості",
+    seo: "Можливості SCVP: захищені дзвінки, чат і керування пристроями",
     desc: "Усі можливості SCVP: дзвінки й чат, довіра до пристроїв, захист даних на телефоні, політики адміністратора, журнал і сповіщення — з межами кожної.",
     eyebrow: "Можливості",
     h1: "Кожна функція — <em>з нюансами безпеки й межами.</em>",
@@ -97,6 +98,7 @@ const T = {
   },
   en: {
     title: "Features",
+    seo: "SCVP features: secure calls, messaging and device control",
     desc: "Every SCVP feature: calls and chat, device trust, on-device data protection, administrator policies, audit log and alerts — each with its limits.",
     eyebrow: "Features",
     h1: "Every feature — <em>with its security nuances and limits.</em>",
@@ -182,7 +184,7 @@ const T = {
 const A = T.labs.a, B = T.labs.b, C = T.labs.c, D = T.labs.d;
 const keypad = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "face", "0", "back"];
 ---
-<Base lang={lang} slug="features" title={T.title} description={T.desc}>
+<Base lang={lang} slug="features" title={T.title} seoTitle={T.seo} description={T.desc}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="01 / 08" />
 
   <!-- ======================= ЛАБОРАТОРІЯ ПОЛІТИК ======================= -->

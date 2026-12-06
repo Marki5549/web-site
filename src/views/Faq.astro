@@ -9,6 +9,7 @@ const { lang } = Astro.props;
 const T = {
   uk: {
     title: "Питання",
+    seo: "Питання про SCVP: шифрування, сервер, пристрої",
     desc: "Прямі відповіді про SCVP: чи може постачальник прослухати дзвінок, що бачить сервер, що робити з украденим телефоном, чи бачать щось Apple і Google.",
     eyebrow: "Питання",
     h1: "Відповіді на питання <em>служби безпеки.</em>",
@@ -16,6 +17,7 @@ const T = {
   },
   en: {
     title: "FAQ",
+    seo: "SCVP FAQ: encryption, server, devices and deployment",
     desc: "Straight answers about SCVP: can the provider listen to a call, what the server sees, what to do with a stolen phone, what Apple and Google see.",
     eyebrow: "FAQ",
     h1: "Answers for <em>your security team.</em>",
@@ -23,14 +25,10 @@ const T = {
   },
 }[lang];
 
-const ld = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQ[lang].flatMap(([, qs]) => qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))),
-};
+// FAQPage: вузол сторінки в загальному графі (Base), питання — mainEntity.
+const mainEntity = FAQ[lang].flatMap(([, qs]) => qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })));
 ---
-<Base lang={lang} slug="faq" title={T.title} description={T.desc}>
-  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<Base lang={lang} slug="faq" title={T.title} seoTitle={T.seo} description={T.desc} pageType="FAQPage" pageData={{ mainEntity }}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="08 / 08" />
 
   <section class="section">
