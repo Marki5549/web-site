@@ -27,7 +27,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     "remote-wipe": {
       nav: "Віддалене стирання",
       title: "Віддалене стирання й відкликання пристрою",
-      desc: "Як SCVP відкликає доступ втраченого чи вкраденого телефону й віддалено стирає дані застосунку: що відбувається за секунди, як iPhone і Android виконують стирання, PIN видалення, режим «Тривога» і чесні межі.",
+      desc: "Віддалене стирання в SCVP: відкликання втраченого телефона за секунди, стирання даних застосунку на iPhone і Android з підтвердженням, «Тривога».",
       eyebrow: "Віддалене стирання",
       h1: "Телефон втрачено. <em>Доступ закрито за секунди.</em>",
       lead: "Адміністратор компанії відкликає пристрій у порталі: телефон одразу втрачає доступ до дзвінків і повідомлень, а дані застосунку можна віддалено стерти. Портал показує «стерто» лише після підтвердження від самого телефона.",
@@ -72,7 +72,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     "on-premise": {
       nav: "Власний сервер",
       title: "Окремий або власний сервер для захищеного зв'язку",
-      desc: "SCVP розгортається як окремий сервер для кожної компанії: Hosted (обслуговує постачальник) або Sovereign (у вашій інфраструктурі). Що зберігає сервер, чого не бачить і що потрібно для власного розгортання.",
+      desc: "Окремий сервер SCVP для кожної компанії: Hosted або Sovereign у вашій інфраструктурі. Що зберігає сервер, чого не бачить і що потрібно для розгортання.",
       eyebrow: "Розгортання",
       h1: "Один сервер — <em>одна компанія.</em>",
       lead: "SCVP не має спільної хмари для всіх клієнтів. Кожна компанія отримує окремий сервер: його обслуговує постачальник (Hosted) або ваша команда у вашій інфраструктурі (Sovereign). В обох випадках на сервері немає ключів до змісту розмов.",
@@ -113,7 +113,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     byod: {
       nav: "Особисті телефони",
       title: "Захищений робочий зв'язок на особистих телефонах (BYOD)",
-      desc: "SCVP на особистих телефонах співробітників: робочі дзвінки й повідомлення в окремому застосунку, власний PIN, шифрування даних, віддалене стирання лише даних застосунку. Що бачить компанія і чого не бачить.",
+      desc: "SCVP на особистих телефонах (BYOD): робочий зв'язок в окремому застосунку без MDM, стирання лише даних застосунку. Що бачить компанія, а що ні.",
       eyebrow: "Особисті телефони",
       h1: "Робочий зв'язок на особистому телефоні — <em>без контролю над рештою телефона.</em>",
       lead: "Співробітник встановлює SCVPPhone на власний iPhone або Android. Робочі розмови живуть в окремому застосунку з власним шифруванням і блокуванням, а компанія керує лише цим застосунком — не телефоном.",
@@ -155,7 +155,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     compare: {
       nav: "SCVP і інші месенджери",
       title: "SCVP, Signal, WhatsApp, Threema, Wire і Element: як вибрати",
-      desc: "Чим SCVP відрізняється від Signal, WhatsApp, Threema Work, Wire і Element: споживчі й корпоративні захищені месенджери, окремий сервер для компанії, підтвердження пристроїв, віддалене стирання, коли SCVP не підійде.",
+      desc: "SCVP, Signal, WhatsApp, Threema Work, Wire і Element: чим відрізняються споживчі й корпоративні захищені месенджери і коли SCVP не підійде.",
       eyebrow: "Порівняння",
       h1: "SCVP і інші захищені месенджери: <em>чесно про різницю.</em>",
       lead: "Signal, WhatsApp, Threema, Wire і Element шифрують розмови наскрізно. Різниця — у тому, хто керує доступом, де стоїть сервер і що компанія може зробити, коли телефон втрачено. Ось як ми бачимо місце SCVP серед них.",
@@ -199,7 +199,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     "remote-wipe": {
       nav: "Remote wipe",
       title: "Remote wipe and device revocation",
-      desc: "How SCVP revokes a lost or stolen phone and remotely wipes the app’s data: what happens within seconds, how iPhone and Android carry out the wipe, the wipe PIN, Emergency mode and honest limits.",
+      desc: "Remote wipe in SCVP: revoke a lost or stolen phone in seconds and wipe the app’s data on iPhone and Android with device confirmation; Emergency mode.",
       eyebrow: "Remote wipe",
       h1: "Phone lost. <em>Access closed in seconds.</em>",
       lead: "The company administrator revokes the device in the portal: the phone immediately loses access to calls and messages, and the app’s data can be wiped remotely. The portal shows “wiped” only after the phone itself confirms it.",
@@ -244,7 +244,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     "on-premise": {
       nav: "Dedicated & on-premise server",
       title: "Dedicated or on-premise server for secure communication",
-      desc: "SCVP is deployed as a separate server for each company: Hosted (run by the vendor) or Sovereign (on-premise, in your infrastructure). What the server stores, what it cannot see and what an on-premise deployment needs.",
+      desc: "A dedicated SCVP server per company: Hosted, or Sovereign on-premise in your infrastructure. What the server stores, cannot see and what self-hosting needs.",
       eyebrow: "Deployment",
       h1: "One server — <em>one company.</em>",
       lead: "SCVP has no shared cloud for all customers. Every company gets its own server: run by the vendor (Hosted) or by your team in your infrastructure (Sovereign, on-premise). In both cases the server holds no keys to the content of conversations.",
@@ -285,7 +285,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     byod: {
       nav: "Personal phones (BYOD)",
       title: "Secure work communication on personal phones (BYOD)",
-      desc: "SCVP on employees’ personal phones: work calls and messages in a separate app with its own PIN and encryption; remote wipe of the app’s data only, no MDM required. What the company can and cannot see.",
+      desc: "SCVP on personal phones (BYOD): work calls and messages in a separate app, no MDM, remote wipe of app data only. What the company can and cannot see.",
       eyebrow: "BYOD",
       h1: "Work communication on a personal phone — <em>without control over the rest of it.</em>",
       lead: "Employees install SCVPPhone on their own iPhone or Android. Work conversations live in a separate app with its own encryption and lock, and the company manages only that app — not the phone.",
@@ -327,7 +327,7 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     compare: {
       nav: "SCVP vs other messengers",
       title: "SCVP vs Signal, WhatsApp, Threema, Wire and Element: how to choose",
-      desc: "How SCVP differs from Signal, WhatsApp, Threema Work, Wire and Element: consumer vs enterprise secure messengers, a dedicated server per company, device approval, remote wipe, and when SCVP is not the right fit.",
+      desc: "SCVP vs Signal, WhatsApp, Threema Work, Wire and Element: consumer vs enterprise secure messengers, and when SCVP is not the right fit.",
       eyebrow: "Comparison",
       h1: "SCVP and other secure messengers: <em>the honest difference.</em>",
       lead: "Signal, WhatsApp, Threema, Wire and Element all encrypt conversations end to end. The difference is who controls access, where the server runs and what a company can do when a phone is lost. This is how we see SCVP’s place among them.",
