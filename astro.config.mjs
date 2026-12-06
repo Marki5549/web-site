@@ -7,6 +7,7 @@ export default defineConfig({
   site: SITE_URL,
   output: "static",
   trailingSlash: "always",
-  build: { format: "directory", inlineStylesheets: "auto" },
+  // CSS вбудовується в кожну сторінку: без окремих запитів, що блокують перший показ (PageSpeed: −450 мс на телефоні).
+  build: { format: "directory", inlineStylesheets: "always" },
   compressHTML: true,
 });

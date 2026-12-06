@@ -527,15 +527,15 @@ const productLd = {
           {T.eList.map(([k, v]) => (<div data-reveal><dt>{k}</dt><dd>{v}</dd></div>))}
         </dl>
       </div>
-      <div class="emv card ticks" data-reveal aria-hidden="true">
-        <div class="emv__top">
+      <div class="emv card ticks" data-reveal>
+        <div class="emv__top" aria-hidden="true">
           <span class="emv__btn" data-em-btn><i></i>{T.eBtn}</span>
           <div class="emv__count">
             <span><b data-em-active>32</b> {T.eActive}</span>
             <span class="r"><b data-em-revoked>0</b> {T.eRevoked}</span>
           </div>
         </div>
-        <div class="emv__grid">
+        <div class="emv__grid" aria-hidden="true">
           {revDevices.map(() => <span class="emv__dev"><i></i></span>)}
         </div>
         <button type="button" class="link emv__replay" data-em-replay>{T.eReplay}</button>
@@ -634,6 +634,8 @@ const productLd = {
   .hero__in { opacity: 0; transform: translateY(14px); animation: heroIn 1.1s var(--ease) forwards; animation-delay: var(--d); }
   @keyframes heroIn { to { opacity: 1; transform: none; } }
   @media (min-width: 760px) { .hero__label { display: inline-flex; } }
+  .hero__label { visibility: hidden; }
+  .hero__stage.is-live .hero__label { visibility: visible; }
   @media (min-width: 1100px) {
     .hero__stage { inset: 0 0 30% 0; }
     .hero__content { grid-template-columns: 1fr 340px; align-items: end; }

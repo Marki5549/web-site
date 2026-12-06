@@ -11,10 +11,25 @@ function initHero() {
   const canvas = document.querySelector<HTMLCanvasElement>("[data-hero-canvas]");
   if (!canvas) return;
   const q = (k: string) => document.querySelector<HTMLElement>(`[data-l="${k}"]`)!;
-  // Three.js вантажиться окремим файлом, щоб не гальмувати перший показ тексту.
-  import("./hero-scene").then(({ initHeroScene }) =>
-    initHeroScene(canvas, { a: q("a"), s: q("s"), b: q("b") }, { reduced: reduced() }),
-  );
+  const stage = canvas.parentElement!;
+  // Режим економії трафіку: 3D-сцену не вантажимо, лишається статичний фон.
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData) {
+    stage.classList.add("no-webgl");
+    return;
+  }
+  // Three.js — окремий файл, і запускаємо його лише після завантаження сторінки, коли браузер вільний:
+  // перший показ тексту (LCP) не чекає на 3D. Сцена й так з'являється плавно (полотно проявляється за 1,4 с).
+  const start = () =>
+    import("./hero-scene").then(({ initHeroScene }) => {
+      initHeroScene(canvas, { a: q("a"), s: q("s"), b: q("b") }, { reduced: reduced() });
+      // Підписи «Пристрій A / Сервер / Пристрій B» показуємо лише коли сцена справді працює (інакше вони в куті).
+      if (!stage.classList.contains("no-webgl")) stage.classList.add("is-live");
+    });
+  const idle = (cb: () => void) =>
+    "requestIdleCallback" in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 200);
+  if (document.readyState === "complete") idle(start);
+  else addEventListener("load", () => idle(start), { once: true });
 }
 
 function initJourney() {
