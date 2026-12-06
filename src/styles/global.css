@@ -4,6 +4,27 @@
    технічні сітки, моноширинні мітки. Акцент — світлий мох.
    ========================================================================= */
 
+/* Запасні шрифти з підігнаною шириною (як у next/font): поки вантажаться Inter Tight / Inter, текст малюється
+   локальним Arial (або метрично сумісними Liberation Sans / Arimo) такої самої ширини, тож рядки ламаються однаково
+   і заміна шрифту не зсуває макет (CLS). Коефіцієнти виміряно в браузері на цих шрифтах 06.12:
+   Inter Tight 500 / Arial = 98,75 %, Inter 400 / Arial = 106,8 %; висоти — з метрик Inter (0,969 / 0,241 em). */
+@font-face {
+  font-family: "Inter Tight Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans-Regular"), local("Arimo"), local("Arimo-Regular");
+  size-adjust: 98.75%;
+  ascent-override: 98.1%;
+  descent-override: 24.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans-Regular"), local("Arimo"), local("Arimo-Regular");
+  size-adjust: 106.8%;
+  ascent-override: 90.7%;
+  descent-override: 22.6%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: dark;
 
@@ -32,8 +53,8 @@
   --warn: #d9b66c;
   --danger: #e0715f;
 
-  --font-display: "Inter Tight Variable", "Inter Tight", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight Variable", "Inter Tight", "Inter Tight Fallback", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --wrap: 1320px;
