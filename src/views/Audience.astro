@@ -1,0 +1,201 @@
+---
+// 18.12: сторінка галузі (меню «Для кого»). Текст — у src/data/audiences.ts, історії — з src/data/incidents.ts
+// (ті самі записи, що на сторінці «Інциденти», з джерелами). FAQPage — як на тематичних сторінках.
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Arrow from "../components/Arrow.astro";
+import { AUDIENCES, AUDIENCE_SLUGS, LABELS, HUB, INDUSTRIES_SLUG, type AudienceSlug } from "../data/audiences";
+import { INCIDENTS, CAUSE_LABEL } from "../data/incidents";
+import { href, type Lang } from "../i18n/ui";
+
+interface Props { lang: Lang; slug: AudienceSlug }
+const { lang, slug } = Astro.props;
+const d = AUDIENCES[lang][slug];
+const L = LABELS[lang];
+const stories = d.incidents.map((id) => INCIDENTS[lang].find((x) => x.id === id)!).filter(Boolean);
+const causeLabel = CAUSE_LABEL[lang];
+const others = AUDIENCE_SLUGS.filter((s) => s !== slug);
+const mainEntity = d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }));
+---
+<Base lang={lang} slug={slug} title={d.nav} seoTitle={d.title} description={d.desc} pageType="FAQPage" pageData={{ mainEntity }}>
+  <PageHero eyebrow={d.eyebrow} title={d.h1} lead={d.lead}>
+    <div class="au__btns ph__fade" style="--d:.6s">
+      <a class="btn" href={href(lang, "contact")} data-magnetic data-umami-event="cta-demo" data-umami-event-place={`audience-${slug}`}>{L.cta}<Arrow /></a>
+      <a class="btn btn--ghost" href={href(lang, "demo")} data-umami-event="try-demo" data-umami-event-place={`audience-${slug}`}>{L.demo}</a>
+    </div>
+  </PageHero>
+
+  <!-- болі -->
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{L.pains}</p>
+        <h2 class="h2" data-split set:html={L.painsH} />
+      </div>
+      <div class="au__pains">
+        {d.pains.map(([h, p], i) => (
+          <article class="card ticks au__pain" data-reveal>
+            <span class="num">0{i + 1}</span>
+            <h3 class="h4">{h}</h3>
+            <p class="body">{p}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- історії -->
+  <section class="section section--line">
+    <div class="wrap">
+      <div class="head head--split">
+        <p class="eyebrow" data-reveal>{L.stories}</p>
+        <h2 class="h2" data-split set:html={L.storiesH} />
+        <p class="lead" data-reveal>{L.storiesP}</p>
+      </div>
+      <div class="au__stories">
+        {stories.map((x) => (
+          <article class="card au__st" id={x.id} data-reveal>
+            <header class="au__st-top">
+              <span class="mono au__y">{x.year}</span>
+              <span class="au__org">{x.org}</span>
+            </header>
+            <h3 class="h3">{x.title}</h3>
+            <p class="mono au__loss">{x.loss}</p>
+            <p class="body">{x.what}</p>
+            <div class="au__row">
+              <p class="au__lbl au__lbl--bad">{L.cause}</p>
+              <p class="body au__cause">{x.cause}</p>
+              <div class="au__tags">{x.causes.map((c) => <span class="pill pill--danger"><i></i>{causeLabel[c]}</span>)}</div>
+            </div>
+            <div class="au__row au__fix">
+              <p class="au__lbl au__lbl--ok">{L.fix}</p>
+              <ul>{x.scvp.map((s) => <li>{s}</li>)}</ul>
+              {x.limit && <p class="small au__limit"><b>{L.limit}:</b> {x.limit}</p>}
+            </div>
+            <p class="small au__src">{L.src}: {x.sources.map((s, i) => <>{i > 0 && " · "}<a href={s.url} rel="noopener nofollow" target="_blank">{s.label}</a></>)}</p>
+          </article>
+        ))}
+      </div>
+      <p class="au__all" data-reveal><a class="link" href={href(lang, "incidents")}>{HUB[lang].all}<Arrow /></a></p>
+    </div>
+  </section>
+
+  <!-- що отримуєте -->
+  <section class="section section--line">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{L.how}</p>
+        <h2 class="h2" data-split set:html={L.howH} />
+      </div>
+      <div class="au__how">
+        {d.how.map(([h, p]) => (
+          <div class="au__hw" data-reveal>
+            <h3 class="h4">{h}</h3>
+            <p class="body">{p}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- сценарій -->
+  <section class="section section--line">
+    <div class="wrap au__sc">
+      <div>
+        <p class="eyebrow" data-reveal>{L.scenario}</p>
+        <h2 class="h2" data-split style="margin-top:22px">{d.scenario.h}</h2>
+      </div>
+      <ol class="au__tl">
+        {d.scenario.steps.map(([t, p]) => (
+          <li data-reveal><span class="mono">{t}</span><p class="body">{p}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- межі й питання -->
+  <section class="section section--line">
+    <div class="wrap au__lf">
+      <div>
+        <p class="eyebrow" data-reveal>{L.limits}</p>
+        <ul class="au__limits" data-reveal>{d.limits.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div>
+        <p class="eyebrow" data-reveal>{L.faq}</p>
+        <dl class="au__faq">
+          {d.faq.map(([q, a]) => (<div data-reveal><dt>{q}</dt><dd>{a}</dd></div>))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- інші галузі -->
+  <section class="section section--line">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>{L.others}</p>
+      <div class="au__others" data-reveal>
+        {others.map((s) => (
+          <a class="card au__o" href={href(lang, s)}>
+            <b>{AUDIENCES[lang][s].nav}</b>
+            <span>{AUDIENCES[lang][s].who}</span>
+            <Arrow />
+          </a>
+        ))}
+        <a class="card au__o au__o--hub" href={href(lang, INDUSTRIES_SLUG)}><b>{HUB[lang].nav}</b><span>{HUB[lang].open}</span><Arrow /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .au__btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+  .au__pains { display: grid; gap: 16px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .au__pain { display: grid; gap: 12px; align-content: start; padding: 26px; }
+  .au__stories { display: grid; gap: 18px; margin-top: 8px; }
+  .au__st { display: grid; gap: 14px; align-content: start; padding: clamp(22px, 3vw, 34px); scroll-margin-top: 100px; }
+  .au__st-top { display: flex; gap: 14px; align-items: center; font-size: 0.82rem; color: var(--ink-muted); }
+  .au__y { color: var(--moss); }
+  .au__loss { font-size: 0.78rem; color: var(--warn); padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .au__row { display: grid; gap: 8px; padding-top: 4px; }
+  .au__lbl { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .au__lbl--bad { color: var(--danger); }
+  .au__lbl--ok { color: var(--moss); }
+  .au__cause { color: var(--ink-muted); }
+  .au__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .au__fix ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .au__fix li { position: relative; padding-left: 20px; color: var(--ink); font-size: 0.95rem; line-height: 1.6; }
+  .au__fix li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 8px; height: 1px; background: var(--moss); }
+  .au__limit { color: var(--ink-subtle); }
+  .au__limit b { color: var(--ink-muted); font-weight: 500; }
+  .au__src { color: var(--ink-subtle); }
+  .au__src a { color: var(--ink-muted); border-bottom: 1px solid var(--line-strong); }
+  .au__src a:hover { color: var(--moss-bright); border-color: var(--moss); }
+  .au__all { margin-top: 28px; }
+  .au__how { display: grid; gap: 1px; margin-top: 40px; background: var(--line); border: 1px solid var(--line); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .au__hw { display: grid; gap: 10px; align-content: start; padding: clamp(22px, 3vw, 32px); background: var(--bg); }
+  .au__sc, .au__lf { display: grid; gap: 40px; }
+  .au__tl { list-style: none; margin: 0; padding: 0; display: grid; border-left: 1px solid var(--line-strong); }
+  .au__tl li { position: relative; display: grid; gap: 6px; padding: 4px 0 28px 28px; }
+  .au__tl li::before { content: ""; position: absolute; left: -5px; top: 9px; width: 9px; height: 9px; background: var(--moss); box-shadow: 0 0 14px rgba(169,196,154,.6); }
+  .au__tl .mono { font-size: 0.8rem; color: var(--moss); letter-spacing: 0.08em; }
+  .au__limits { margin: 22px 0 0; padding: 0; list-style: none; display: grid; border-top: 1px solid var(--line); }
+  .au__limits li { position: relative; padding: 14px 0 14px 22px; border-bottom: 1px solid var(--line); color: var(--ink-muted); line-height: 1.6; }
+  .au__limits li::before { content: ""; position: absolute; left: 0; top: 1.5em; width: 8px; height: 1px; background: var(--warn); }
+  .au__faq { margin: 22px 0 0; display: grid; }
+  .au__faq div { display: grid; gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .au__faq dt { color: var(--ink); font-size: 1.02rem; font-weight: 500; line-height: 1.5; }
+  .au__faq dd { margin: 0; color: var(--ink-muted); line-height: 1.7; }
+  .au__others { display: grid; gap: 12px; margin-top: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .au__o { display: grid; gap: 6px; padding: 22px; transition: border-color 0.3s, transform 0.5s var(--ease); }
+  .au__o b { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; letter-spacing: -0.02em; }
+  .au__o span { color: var(--ink-muted); font-size: 0.88rem; }
+  .au__o :global(.arrow) { color: var(--ink-subtle); }
+  .au__o:hover { border-color: var(--line-accent); transform: translateY(-3px); }
+  .au__o:hover b { color: var(--moss-bright); }
+  .au__o--hub { border-style: dashed; }
+  @media (min-width: 1000px) {
+    .au__stories { grid-template-columns: repeat(2, 1fr); }
+    .au__sc { grid-template-columns: 0.8fr 1.2fr; gap: 80px; align-items: start; }
+    .au__lf { grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  }
+</style>

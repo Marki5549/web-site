@@ -1,0 +1,313 @@
+---
+// 17.12: технічні розділи, перенесені з головної на /security/ (план SEO/GEO: головна — мовою вигоди):
+// принцип наскрізного шифрування, анімований «шлях повідомлення», модель даних сервера й незалежна перевірка.
+// Анімацію шляху запускає initJourney() з src/scripts/home.ts.
+import type { Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = {
+  uk: {
+    introEye: "Принцип",
+    intro: "Більшість сервісів шифрують дані лише до власного сервера, де вони доступні постачальнику, адміністраторам і кожному, хто зламає інфраструктуру. SCVP шифрує зміст на пристрої відправника і розшифровує лише на пристрої адресата. Сервер маршрутизує шифротекст і не має ключів.",
+    jEye: "Шлях повідомлення",
+    jH: "Від відправника до адресата — <em>без доступу третіх сторін.</em>",
+    msg: "Узгоджуємо умови угоди о 15:00",
+    old1: "Правки до договору погоджено?",
+    old2: "Так, файл у розмові",
+    you: "Відправник",
+    them: "Адресат",
+    server: "Сервер",
+    noKey: "ключа немає",
+    sasLabel: "Код безпеки",
+    match: "Збігається",
+    states: [
+      ["Відкритий текст — лише тут", "Зашифровано на пристрої", "Надіслано шифротекстом", "Надіслано шифротекстом"],
+      ["Очікування", "Очікування", "Бачить лише шифротекст · ключа немає", "Доставив · змісту не бачив"],
+      ["Очікування", "Очікування", "Очікування", "Розшифровано на пристрої"],
+    ],
+    steps: [
+      ["Створення на пристрої", "Повідомлення чи голос існують у відкритому вигляді лише на пристрої відправника."],
+      ["Шифрування до відправлення", "Ключі генеруються на пристроях і не передаються на сервер. Голос — ZRTP/SRTP, повідомлення — наскрізне шифрування з окремим ключем для кожного повідомлення."],
+      ["Транзит через сервер", "Сервер маршрутизує шифротекст. Він бачить метадані доставки, але не має ключа до змісту."],
+      ["Розшифрування в адресата", "Зміст відкривається лише на пристрої співрозмовника. Однаковий код безпеки на обох екранах підтверджує відсутність посередника."],
+    ],
+    seeEye: "Модель даних",
+    seeH: "Що доступно серверу, <em>а що — ні.</em>",
+    seeP: "SCVP захищає зміст комунікацій. Метадані доставки сервер обробляє, і ми прямо про це кажемо, щоб служба безпеки могла коректно оцінити ризики.",
+    sees: "Доступно серверу",
+    seesNot: "Недоступно серверу",
+    seesList: ["Хто з ким зв'язувався", "Час і тривалість", "Розміри повідомлень і файлів", "IP-адреси пристроїв", "Довідник співробітників компанії"],
+    notList: [["Зміст дзвінків", 28], ["Текст повідомлень", 22], ["Вміст і назви файлів", 26], ["Ключі шифрування", 18]],
+    vEye: "Верифікація",
+    vH: "Перевірка без довіри <em>до постачальника.</em>",
+    vList: [
+      ["Код безпеки", "Чотири символи на екрані кожного дзвінка. Збіг коду в обох співрозмовників підтверджує, що між ними немає посередника."],
+      ["Перевірка шифрування", "Портал записує трафік на сервері й показує: голос — випадкові байти, у черзі повідомлень — лише шифротекст. Звіт або файл .pcap для Wireshark."],
+      ["Незалежний аналіз", "Найсильніший доказ — запис трафіку власного пристрою вашою службою безпеки. У ньому лише TLS і SRTP. Надаємо методику."],
+    ],
+  },
+  en: {
+    introEye: "Principle",
+    intro: "Most services encrypt data only as far as their own server, where it is accessible to the vendor, its administrators and anyone who breaches the infrastructure. SCVP encrypts content on the sender’s device and decrypts it only on the recipient’s device. The server routes ciphertext and holds no keys.",
+    jEye: "Message path",
+    jH: "From sender to recipient — <em>with no third-party access.</em>",
+    msg: "Confirming deal terms at 3 pm",
+    old1: "Are the contract edits agreed?",
+    old2: "Yes, the file is in the chat",
+    you: "Sender",
+    them: "Recipient",
+    server: "Server",
+    noKey: "no key",
+    sasLabel: "Security code",
+    match: "Matches",
+    states: [
+      ["Plaintext — only here", "Encrypted on the device", "Sent as ciphertext", "Sent as ciphertext"],
+      ["Waiting", "Waiting", "Sees only ciphertext · no key", "Delivered · never saw content"],
+      ["Waiting", "Waiting", "Waiting", "Decrypted on the device"],
+    ],
+    steps: [
+      ["Created on the device", "The message or voice exists in readable form only on the sender’s device."],
+      ["Encrypted before sending", "Keys are generated on the devices and never sent to the server. Voice — ZRTP/SRTP, messages — end-to-end encryption with a separate key for every message."],
+      ["Transit through the server", "The server routes ciphertext. It sees delivery metadata but holds no key to the content."],
+      ["Decrypted by the recipient", "Content opens only on the other party’s device. The same security code on both screens confirms there is no intermediary."],
+    ],
+    seeEye: "Data model",
+    seeH: "What the server can access <em>— and what it can’t.</em>",
+    seeP: "SCVP protects the content of communications. The server processes delivery metadata, and we say so plainly so your security team can assess the risk correctly.",
+    sees: "Accessible to the server",
+    seesNot: "Not accessible to the server",
+    seesList: ["Who communicated with whom", "Time and duration", "Message and file sizes", "Device IP addresses", "The company employee directory"],
+    notList: [["Call content", 28], ["Message text", 22], ["File contents and names", 26], ["Encryption keys", 18]],
+    vEye: "Verification",
+    vH: "Verification without trusting <em>the vendor.</em>",
+    vList: [
+      ["Security code", "Four characters on the screen of every call. Matching codes on both sides confirm there is no intermediary."],
+      ["Encryption check", "The portal captures traffic on the server and shows it: voice is random bytes, the message queue holds only ciphertext. A report or a .pcap file for Wireshark."],
+      ["Independent analysis", "The strongest proof is your security team capturing traffic from its own device. It contains only TLS and SRTP. We provide the method."],
+    ],
+  },
+}[lang];
+---
+  <!-- ============================= ПРИНЦИП ============================= -->
+  <section class="section section--line intro">
+    <div class="wrap intro__in">
+      <p class="eyebrow" data-reveal>{T.introEye}</p>
+      <p class="intro__text" data-scrub>{T.intro}</p>
+    </div>
+  </section>
+
+  <!-- ===================== ШЛЯХ ПОВІДОМЛЕННЯ ===================== -->
+  <section class="journey" id="journey" data-journey>
+    <div class="journey__pin" data-journey-pin>
+      <div class="wrap journey__grid">
+        <div class="journey__copy">
+          <p class="eyebrow">{T.jEye}</p>
+          <h2 class="h2 journey__h" set:html={T.jH} />
+          <ol class="journey__steps">
+            {T.steps.map(([h, p], i) => (
+              <li class="jstep" data-jstep={i}>
+                <span class="num">0{i + 1}</span>
+                <div><h3 class="h4">{h}</h3><p class="body">{p}</p></div>
+              </li>
+            ))}
+          </ol>
+          <div class="journey__bar"><i data-journey-bar></i></div>
+        </div>
+
+        <div class="jv" data-jv data-step="0" aria-hidden="true">
+          <div class="jv__phone jv__phone--a">
+            <p class="jv__who">{T.you}</p>
+            <div class="jv__bubble jv__bubble--in jv__old">{T.old1}</div>
+            <div class="jv__bubble jv__bubble--out jv__old">{T.old2}</div>
+            <div class="jv__bubble jv__bubble--out jv__main"><span data-bubble-a>{T.msg}</span><em class="jv__lock">E2EE</em></div>
+            <div class="jv__sas"><span>{T.sasLabel}</span><b>7K·Q3</b><em>{T.match}</em></div>
+          </div>
+
+          <div class="jv__mid jv__node--s">
+            <div class="jv__wire"><i class="jv__packet"></i></div>
+            <div class="jv__server ticks">
+              <p class="mono jv__srvname">{T.server}</p>
+              <p class="mono jv__cipher" data-cipher="16"></p>
+              <p class="mono jv__cipher" data-cipher="12"></p>
+              <p class="jv__nokey"><i></i>{T.noKey}</p>
+            </div>
+            <div class="jv__wire"><i class="jv__packet jv__packet--2"></i></div>
+          </div>
+
+          <div class="jv__phone jv__phone--b">
+            <p class="jv__who">{T.them}</p>
+            <div class="jv__bubble jv__bubble--out jv__old jv__mirror">{T.old1}</div>
+            <div class="jv__bubble jv__bubble--in jv__old">{T.old2}</div>
+            <div class="jv__bubble jv__bubble--in jv__main jv__recv"><span data-bubble-b>{T.msg}</span></div>
+            <div class="jv__typing"><i></i><i></i><i></i></div>
+            <div class="jv__sas"><span>{T.sasLabel}</span><b>7K·Q3</b><em>{T.match}</em></div>
+          </div>
+          {T.states.map((col) => (
+            <p class="jv__st">{col.map((t, i) => <b class={`s${i}`}>{t}</b>)}</p>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== МОДЕЛЬ ДАНИХ ===================== -->
+  <section class="section section--line sees">
+    <div class="wrap">
+      <div class="head head--split">
+        <p class="eyebrow" data-reveal>{T.seeEye}</p>
+        <h2 class="h2" data-split set:html={T.seeH} />
+        <p class="lead" data-reveal>{T.seeP}</p>
+      </div>
+      <div class="sees__grid">
+        <div class="sees__col card" data-reveal>
+          <p class="sees__title"><span class="pill pill--warn"><i></i>{T.sees}</span></p>
+          <ul>{T.seesList.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="sees__col card ticks" data-reveal>
+          <p class="sees__title"><span class="pill pill--moss"><i></i>{T.seesNot}</span></p>
+          <ul class="sees__not">
+            {T.notList.map(([s, n]) => (
+              <li><span>{s}</span><span class="mono sees__noise" data-cipher={n}></span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= ВЕРИФІКАЦІЯ ========================= -->
+  <section class="section section--line verify">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.vEye}</p>
+        <h2 class="h2" data-split set:html={T.vH} />
+      </div>
+      <div class="verify__grid">
+        {T.vList.map(([h, p], i) => (
+          <article class="verify__item" data-reveal>
+            <div class="verify__art" aria-hidden="true">
+              {i === 0 && <div class="sas-big"><span>7K</span><span>Q3</span></div>}
+              {i === 1 && <div class="wave">{Array.from({ length: 40 }).map((_, k) => <i style={`--k:${k}`}></i>)}</div>}
+              {i === 2 && <div class="pcap"><p class="mono"><b>TLS</b> 5061 · signalling</p><p class="mono"><b>SRTP</b> udp · voice</p><p class="mono"><b>TLS</b> 5063 · messages</p></div>}
+            </div>
+            <span class="num">0{i + 1}</span>
+            <h3 class="h3">{h}</h3>
+            <p class="body">{p}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+
+<style>
+  .intro__text { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.025em; font-size: clamp(1.5rem, 3.2vw, 2.9rem); line-height: 1.22; max-width: 34ch; }
+  @media (min-width: 1100px) { .intro__text { margin-left: 22%; } }
+
+  /* ---------------- JOURNEY ---------------- */
+  .journey { position: relative; border-top: 1px solid var(--line); }
+  .journey__pin { min-height: 100svh; display: flex; align-items: center; padding-block: calc(var(--header-h) + 20px) 32px; }
+  .journey__grid { display: grid; gap: 32px; align-items: center; }
+  .journey__copy { display: grid; gap: 18px; }
+  .journey__h { font-size: clamp(1.7rem, 3vw, 2.8rem); max-width: 18ch; }
+  .journey__steps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
+  .jstep { display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 13px 0; border-top: 1px solid var(--line); opacity: 0.32; transition: opacity 0.5s var(--ease); }
+  .jstep .body { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.6s var(--ease), opacity 0.5s, margin 0.5s; }
+  .jstep.is-on { opacity: 1; }
+  .jstep.is-on .num { color: var(--moss); }
+  .jstep.is-on .body { max-height: 180px; opacity: 1; margin-top: 6px; }
+  .jstep .num { padding-top: 3px; }
+  .journey__bar { height: 2px; background: var(--line); position: relative; overflow: hidden; }
+  .journey__bar i { position: absolute; inset: 0; background: var(--moss); transform-origin: left; transform: scaleX(0); }
+
+  .jv { position: relative; display: grid; grid-template-columns: 1fr minmax(84px, 0.7fr) 1fr; align-items: center; }
+  .jv__phone { position: relative; aspect-ratio: 9 / 16; border-radius: 26px; border: 1px solid var(--line-strong); background: linear-gradient(180deg, var(--surface-2), var(--surface)); padding: 16px 10px 12px; display: flex; flex-direction: column; gap: 7px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); max-width: 230px; width: 100%; justify-self: center; overflow: hidden; }
+  .jv__who { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-subtle); text-align: center; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .jv__bubble { position: relative; padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; line-height: 1.4; transition: background 0.5s, color 0.5s, opacity 0.5s, transform 0.7s var(--ease); overflow-wrap: anywhere; }
+  .jv__bubble--out { align-self: flex-end; background: var(--moss); color: #0b100c; border-bottom-right-radius: 2px; margin-left: 14%; }
+  .jv__bubble--in { align-self: flex-start; background: var(--surface-3); color: var(--ink); border-bottom-left-radius: 2px; margin-right: 14%; }
+  .jv__old { opacity: 0.4; font-size: 0.68rem; }
+  .jv__mirror { background: var(--surface-3); color: var(--ink); }
+  .jv__recv { opacity: 0; transform: translateY(8px); }
+  .jv__lock { position: absolute; right: 0; bottom: -16px; font-style: normal; font-family: var(--font-mono); font-size: 0.5rem; letter-spacing: 0.1em; color: var(--warn); opacity: 0; transition: opacity 0.4s; }
+  .jv__typing { display: flex; gap: 4px; padding: 8px 10px; align-self: flex-start; }
+  .jv__typing i { width: 4px; height: 4px; background: var(--ink-subtle); animation: typing 1.2s infinite; }
+  .jv__typing i:nth-child(2) { animation-delay: 0.15s; } .jv__typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typing { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+  .jv__sas { margin-top: auto; display: grid; justify-items: center; gap: 3px; padding: 10px 6px; border-radius: 8px; border: 1px solid var(--line); opacity: 0; transform: translateY(8px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), border-color 0.5s; }
+  .jv__sas span { font-family: var(--font-mono); font-size: 0.48rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-subtle); }
+  .jv__sas b { font-family: var(--font-mono); font-weight: 400; font-size: clamp(0.95rem, 1.6vw, 1.35rem); letter-spacing: 0.1em; }
+  .jv__sas em { font-style: normal; font-size: 0.6rem; color: var(--ok); }
+  .jv__mid { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .jv__wire { position: relative; height: 1px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 8px); }
+  .jv__packet { position: absolute; top: -3px; left: 0; width: 6px; height: 6px; background: var(--warn); box-shadow: 0 0 12px var(--warn); opacity: 0; }
+  .jv__server { display: grid; gap: 3px; justify-items: center; padding: 12px 6px; border: 1px solid var(--line-strong); background: var(--bg); width: clamp(72px, 9vw, 120px); transition: border-color 0.5s, box-shadow 0.5s; }
+  .jv__srvname { font-size: 0.52rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-subtle); }
+  .jv__cipher { font-size: 0.52rem; color: var(--moss-700); max-width: 100%; overflow: hidden; white-space: nowrap; transition: color 0.4s; }
+  .jv__nokey { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 0.56rem; color: var(--warn); opacity: 0.35; transition: opacity 0.4s; text-align: center; }
+  .jv__nokey i { width: 4px; height: 4px; background: currentColor; flex: none; }
+
+  .jv:not([data-step="0"]) .jv__main.jv__bubble--out { background: var(--moss-900); color: var(--moss); font-family: var(--font-mono); font-size: 0.62rem; outline: 1px solid var(--line-accent); }
+  .jv[data-step="1"] .jv__lock, .jv[data-step="2"] .jv__lock { opacity: 1; }
+  .jv[data-step="2"] .jv__packet { animation: packet 1.5s linear infinite; }
+  .jv[data-step="2"] .jv__packet--2 { animation-delay: 0.75s; }
+  .jv[data-step="2"] .jv__server, .jv[data-step="3"] .jv__server { border-color: rgba(217,182,108,.45); box-shadow: 0 0 36px -10px rgba(217,182,108,.35); }
+  .jv[data-step="2"] .jv__cipher { color: var(--moss); }
+  .jv[data-step="2"] .jv__nokey, .jv[data-step="3"] .jv__nokey { opacity: 1; }
+  .jv[data-step="3"] .jv__recv { opacity: 1; transform: none; }
+  .jv[data-step="3"] .jv__typing { display: none; }
+  .jv[data-step="3"] .jv__sas { opacity: 1; transform: none; border-color: rgba(143,196,155,.4); }
+  @keyframes packet { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 6px); opacity: 0; } }
+
+  @media (max-width: 999px) {
+    .journey__pin { align-items: flex-start; }
+    .journey__steps .jstep:not(.is-on) { display: none; }
+    .journey__h { display: none; }
+    .jv__phone { border-radius: 18px; padding: 12px 6px 8px; }
+    .jv__old { display: none; }
+    .jv__bubble { font-size: 0.64rem; }
+    .jv:not([data-step="0"]) .jv__main.jv__bubble--out { font-size: 0.54rem; }
+  }
+  @media (max-width: 480px) {
+    .jv { grid-template-columns: 1fr 64px 1fr; }
+    .jv__server { width: 60px; padding: 8px 3px; }
+    .jv__cipher:nth-of-type(3) { display: none; }
+  }
+  @media (min-width: 1000px) { .journey__grid { grid-template-columns: 0.85fr 1.15fr; gap: 64px; } }
+
+  /* ---------------- SEES ---------------- */
+  .sees__grid { display: grid; gap: 16px; }
+  .sees__col { padding: clamp(24px, 3.5vw, 40px); }
+  .sees__title { margin-bottom: 22px; }
+  .sees__col ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .sees__col li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 0.98rem; }
+  .sees__not li span:first-child { color: var(--ink-muted); }
+  .sees__noise { font-size: 0.68rem; color: var(--moss-500); overflow: hidden; white-space: nowrap; max-width: 42%; }
+  @media (min-width: 900px) { .sees__grid { grid-template-columns: 1fr 1fr; } }
+
+  .verify__item { display: grid; gap: 12px; align-content: start; padding: clamp(22px, 3vw, 36px); background: var(--bg); }
+  .verify__art { height: 120px; display: grid; place-items: center; margin-bottom: 8px; border: 1px solid var(--line); background: var(--bg-2); }
+  .sas-big { display: flex; gap: 10px; }
+  .sas-big span { font-family: var(--font-mono); font-size: 2rem; letter-spacing: 0.1em; padding: 6px 12px; border: 1px solid var(--line-accent); border-radius: 4px; color: var(--moss-bright); }
+  .wave { display: flex; align-items: center; gap: 3px; height: 72px; }
+  .wave i { width: 3px; height: 30%; background: var(--moss-500); animation: wave 1.5s ease-in-out infinite; animation-delay: calc(var(--k) * -0.09s); }
+  @keyframes wave { 0%, 100% { height: 12%; } 25% { height: 80%; } 50% { height: 30%; } 75% { height: 58%; } }
+  .pcap { display: grid; gap: 5px; width: 82%; }
+  .pcap p { font-size: 0.68rem; padding: 5px 9px; border-left: 2px solid var(--moss); background: var(--surface); color: var(--ink-muted); }
+  .pcap b { font-weight: 400; color: var(--moss); margin-right: 6px; }
+  @media (min-width: 900px) { .verify__grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .jv__st { margin: 0; text-align: center; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-subtle); line-height: 1.4; min-height: 2.8em; padding: 8px 6px 0; border-top: 1px solid var(--line); transition: color 0.4s, border-color 0.4s; }
+  .jv__st b { display: none; font-weight: 400; }
+  .jv[data-step="0"] .jv__st .s0, .jv[data-step="1"] .jv__st .s1, .jv[data-step="2"] .jv__st .s2, .jv[data-step="3"] .jv__st .s3 { display: inline; }
+  .jv[data-step="0"] .jv__st:nth-of-type(1), .jv[data-step="1"] .jv__st:nth-of-type(1) { color: var(--moss); border-color: var(--moss); }
+  .jv[data-step="2"] .jv__st:nth-of-type(2) { color: var(--warn); border-color: var(--warn); }
+  .jv[data-step="3"] .jv__st:nth-of-type(3) { color: var(--ok); border-color: var(--ok); }
+  .jv__phone { transition: border-color 0.5s, box-shadow 0.5s, opacity 0.5s; }
+  .jv[data-step="0"] .jv__phone--a, .jv[data-step="1"] .jv__phone--a { border-color: var(--line-accent); box-shadow: 0 0 60px -20px rgba(169,196,154,.45), 0 40px 80px -30px rgba(0,0,0,.8); }
+  .jv[data-step="3"] .jv__phone--b { border-color: rgba(143,196,155,.45); box-shadow: 0 0 60px -20px rgba(143,196,155,.45), 0 40px 80px -30px rgba(0,0,0,.8); }
+  .jv[data-step="0"] .jv__phone--b, .jv[data-step="1"] .jv__phone--b, .jv[data-step="2"] .jv__phone--b { opacity: 0.55; }
+  .jv[data-step="2"] .jv__phone--a { opacity: 0.55; }
+  @media (max-width: 480px) { .jv__st { font-size: 0.52rem; letter-spacing: 0.02em; padding-inline: 2px; } }
+</style>
+</style>

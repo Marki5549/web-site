@@ -2,27 +2,54 @@
 import Logo from "./Logo.astro";
 import Arrow from "./Arrow.astro";
 import { ui, href, type Lang } from "../i18n/ui";
+import { TOPICS } from "../data/topics";
+import { AUDIENCES, AUDIENCE_SLUGS, HUB, INDUSTRIES_SLUG } from "../data/audiences";
 
 interface Props { lang: Lang; slug: string }
 const { lang, slug } = Astro.props;
 const t = ui[lang];
-const items = [
+// 17.12: меню за питаннями клієнта (план SEO/GEO): Можливості · Для кого · Безпека · Ціни · Демо · Питання.
+// Решта сторінок — у мобільному меню й підвалі.
+const audience = AUDIENCE_SLUGS.map((s) => [s, AUDIENCES[lang][s].nav] as const);
+const top = [
   ["features", t.nav.features],
   ["security", t.nav.security],
-  ["platform", t.nav.platform],
+  ["pricing", t.nav.pricing],
+  ["demo", t.nav.demo],
+  ["faq", t.nav.faq],
+] as const;
+const items = [
+  ["features", t.nav.features],
+  [INDUSTRIES_SLUG, HUB[lang].nav],
+  ...audience,
+  ["security", t.nav.security],
+  ["pricing", t.nav.pricing],
+  ["demo", t.nav.demo],
+  ["compare", TOPICS[lang].compare.nav],
   ["app", t.nav.app],
   ["management", t.nav.management],
-  ["deployment", t.nav.deployment],
+  ["platform", t.nav.platform],
   ["incidents", t.nav.incidents],
   ["faq", t.nav.faq],
 ] as const;
+const inAudience = (AUDIENCE_SLUGS as readonly string[]).includes(slug) || slug === INDUSTRIES_SLUG;
 ---
 <header class="hdr" data-hdr>
   <div class="wrap hdr__in">
     <a href={href(lang)} class="hdr__logo" aria-label={lang === "uk" ? "SCVP Solutions — головна" : "SCVP Solutions — home"}><Logo /></a>
 
     <nav class="hdr__nav" aria-label={t.menu}>
-      {items.filter(([s]) => s !== "deployment").map(([s, label]) => (
+      <a href={href(lang, "features")} class:list={["hdr__link", { "is-active": slug === "features" }]} aria-current={slug === "features" ? "page" : undefined}>{t.nav.features}</a>
+      <div class="hdr__dd">
+        <button type="button" class:list={["hdr__link hdr__ddbtn", { "is-active": inAudience }]} aria-haspopup="true">{t.nav.audience} <span aria-hidden="true">▾</span></button>
+        <div class="hdr__ddpanel">
+          {audience.map(([s, label]) => (
+            <a href={href(lang, s)} class:list={{ on: slug === s }} aria-current={slug === s ? "page" : undefined}>{label}</a>
+          ))}
+          <a href={href(lang, INDUSTRIES_SLUG)} class:list={["hdr__ddall", { on: slug === INDUSTRIES_SLUG }]}>{lang === "uk" ? "Усі галузі" : "All industries"} →</a>
+        </div>
+      </div>
+      {top.slice(1).map(([s, label]) => (
         <a href={href(lang, s)} class:list={["hdr__link", { "is-active": slug === s }]} aria-current={slug === s ? "page" : undefined}>{label}</a>
       ))}
     </nav>
@@ -58,10 +85,20 @@ const items = [
   .hdr.is-scrolled { background: rgba(7, 9, 8, 0.78); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); border-color: var(--line); }
   .hdr.is-hidden { transform: translateY(-100%); }
   .hdr__in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .hdr__nav { display: none; gap: 26px; }
+  .hdr__nav { display: none; gap: 26px; align-items: center; }
   .hdr__link { position: relative; font-size: 0.84rem; white-space: nowrap; color: var(--ink-muted); transition: color 0.3s; }
   .hdr__link:hover, .hdr__link.is-active { color: var(--ink); }
   .hdr__link.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -24px; height: 1px; background: var(--moss); }
+  .hdr__dd { position: relative; display: flex; align-items: center; }
+  .hdr__ddbtn { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; padding: 0; font: inherit; line-height: inherit; color: var(--ink-muted); cursor: pointer; font-size: 0.84rem; }
+  .hdr__ddbtn span { font-size: 0.55rem; line-height: 1; transition: transform 0.25s; }
+  .hdr__dd:hover .hdr__ddbtn span, .hdr__dd:focus-within .hdr__ddbtn span { transform: rotate(180deg); }
+  .hdr__ddpanel { position: absolute; top: calc(100% + 14px); left: -16px; min-width: 220px; display: grid; padding: 8px; background: rgba(11, 14, 12, 0.97); border: 1px solid var(--line-strong); border-radius: 4px; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 0.25s, transform 0.25s, visibility 0.25s; }
+  .hdr__ddpanel::before { content: ""; position: absolute; inset: -16px 0 auto; height: 16px; }
+  .hdr__dd:hover .hdr__ddpanel, .hdr__dd:focus-within .hdr__ddpanel { opacity: 1; visibility: visible; transform: none; }
+  .hdr__ddpanel a { padding: 10px 12px; font-size: 0.86rem; color: var(--ink-muted); border-radius: 3px; white-space: nowrap; }
+  .hdr__ddpanel a:hover, .hdr__ddpanel a.on { color: var(--ink); background: var(--surface-2); }
+  .hdr__ddpanel .hdr__ddall { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 3px 3px; color: var(--moss); font-size: 0.8rem; }
   .hdr__right { display: flex; align-items: center; gap: 14px; }
   .lang { display: inline-flex; padding: 2px; border: 1px solid var(--line-strong); border-radius: 3px; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em; }
   .lang a { padding: 5px 9px; border-radius: 2px; color: var(--ink-subtle); transition: color 0.3s, background 0.3s; }

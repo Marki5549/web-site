@@ -1,0 +1,231 @@
+---
+// 17.12: /compare/ за схваленим макетом: коротка відповідь, матриця можливостей, сценарії, адмінка, загальна
+// таблиця (з цінами), «що коли обрати», «коли не підійде», FAQ і джерела. Тексти — у src/data/compare.ts.
+import Base from "../layouts/Base.astro";
+import Arrow from "../components/Arrow.astro";
+import { href, type Lang } from "../i18n/ui";
+import { COMPARE, MATRIX, PRODUCTS, SOURCES } from "../data/compare";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = COMPARE[lang];
+const groups = MATRIX[lang];
+const ICON = { y: "✓", h: "◐", x: "✕", n: "—" } as const;
+const mainEntity = T.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }));
+const ourLinks: [string, string][] = (lang === "uk"
+  ? [["Можливості", "features"], ["Безпека", "security"], ["Керування", "management"], ["Інциденти", "incidents"], ["Віддалене стирання", "remote-wipe"], ["Особисті телефони", "byod"], ["Ціни", "pricing"], ["Питання", "faq"]]
+  : [["Features", "features"], ["Security", "security"], ["Management", "management"], ["Incidents", "incidents"], ["Remote wipe", "remote-wipe"], ["Personal phones", "byod"], ["Pricing", "pricing"], ["FAQ", "faq"]]) as [string, string][];
+---
+<Base lang={lang} slug="compare" title={T.nav} seoTitle={T.seoTitle} description={T.desc} pageType="FAQPage" pageData={{ mainEntity }}>
+  <section class="cp-hero">
+    <div class="wrap cp-hero__grid">
+      <div>
+        <p class="eyebrow">{T.eyebrow}</p>
+        <h1 class="display cp-hero__h" data-split data-delay="0.1" set:html={T.h1} />
+        <p class="lead">{T.lead}</p>
+      </div>
+      <figure class="cp-dev" aria-label={T.dev.h}>
+        <div class="cp-dev__h"><span>{T.dev.h}</span><span class="cp-pill">{T.dev.pill}</span></div>
+        <p class="cp-dev__c">{T.dev.code}</p>
+        <p class="cp-dev__s">{T.dev.s}</p>
+        {T.dev.rows.map(([m, txt]) => (<div class:list={["cp-dev__r", { ok: m === "y" }]}><span class:list={["ic", m]}>{ICON[m as "y" | "x"]}</span>{txt}</div>))}
+        <figcaption>{T.dev.cap}</figcaption>
+      </figure>
+    </div>
+    <nav class="wrap cp-jump" aria-label={lang === "uk" ? "Розділи сторінки" : "Page sections"}>
+      {T.jump.map(([id, l]) => <a href={`#${id}`}>{l}</a>)}
+    </nav>
+  </section>
+
+  <div class="cmp">
+    <section id="answer" class="wrap cp-sec cp-sec--first">
+      <div class="answer"><p>{T.answer}</p></div>
+    </section>
+
+    <section id="matrix" class="wrap cp-sec">
+      <p class="eyebrow">{T.mEye}</p>
+      <h2 class="h2" set:html={T.mH} />
+      <p class="lede">{T.mP}</p>
+      <div class="legend">
+        {(["y", "h", "x", "n"] as const).map((m) => (<span><span class:list={["ic", m]} aria-hidden="true">{ICON[m]}</span> {T.legend[m]}</span>))}
+      </div>
+      <div class="scroll" role="region" aria-label={T.scrollLabel} tabindex="0">
+        <table class="mx">
+          <thead><tr><th scope="col">{T.cap}</th>{PRODUCTS.map((p, i) => <th scope="col" class:list={{ us: i === 0 }}>{p}</th>)}</tr></thead>
+          <tbody>
+            {groups.map((g) => (
+              <>
+                <tr class="grp"><th colspan="7" scope="rowgroup">{g.h}</th></tr>
+                {g.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.h}</th>
+                    {r.cells.map(([m, note], i) => (
+                      <td class:list={{ us: i === 0 }}>
+                        <span class:list={["ic", m]} title={T.legend[m]} aria-label={T.legend[m]}>{ICON[m]}</span>
+                        {note && <span class="nt">{note}</span>}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">{T.note}</p>
+    </section>
+
+    <section id="scenarios" class="wrap cp-sec">
+      <p class="eyebrow">{T.sEye}</p>
+      <h2 class="h2" set:html={T.sH} />
+      <p class="lede">{T.sP}</p>
+      <div class="scs">
+        {T.scenarios.map(([h, p, o]) => (
+          <article class="sc"><p class="k">{T.if}</p><h3>{h}</h3><p>{p}</p><p class="oth"><b>{T.others}</b> {o}</p></article>
+        ))}
+      </div>
+    </section>
+
+    <section id="admin" class="wrap cp-sec">
+      <p class="eyebrow">{T.aEye}</p>
+      <h2 class="h2" set:html={T.aH} />
+      <p class="lede">{T.aP}</p>
+      <div class="ads">{T.admin.map(([h, p]) => (<div class="ad"><h3>{h}</h3><p>{p}</p></div>))}</div>
+    </section>
+
+    <section id="table" class="wrap cp-sec">
+      <p class="eyebrow">{T.tEye}</p>
+      <h2 class="h2">{T.tH}</h2>
+      <div class="scroll" role="region" aria-label={T.tScroll} tabindex="0">
+        <table class="gt">
+          <thead><tr><th scope="col">{T.tCap}</th>{PRODUCTS.map((p, i) => <th scope="col" class:list={{ us: i === 0 }}>{p}</th>)}</tr></thead>
+          <tbody>
+            {T.table.map(([h, ...cells]) => (
+              <tr>
+                <th scope="row">{h}</th>
+                {cells.map((c, i) => (
+                  <td class:list={{ us: i === 0, na: c === "—" }}>
+                    {c === "PRICE" ? (<>{T.price} <a href={href(lang, "pricing")}>{T.priceLink} →</a></>) : c}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="not-fit" class="wrap cp-sec">
+      <div class="two">
+        <div>
+          <p class="eyebrow">{T.cEye}</p>
+          <h2 class="h2">{T.cH}</h2>
+          <div class="cards">{T.choose.map(([h, p, us]) => (<div class:list={["cd", { us }]}><h3>{h}</h3><p>{p}</p></div>))}</div>
+        </div>
+        <div>
+          <p class="eyebrow">{T.nEye}</p>
+          <h2 class="h2">{T.nH}</h2>
+          <ul class="no">{T.notFit.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="wrap cp-sec">
+      <p class="eyebrow">{T.fEye}</p>
+      <h2 class="h2">{T.fH}</h2>
+      {T.faq.map(([q, a]) => (<details data-umami-event="faq-open"><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+
+    <section id="sources" class="wrap cp-sec">
+      <p class="eyebrow">{T.srcEye}</p>
+      <h2 class="h2">{T.srcH}</h2>
+      <ul class="src">
+        <li><b>SCVP:</b> {ourLinks.map(([l, s], i) => (<>{i > 0 && ", "}<a href={href(lang, s)}>{l}</a></>))}</li>
+        {SOURCES.map(([name, links]) => (
+          <li><b>{name}:</b> {links.map(([l, u], i) => (<>{i > 0 && ", "}<a href={u} rel="nofollow noopener" target="_blank">{l}</a></>))}</li>
+        ))}
+      </ul>
+      <p style="margin-top:32px"><a class="btn" href={href(lang, "pricing")}>{T.priceLink}<Arrow /></a></p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .cp-hero { position: relative; padding-top: calc(var(--header-h) + clamp(56px, 8vw, 110px)); padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .cp-hero__grid { display: grid; gap: 40px; align-items: end; }
+  .cp-hero__h { max-width: 20ch; margin: 24px 0 22px; font-size: clamp(2.2rem, 5.4vw, 4.4rem); }
+  .cp-dev { margin: 0; background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line-strong); border-radius: 22px; padding: 22px; max-width: 360px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+  .cp-dev__h { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--ink-muted); }
+  .cp-pill { font-family: var(--font-mono); font-size: 0.66rem; color: var(--warn); border: 1px solid rgba(217, 182, 108, 0.4); padding: 5px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .cp-dev__c { font: 600 2.4rem/1 var(--font-mono); letter-spacing: 0.06em; color: var(--ink); margin: 22px 0 6px; }
+  .cp-dev__s { font-size: 0.82rem; color: var(--ink-subtle); margin: 0 0 16px; }
+  .cp-dev__r { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--ink-muted); padding: 9px 0; border-top: 1px solid var(--line); }
+  .cp-dev__r.ok { color: var(--ink); }
+  .cp-dev figcaption { font-size: 0.7rem; color: var(--ink-subtle); margin-top: 10px; text-align: right; }
+  .cp-jump { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 32px; }
+  .cp-jump a { border: 1px solid var(--line-strong); color: var(--ink); padding: 8px 14px; font-size: 0.86rem; border-radius: 999px; transition: border-color 0.3s, color 0.3s; }
+  .cp-jump a:hover { border-color: var(--moss); color: var(--moss); }
+  @media (min-width: 900px) { .cp-hero__grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; } .cp-dev { justify-self: end; } }
+
+  .cmp { color: var(--ink); }
+  .cp-sec { padding-block: 56px; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+  .cp-sec--first { border-top: 0; padding-top: 36px; }
+  .cmp .h2 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); margin: 18px 0 14px; max-width: 26ch; }
+  .cmp .lede { color: var(--ink-muted); margin: 0 0 22px; max-width: 68ch; }
+  .cmp .answer { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-left: 3px solid var(--moss); padding: 24px 28px; font-size: 1.1rem; line-height: 1.6; }
+  .cmp .answer p { margin: 0; max-width: 80ch; }
+  .cmp .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.88rem; color: var(--ink-muted); margin: 0 0 14px; }
+  .cmp .legend > span { display: inline-flex; align-items: center; gap: 8px; }
+  .cmp .scroll { overflow-x: auto; border: 1px solid var(--line); background: var(--bg); }
+  .cmp table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.88rem; line-height: 1.45; }
+  .cmp .mx { min-width: 1180px; } .cmp .gt { min-width: 1000px; }
+  .cmp th, .cmp td { text-align: left; vertical-align: top; padding: 14px; border-bottom: 1px solid var(--line); }
+  .cmp thead th { font-weight: 600; font-size: 0.94rem; color: var(--ink); background: var(--surface); position: sticky; top: 0; z-index: 2; }
+  .cmp tbody th { font-weight: 500; color: var(--ink); width: 190px; position: sticky; left: 0; background: var(--bg); z-index: 1; border-right: 1px solid var(--line); }
+  .cmp td { color: var(--ink-muted); }
+  .cmp td.us { background: #121a15; color: var(--ink); }
+  .cmp thead th.us { color: var(--moss); background: #16201a; box-shadow: inset 0 3px 0 var(--moss); }
+  .cmp .nt { display: block; margin-top: 6px; font-size: 0.82rem; }
+  .cmp .na { color: var(--ink-subtle); }
+  .cmp td a { color: var(--moss); }
+  .cmp tr.grp th { position: sticky; left: 0; background: var(--surface); color: var(--moss); font: 0.72rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 14px; border-right: 0; }
+  .cmp .ic { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 0.8rem; font-weight: 700; line-height: 1; flex: none; }
+  .cmp .ic.y, .cp-dev .ic.y { background: rgba(169, 196, 154, 0.16); color: var(--moss); }
+  .cmp .ic.h { background: rgba(217, 182, 108, 0.14); color: var(--warn); }
+  .cmp .ic.x, .cp-dev .ic.x { background: rgba(224, 113, 95, 0.14); color: var(--danger); }
+  .cmp .ic.n { background: rgba(255, 255, 255, 0.04); color: var(--ink-subtle); }
+  .cp-dev .ic { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.74rem; font-weight: 700; }
+  .cmp .note { font-size: 0.84rem; color: var(--ink-muted); margin: 12px 0 0; max-width: 90ch; }
+  .cmp .scs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .cmp .sc { background: var(--bg); padding: 26px 24px; display: flex; flex-direction: column; }
+  .cmp .sc .k { font: 0.72rem/1 var(--font-mono); color: var(--moss); letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 10px; }
+  .cmp .sc h3 { font-size: 1.2rem; line-height: 1.2; font-weight: 500; margin: 0 0 12px; }
+  .cmp .sc p { color: var(--ink-muted); margin: 0 0 14px; font-size: 0.94rem; line-height: 1.6; }
+  .cmp .sc .oth { margin: auto 0 0; padding-top: 14px; border-top: 1px dashed var(--line-strong); font-size: 0.88rem; }
+  .cmp .sc .oth b { color: var(--ink); font-weight: 500; }
+  .cmp .ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; }
+  .cmp .ad { border: 1px solid var(--line); background: var(--surface); padding: 20px; position: relative; }
+  .cmp .ad::before { content: ""; position: absolute; left: -1px; top: -1px; width: 12px; height: 12px; border-left: 1px solid var(--moss); border-top: 1px solid var(--moss); }
+  .cmp .ad h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }
+  .cmp .ad p { margin: 0; font-size: 0.9rem; color: var(--ink-muted); line-height: 1.6; }
+  .cmp .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px; }
+  .cmp .cards { display: grid; gap: 12px; }
+  .cmp .cd { background: var(--surface); border: 1px solid var(--line); padding: 18px 20px; }
+  .cmp .cd h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 600; }
+  .cmp .cd p { margin: 0; font-size: 0.94rem; color: var(--ink-muted); line-height: 1.6; }
+  .cmp .cd.us { border-color: var(--line-accent); background: #121a15; }
+  .cmp ul { margin: 0; padding: 0; list-style: none; }
+  .cmp ul li { color: var(--ink-muted); padding: 12px 0 12px 28px; border-bottom: 1px solid var(--line); position: relative; line-height: 1.6; }
+  .cmp ul.no li::before { content: "✕"; position: absolute; left: 0; top: 12px; color: var(--danger); font-size: 0.8rem; }
+  .cmp .src li::before { content: "↗"; position: absolute; left: 0; top: 12px; color: var(--moss); }
+  .cmp .src li b { color: var(--ink); font-weight: 500; }
+  .cmp .src a { color: var(--moss); }
+  .cmp details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  .cmp summary { cursor: pointer; font-weight: 500; font-size: 1.05rem; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .cmp summary::-webkit-details-marker { display: none; }
+  .cmp summary::after { content: "+"; color: var(--moss); font-size: 1.4rem; line-height: 1; }
+  .cmp details[open] summary::after { content: "−"; }
+  .cmp details p { margin: 10px 0 0; color: var(--ink-muted); max-width: 80ch; line-height: 1.7; }
+  .cmp summary:focus-visible, .cmp a:focus-visible, .cmp .scroll:focus-visible { outline: 2px solid var(--moss); outline-offset: 3px; }
+  @media (max-width: 600px) { .cmp tbody th { width: 130px; } .cp-sec { padding-block: 40px; } }
+</style>

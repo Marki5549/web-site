@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { LEGAL } from "../config";
 import { LEGAL_SLUGS } from "../i18n/ui";
 import { TOPIC_SLUGS } from "../data/topics";
+import { AUDIENCE_SLUGS, INDUSTRIES_SLUG } from "../data/audiences";
 
 const V = (name: string) => `src/views/${name}.astro`;
 const SOURCES: Record<string, string[]> = {
@@ -39,6 +40,7 @@ export function lastModified(slug: string): string | undefined {
   let d: string | undefined;
   if ((LEGAL_SLUGS as readonly string[]).includes(slug)) d = LEGAL.updated;
   else if ((TOPIC_SLUGS as readonly string[]).includes(slug)) d = gitDate(["src/data/topics.ts", V("Topic")]);
+  else if ((AUDIENCE_SLUGS as readonly string[]).includes(slug) || slug === INDUSTRIES_SLUG) d = gitDate(["src/data/audiences.ts", "src/data/incidents.ts", V("Audience"), V("Industries")]);
   else if (slug in SOURCES) d = gitDate(SOURCES[slug]);
   cache.set(slug, d);
   return d;

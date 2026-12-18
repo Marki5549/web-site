@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import Arrow from "../components/Arrow.astro";
+import SecurityDeep from "../components/SecurityDeep.astro";
 import { href, type Lang } from "../i18n/ui";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -160,6 +161,9 @@ const T = {
 <Base lang={lang} slug="security" title={T.title} seoTitle={T.seo} description={T.desc}>
   <PageHero eyebrow={T.eyebrow} title={T.h1} lead={T.lead} index="02 / 08" />
 
+  <!-- 17.12: принцип, шлях повідомлення, модель даних і перевірка — перенесено з головної. -->
+  <SecurityDeep lang={lang} />
+
   <!-- Шари шифрування -->
   <section class="section">
     <div class="wrap">
@@ -273,6 +277,8 @@ const T = {
 
 <script>
   import { scrambleTo, reduced } from "../scripts/site";
+  import { initJourney } from "../scripts/home";
+  initJourney();
   const root = document.querySelector<HTMLElement>("[data-sas]");
   const btn = root?.querySelector<HTMLButtonElement>("[data-sas-btn]");
   if (root && btn) {

@@ -10,7 +10,7 @@ npm ci
 npm run build
 ```
 
-Очікуваний результат: `[build] 19 page(s) built`, з'являється тека `dist/`.
+Очікуваний результат: `[build] 47 page(s) built`, з'являється тека `dist/`.
 
 Локальний перегляд: `npm run dev` → http://localhost:4321
 
@@ -34,6 +34,13 @@ npm run build
 - `src/data/incidents.ts` — кейси інцидентів з джерелами
 - `src/data/features.ts` — каталог можливостей (сторінка «Можливості», `llms-full.txt`); тексти звірено з документацією `backup-all-projects/docs` на 04.12.2026
 - `src/data/faq.ts` — питання й відповіді (сторінка FAQ, FAQPage, `llms-full.txt`)
+- `src/data/pricing.ts` — тарифи (17.12): Team / Business / Pro з цінами, Enterprise «за запитом»; їх беруть `/pricing/`, головна, `/compare/` і `llms.txt`. Ціни міняти лише тут
+- `src/data/compare.ts` — сторінка порівняння `/compare/` (матриця, сценарії, таблиця, FAQ, джерела) за схваленим макетом
+- `src/views/Demo.astro` + `src/scripts/demo.ts` — інтерактивне демо `/demo/`: застосунок і портал у справжньому вигляді (кольори й розмітка — з `SCVPPhone/Views/Theme.swift` і екранів iOS, з `client-portal/src`; при зміні вигляду застосунку чи порталу оновлювати й демо), вигадана юрфірма, стан лише в браузері, нічого не надсилається
+- `src/data/audiences.ts` + `src/views/Audience.astro` + `src/views/Industries.astro` — меню «Для кого»: сторінки галузей (юристи, бухгалтери, медики, детективи, керівники) і огляд `/industries/`; історії беруться з `src/data/incidents.ts`
+- `src/components/PromoFilm.astro` + `src/scripts/film.ts` + `src/data/film.ts` — промо-фільм на головній (18.12): тиха заставка в рамці з розмитими краями і світінням із кольорів відео, повний фільм зі звуком у тій самій рамці, розділи (час, назви, опис), вертикальна версія на телефонах, VideoObject з Clip
+- `public/video/` — файли фільму. **Перед збіркою для викладання** запусти `scripts/video/prepare.sh` (macOS + Xcode): копіює 4 фільми з `backup-all-projects/docs/Promo-video` і робить заставки й постери. Повні фільми (~45 МБ) у git не комітяться (`.gitignore`), заставки (~1,4 МБ) і постери — комітяться
+- `src/components/SecurityDeep.astro` — принцип, шлях повідомлення, модель даних і перевірка (з головної перенесено на `/security/`)
 - `src/styles/global.css` — дизайн-система (кольори, шрифти, кнопки)
 - `src/scripts/` — анімації, 3D-сцена першого екрана, форма
 - `public/` — логотип, favicon
@@ -68,4 +75,4 @@ SoftwareApplication, FAQPage).
 
 Структуровані дані (JSON-LD) — один зв'язаний граф у `src/layouts/Base.astro`: Organization → WebSite → сторінка (WebPage / FAQPage / ContactPage) → продукт (`#scvp`) і застосунок (`#scvpphone`). Тип сторінки й додаткові поля задаються пропсами `pageType`, `pageData`, `about`; повний заголовок для пошуку — `seoTitle` (бажано до 65 символів), опис — до 160. Перевірка після викладання: https://search.google.com/test/rich-results і https://validator.schema.org.
 
-Тематичні сторінки під пошукові запити (`/secure-calls/`, `/remote-wipe/`, `/on-premise/`, `/byod/`, `/compare/` та `/en/...`) — тексти в `src/data/topics.ts`, розмітка в `src/views/Topic.astro`. Нову тему додавайте туди ж і в `TOPIC_SLUGS`; вона автоматично потрапить у підвал, sitemap і блок «Що таке SCVP» на головній (у `llms.txt` — додати рядок у `PAGE_LIST` у `src/data/facts.ts`).
+Тематичні сторінки під пошукові запити (`/secure-calls/`, `/remote-wipe/`, `/on-premise/`, `/byod/`, `/compare/` та `/en/...`) — тексти в `src/data/topics.ts`, розмітка в `src/views/Topic.astro`. Сторінки галузей меню «Для кого» (`/law-firms/`, `/accountants/`, `/clinics/`, `/investigators/`, `/executives/`, огляд `/industries/`) — у `src/data/audiences.ts` (`AUDIENCE_SLUGS`). Нову тему додавайте туди ж і в `TOPIC_SLUGS`; вона автоматично потрапить у підвал, sitemap і блок «Що таке SCVP» на головній (у `llms.txt` — додати рядок у `PAGE_LIST` у `src/data/facts.ts`).

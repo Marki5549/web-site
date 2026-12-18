@@ -1,0 +1,62 @@
+---
+// 18.12: огляд галузей (меню «Для кого» → «Усі галузі»). Картка галузі: кому, головна теза, перелік реальних
+// історій з incidents.ts.
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Arrow from "../components/Arrow.astro";
+import { AUDIENCES, AUDIENCE_SLUGS, HUB, INDUSTRIES_SLUG } from "../data/audiences";
+import { INCIDENTS } from "../data/incidents";
+import { href, type Lang } from "../i18n/ui";
+import { SITE_URL } from "../config";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const H = HUB[lang];
+const strip = (s: string) => s.replace(/<[^>]+>/g, "");
+const list = AUDIENCE_SLUGS.map((s) => {
+  const a = AUDIENCES[lang][s];
+  return { s, a, stories: a.incidents.map((id) => INCIDENTS[lang].find((x) => x.id === id)).filter(Boolean).map((x) => `${x!.year} · ${x!.org}`) };
+});
+const itemList = {
+  "@type": "ItemList",
+  itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.a.title, url: new URL(href(lang, x.s), SITE_URL).href })),
+};
+---
+<Base lang={lang} slug={INDUSTRIES_SLUG} title={H.nav} seoTitle={H.title} description={H.desc} schema={[itemList]}>
+  <PageHero eyebrow={H.eyebrow} title={H.h1} lead={H.lead} />
+
+  <section class="section">
+    <div class="wrap ind">
+      {list.map(({ s, a, stories }, i) => (
+        <a class="card ticks ind__c" href={href(lang, s)} data-reveal>
+          <span class="num">0{i + 1}</span>
+          <div class="ind__m">
+            <p class="eyebrow eyebrow--plain">{a.who}</p>
+            <h2 class="h3">{a.nav}</h2>
+            <p class="lead ind__h">{strip(a.h1)}</p>
+          </div>
+          <div class="ind__s">
+            <p class="mono ind__n">{stories.length} {H.stories}</p>
+            <ul>{stories.map((x) => <li>{x}</li>)}</ul>
+            <span class="link">{H.open}<Arrow /></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ind { display: grid; gap: 16px; }
+  .ind__c { display: grid; gap: 18px 40px; padding: clamp(24px, 3.5vw, 40px); transition: border-color 0.3s, transform 0.6s var(--ease); }
+  .ind__c:hover { border-color: var(--line-accent); transform: translateY(-4px); }
+  .ind__c:hover .h3 { color: var(--moss-bright); }
+  .ind__m { display: grid; gap: 10px; }
+  .ind__h { color: var(--ink-muted); max-width: 40ch; }
+  .ind__s { display: grid; gap: 10px; align-content: start; }
+  .ind__n { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warn); }
+  .ind__s ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .ind__s li { color: var(--ink-muted); font-size: 0.9rem; }
+  .ind__s .link { justify-self: start; margin-top: 6px; }
+  @media (min-width: 1000px) { .ind__c { grid-template-columns: 60px 1.3fr 1fr; align-items: start; } }
+</style>

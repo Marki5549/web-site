@@ -32,7 +32,7 @@ function initHero() {
   else addEventListener("load", () => idle(start), { once: true });
 }
 
-function initJourney() {
+export function initJourney() {
   const section = document.querySelector<HTMLElement>("[data-journey]");
   const pin = document.querySelector<HTMLElement>("[data-journey-pin]");
   const jv = document.querySelector<HTMLElement>("[data-jv]");

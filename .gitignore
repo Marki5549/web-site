@@ -8,3 +8,7 @@ web-site.bundle
 web-site-update.bundle
 web-site-v2.bundle
 web-site-v3.bundle
+
+# 18.12: повні промо-фільми (~45 МБ кожен) — кладе scripts/video/prepare.sh перед збіркою
+public/video/promo-??-wide.mp4
+public/video/promo-??-tall.mp4

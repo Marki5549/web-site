@@ -15,6 +15,8 @@ export const PAGES = [
   "incidents",
   "faq",
   "contact",
+  "pricing",
+  "demo",
 ] as const;
 export const LEGAL_SLUGS = ["privacy", "terms", "cookies", "legal", "responsible-disclosure"] as const;
 export type LegalSlug = (typeof LEGAL_SLUGS)[number];
@@ -38,6 +40,9 @@ export const ui = {
       deployment: "Розгортання",
       incidents: "Інциденти",
       faq: "Питання",
+      pricing: "Ціни",
+      demo: "Демо",
+      audience: "Для кого",
     },
     cta: "Запросити демо",
     menu: "Меню",
@@ -69,6 +74,9 @@ export const ui = {
       deployment: "Deployment",
       incidents: "Incidents",
       faq: "FAQ",
+      pricing: "Pricing",
+      demo: "Demo",
+      audience: "Who it’s for",
     },
     cta: "Request a demo",
     menu: "Menu",

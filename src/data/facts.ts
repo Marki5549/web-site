@@ -5,6 +5,7 @@ import { href, type Lang } from "../i18n/ui";
 import { FAQ } from "./faq";
 import { INCIDENTS } from "./incidents";
 import { FEATURES, CATS } from "./features";
+import { PLANS } from "./pricing";
 
 const abs = (lang: Lang, slug = "") => new URL(href(lang, slug), SITE_URL).href;
 
@@ -16,9 +17,17 @@ export const NAME_NOTE =
   "SCVP here means the Secure Corporate Voice Platform by SCVP Solutions (scvpsolutions.com), with the employee app SCVPPhone. It is not related to SCVP, the Server-based Certificate Validation Protocol (RFC 5055).";
 
 export const PAGE_LIST: [string, string, string][] = [
-  ["", "Home", "What SCVP is, how a message travels, what the server can and cannot see, deployment models."],
+  ["", "Home", "A two-minute video presentation with chapters (dedicated server, hardware attestation, trust colours, ZRTP and the security code, files, Zero Sight, duress PIN, portal and remote wipe), what SCVP is, the problems it solves for companies, how it works in three steps, how it differs from Signal and WhatsApp, pricing in short."],
+  ["pricing", "Pricing", "Hosted plans with a dedicated server per company: Team 10 licences $129/month, Business 25 licences $299/month, Pro 50 licences $549/month (USD, excluding VAT); Enterprise (more than 50 licences or a server in the customer’s infrastructure) on request."],
+  ["demo", "Interactive demo", "A browser demo of the SCVPPhone app and the administrator portal, matching their real look, with a fictional law firm: chats and contacts, a call with a verification code, Zero Sight, approving a new phone in administrator mode, revocation with wipe, Emergency mode and the audit log."],
+  ["industries", "Industries", "Who SCVP is for: law firms, accounting and finance teams, clinics, investigation agencies and executives — with real incidents in each field."],
+  ["law-firms", "For lawyers", "Why personal messengers are a risk for client confidentiality, real incidents (Vaza Jato, Grubman Shire Meiselas, TeleMessage), what SCVP gives a law firm (own server, device approval, revocation and wipe when a lawyer leaves or a phone is seized), a typical day, limits, FAQ."],
+  ["accountants", "For accountants and finance teams", "Deepfake “CEO” payment fraud and how a closed, administrator-approved directory and the call verification code close it; real incidents (Arup, a UK energy firm in 2019, SS7 interception of bank SMS codes), limits, FAQ."],
+  ["clinics", "For healthcare", "Patient data in personal messengers; real incidents (NHS Lanarkshire WhatsApp group reprimanded by the ICO, the Vastaamo therapy-records breach); staff-only conversations, no history on the server, EXIF removal, auto-delete; limits (not a medical records system), FAQ."],
+  ["investigators", "For investigators and security teams", "Carrier interception, hackers for hire and seized field phones; real incidents (Salt Typhoon, SS7/O2 2017, Dark Basin); sign-in without a phone number or SMS, device approval, remote wipe, unusual-movement alerts; limits (metadata, spyware), FAQ."],
+  ["executives", "For executives", "Executive impersonation with cloned voices and fake accounts; real incidents (Ferrari, WPP, LastPass, Signalgate); closed directory, verification code, dedicated server, Emergency mode, audit log; limits, FAQ."],
   ["features", "Features", "Every feature of the app, portal and server, with its limits; interactive demos of the security policies."],
-  ["security", "Security", "Encryption layers, the call security code, on-device data protection, access control, threat model with limits."],
+  ["security", "Security", "Encryption principle, an animated message path, what the server can and cannot see, independent verification, encryption layers, the call security code, on-device data protection, access control, threat model with limits."],
   ["platform", "How it works", "Architecture diagram, step-by-step scenarios (call, message, new device, revocation), standards used."],
   ["app", APP_NAME, "The iOS and Android app: calls, messages and files, conversation security, app lock, contacts."],
   ["management", "Management", "Administrator portal: device approval, revocation and remote wipe, Emergency mode, audit log, Telegram alerts, encryption check, server status."],
@@ -29,7 +38,7 @@ export const PAGE_LIST: [string, string, string][] = [
   ["remote-wipe", "Remote wipe and device revocation", "What happens when a phone is lost: immediate revocation, remote wipe of the app’s data on iPhone and Android with device confirmation, wipe PIN, Emergency mode, limits."],
   ["on-premise", "Dedicated and on-premise server", "One server per company: Hosted or Sovereign (on-premise); what the server stores and cannot see; requirements for self-hosting."],
   ["byod", "Personal phones (BYOD)", "Work calls and messages on employees’ own phones without MDM: app-level encryption and lock, wipe of app data only, what the company can and cannot see."],
-  ["compare", "SCVP vs Signal, WhatsApp, Threema, Wire, Element", "How SCVP differs from consumer and enterprise secure messengers, and when SCVP is not the right fit."],
+  ["compare", "SCVP vs Signal, WhatsApp, Threema, Wire, Element", "A feature matrix based on the vendors’ official pages (12 December 2026), incident scenarios, administrator features, an overview table with encryption, servers, metadata and prices, when SCVP is not the right fit, and sources."],
   ["contact", "Request a demo", "Contact form for a demonstration."],
 ];
 
@@ -45,6 +54,10 @@ export function llmsTxt(): string {
     "",
     "## Pages",
     ...PAGE_LIST.map(([slug, title, d]) => `- [${title}](${abs("en", slug)}): ${d}`),
+    "",
+    "## Pricing",
+    "Hosted plans: a dedicated SCVP server for the company on a VPS run by SCVP Solutions. USD per month, excluding VAT; one licence = one active device; every plan includes all features.",
+    ...PLANS.en.map((p) => p.price === null ? `- ${p.name}: more than 50 licences or a server in the customer’s own infrastructure (Sovereign) — price on request` : `- ${p.name}: ${p.licences} licences — $${p.price}/month (${p.unitLabel})`),
     "",
     "## Policies",
     `- [Privacy policy](${abs("en", "privacy")}): data collected on the website; no cookies, no third-party trackers`,
@@ -137,6 +150,7 @@ ${(Object.keys(CATS.en) as (keyof typeof CATS.en)[])
 - Hosted: vendor runs the server; the vendor has technical access to the server but not to content because there are no content keys on it. Server sign-ins are recorded in the log and in Telegram.
 - Sovereign: the server runs inside the customer’s perimeter under its own administrators.
 - Licensing is by simultaneously active devices: a seat is taken only by an approved device whose data has not been wiped.
+- Pricing (Hosted, a dedicated server on a VPS run by SCVP Solutions; USD per month, excluding VAT): ${PLANS.en.map((p) => p.price === null ? `${p.name} — more than 50 licences or a server in the customer’s infrastructure (Sovereign), price on request` : `${p.name} — ${p.licences} licences, $${p.price}/month (${p.unitLabel})`).join("; ")}. Every plan includes all features. Details: ${abs("en", "pricing")}
 - Onboarding: the vendor creates the company; the company administrator sets a password and enables 2FA via a one-time link (valid 24 hours) and creates users, marking one or two as administrators in the app; the first administrator’s phone is confirmed in the portal by its code and creates the company administrator key; from then on each employee signs in, sees a 6-character code, and the administrator in the app compares it and signs the approval.
 
 ## Stated limitations

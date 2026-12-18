@@ -4,6 +4,7 @@
 import { href, type Lang } from "../i18n/ui";
 
 export const TOPIC_SLUGS = ["secure-calls", "remote-wipe", "on-premise", "byod", "compare"] as const;
+// 18.12: юрфірми переїхали в audiences.ts (меню «Для кого» — галузі).
 export type TopicSlug = (typeof TOPIC_SLUGS)[number];
 
 export interface TopicBlock { id: string; h: string; p?: string[]; ul?: string[] }
@@ -160,11 +161,11 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
     byod: {
       nav: "Особисті телефони",
-      title: "BYOD: робочий зв'язок на особистих телефонах — SCVP",
-      desc: "SCVP на особистих телефонах (BYOD): робочий зв'язок в окремому застосунку без MDM, стирання лише даних застосунку. Що бачить компанія, а що ні.",
-      eyebrow: "Особисті телефони",
-      h1: "Робочий зв'язок на особистому телефоні — <em>без контролю над рештою телефона.</em>",
-      lead: "Співробітник встановлює SCVPPhone на власний iPhone або Android. Робочі розмови живуть в окремому застосунку з власним шифруванням і блокуванням, а компанія керує лише цим застосунком — не телефоном.",
+      title: "BYOD-застосунок для робочих дзвінків і чатів без MDM — SCVP",
+      desc: "SCVPPhone — BYOD-застосунок для робочих дзвінків і чатів на особистих телефонах: без MDM, наскрізне шифрування, стирання лише робочих даних. iOS і Android.",
+      eyebrow: "BYOD-застосунок",
+      h1: "BYOD-застосунок для робочих дзвінків і чатів — <em>без контролю над рештою телефона.</em>",
+      lead: "SCVPPhone — BYOD-застосунок: співробітник встановлює його на власний iPhone або Android. Робочі розмови живуть в окремому застосунку з власним шифруванням і блокуванням, а компанія керує лише цим застосунком — не телефоном.",
       points: [
         "Не потрібен профіль керування пристроєм (MDM): усе керування — в межах застосунку.",
         "Віддалене стирання стосується лише даних застосунку.",
@@ -197,8 +198,12 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
         ["Чи потрібен MDM, щоб використовувати SCVP на особистих телефонах?", "Ні. Підтвердження пристроїв, політики, відкликання й стирання працюють у межах застосунку SCVPPhone без профілю керування телефоном."],
         ["Чи може компанія стерти мій особистий телефон?", "Ні. Віддалене стирання видаляє лише дані застосунку SCVPPhone. Фото, інші застосунки й особисті дані лишаються."],
         ["Чи бачить компанія, де я перебуваю?", "Ні, GPS не використовується. Лише якщо ви погодилися і компанія ввімкнула політику «Незвичне переміщення пристрою», сервер визначає місто й країну за IP-адресою; історія міст зберігається 7 днів."],
+        ["Що таке BYOD-застосунок?", "BYOD (bring your own device) — коли співробітники працюють на власних телефонах. BYOD-застосунок відокремлює робоче від особистого: компанія керує лише ним, а не всім телефоном. SCVPPhone робить так для дзвінків, повідомлень і файлів."],
+        ["На яких телефонах працює SCVPPhone?", "iPhone з iOS 16.6 і новіше та Android 8.0 і новіше. Номер телефону й SMS для входу не потрібні."],
+        ["Як співробітник починає працювати?", "Встановлює SCVPPhone, входить з ідентифікатором компанії, внутрішнім номером і паролем, а потім звіряє 6-символьний код з адміністратором. Після схвалення телефон активується сам."],
+        ["Скільки це коштує?", "Від $129 на місяць без ПДВ за 10 ліцензій з окремим сервером компанії; ліцензія — один активний пристрій. Деталі — на сторінці «Ціни»."],
       ],
-      related: ["app", "remote-wipe", "security"],
+      related: ["app", "remote-wipe", "pricing", "security"],
     },
     compare: {
       nav: "SCVP і інші месенджери",
@@ -380,11 +385,11 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
     },
     byod: {
       nav: "Personal phones (BYOD)",
-      title: "BYOD: secure work messaging on personal phones — SCVP",
-      desc: "SCVP on personal phones (BYOD): work calls and messages in a separate app, no MDM, remote wipe of app data only. What the company can and cannot see.",
-      eyebrow: "BYOD",
-      h1: "Work communication on a personal phone — <em>without control over the rest of it.</em>",
-      lead: "Employees install SCVPPhone on their own iPhone or Android. Work conversations live in a separate app with its own encryption and lock, and the company manages only that app — not the phone.",
+      title: "BYOD app for secure work calls and messaging, no MDM — SCVP",
+      desc: "SCVPPhone is a BYOD app for work calls and chats on employees’ own phones: no MDM, end-to-end encryption, remote wipe of app data only. iOS and Android.",
+      eyebrow: "BYOD app",
+      h1: "A BYOD app for work calls and chats — <em>without control over the rest of the phone.</em>",
+      lead: "SCVPPhone is a BYOD app: employees install it on their own iPhone or Android. Work conversations live in a separate app with its own encryption and lock, and the company manages only that app — not the phone.",
       points: [
         "No mobile device management (MDM) profile is needed: all control stays inside the app.",
         "A remote wipe affects only the app’s data.",
@@ -417,8 +422,12 @@ export const TOPICS: Record<Lang, Record<TopicSlug, Topic>> = {
         ["Do we need MDM to use SCVP on personal phones?", "No. Device approval, policies, revocation and wipe work inside the SCVPPhone app without a device management profile."],
         ["Can the company wipe my personal phone?", "No. A remote wipe deletes only the SCVPPhone app’s data. Photos, other apps and personal data stay."],
         ["Can the company see where I am?", "No GPS is used. Only if you consented and the company enabled the “Unusual device movement” policy does the server derive city and country from the IP address; the city history is kept for 7 days."],
+        ["What is a BYOD app?", "BYOD (bring your own device) means employees work on their own phones. A BYOD app keeps work separate from personal: the company manages only the app, not the whole phone. SCVPPhone does this for calls, messages and files."],
+        ["Which phones does SCVPPhone support?", "iPhone on iOS 16.6 or later and Android 8.0 or later. No phone number or SMS is needed to sign in."],
+        ["How does an employee get started?", "They install SCVPPhone, sign in with the company identifier, their internal number and password, then compare a 6-character code with the administrator. Once approved, the phone activates by itself."],
+        ["How much does it cost?", "From $129 a month excluding VAT for 10 licences with the company’s dedicated server; one licence is one active device. Details on the Pricing page."],
       ],
-      related: ["app", "remote-wipe", "security"],
+      related: ["app", "remote-wipe", "pricing", "security"],
     },
     compare: {
       nav: "SCVP vs other messengers",

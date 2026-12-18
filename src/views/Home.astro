@@ -2,11 +2,14 @@
 import Base from "../layouts/Base.astro";
 import Arrow from "../components/Arrow.astro";
 import Device from "../components/Device.astro";
+import PromoFilm from "../components/PromoFilm.astro";
+import { FILM, FILM_DATE } from "../data/film";
 import { href, type Lang } from "../i18n/ui";
 import { INCIDENTS, CAUSE_LABEL } from "../data/incidents";
 import { featureCount } from "../data/features";
 import { APP_SCREENS, SITE_URL } from "../config";
 import { TOPICS, TOPIC_SLUGS } from "../data/topics";
+import { AUDIENCES, AUDIENCE_SLUGS, HUB } from "../data/audiences";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -31,14 +34,58 @@ const T = {
     ],
     wMore: "Під конкретну задачу",
     wNote: "SCVP Solutions не пов'язана з протоколом перевірки сертифікатів SCVP (Server-based Certificate Validation Protocol, RFC 5055).",
-    eyebrow: "Secure Corporate Voice Platform",
-    h1: "Захищений зв'язок для компаній, <em>де інформація має ціну.</em>",
-    lead: "Дзвінки та месенджер для юридичних, фінансових і керівних команд. Наскрізне шифрування, окремий сервер для кожної компанії і повний контроль над пристроями співробітників.",
-    cta: "Запросити демо",
-    how: "Архітектура захисту",
-    labelA: "Пристрій A · ZRTP",
+    // 17.12: головна мовою вигоди (план SEO/GEO); техніка — на /security/ (SecurityDeep).
+    eyebrow: "Захищений зв'язок для компаній",
+    h1: "Робочі дзвінки й чати, <em>які не прочитає ніхто — навіть ми.</em>",
+    lead: "Для компаній, де інформація має ціну: юридичних, фінансових і керівних команд. Окремий сервер вашої компанії, контроль над кожним телефоном співробітника і стирання втраченого за секунди.",
+    cta: "Спробувати демо",
+    how: "Запросити презентацію",
+    labelA: "Ваш телефон",
     labelS: "Сервер · ключа немає",
-    labelB: "Пристрій B · ZRTP",
+    labelB: "Телефон колеги",
+    pbEye: "Знайомо?",
+    pbH: "Робоче листування <em>живе там, де компанія його не контролює.</em>",
+    problems: [
+      ["Справи клієнтів — в особистому WhatsApp", "Компанія не бачить, на яких телефонах відкрито робочі розмови, і не може нічого з цим зробити.", "У SCVP кожен новий телефон працює лише після схвалення адміністратором."],
+      ["Співробітник пішов — листування лишилося", "Роки розмов з клієнтами їдуть разом з особистим телефоном колишнього працівника.", "Адміністратор відкликає доступ і стирає робочі дані, не чіпаючи особистих."],
+      ["Телефон утрачено чи вилучено", "Хтось інший тримає в руках усе робоче листування, і зупинити це вже нічим.", "Відкликання за секунди, віддалене стирання й PIN примусу на екрані блокування."],
+    ],
+    dmEye: "Демо",
+    dmH: "Спробуйте застосунок і портал <em>без реєстрації.</em>",
+    dmP: "Поклацайте чати, прийміть дзвінок з кодом безпеки, увімкніть Zero Sight, а в порталі відкличте телефон — і побачите, що відбувається з ним за секунду.",
+    dmBtn: "Відкрити демо",
+    stEye: "Як це працює",
+    stH: "Три кроки <em>до першого захищеного дзвінка.</em>",
+    stepsHome: [
+      ["Ми розгортаємо ваш сервер", "Окремий сервер лише для вашої компанії — у нашій інфраструктурі або у вашій. Ключів до змісту на ньому немає."],
+      ["Адміністратор схвалює телефони", "Співробітник встановлює SCVPPhone на iPhone чи Android, а адміністратор підтверджує кожен телефон підписом зі свого."],
+      ["Команда дзвонить і пише", "Дзвінки, повідомлення й файли шифруються на телефоні й розшифровуються лише в співрозмовника."],
+    ],
+    stMore: "Технічна архітектура",
+    vsEye: "Порівняння",
+    vsH: "Чим SCVP відрізняється <em>від Signal і WhatsApp.</em>",
+    vsCols: ["", "Signal / WhatsApp", "SCVP"],
+    vsRows: [
+      ["Наскрізне шифрування", "є", "є, обов'язкове"],
+      ["Хто схвалює новий телефон", "сам користувач", "адміністратор компанії"],
+      ["Стерти робочі дані з утраченого телефону", "ні", "так, з підтвердженням"],
+      ["Сервер", "спільний для всіх", "окремий для вашої компанії"],
+      ["Обліковий запис", "особистий номер телефону", "належить компанії, без SMS"],
+    ],
+    vsMore: "Повне порівняння з Threema, Wire і Element",
+    prEye: "Ціни",
+    prH: "Від $129 на місяць <em>за 10 ліцензій.</em>",
+    prP: "$12,90 за ліцензію з окремим сервером для вашої компанії. Без доплат за функції. Понад 50 ліцензій або сервер у вашій інфраструктурі — за запитом.",
+    prBtn: "Усі тарифи",
+    faqEye: "Питання",
+    faqH: "Коротко про головне",
+    faqHome: [
+      ["Чи можете ви прочитати наші розмови?", "Ні. Ключі створюються й зберігаються лише на телефонах. Сервер передає шифротекст і не зберігає історії листування."],
+      ["Що буде, якщо співробітник утратить телефон?", "Адміністратор відкликає доступ одразу й за потреби стирає дані застосунку. Особисті фото й інші застосунки не зачіпаються."],
+      ["Чи потрібен MDM чи окремий робочий телефон?", "Ні. SCVPPhone працює на особистих iPhone і Android, а керування стосується лише самого застосунку."],
+      ["Скільки коштує?", "Від $129 на місяць без ПДВ за 10 ліцензій з окремим сервером. Деталі — на сторінці «Ціни»."],
+    ],
+    faqAll: "Усі питання",
     specs: [["Голос", "ZRTP · SRTP"], ["Повідомлення", "E2EE · forward secrecy"], ["Ключі на сервері", "відсутні"], ["Розгортання", "Hosted · Sovereign"]],
     scroll: "Далі",
     marquee: ["Наскрізне шифрування", "Код безпеки в кожному дзвінку", "Окремий ключ для кожного повідомлення", "Окремий сервер для кожної компанії", "Підтвердження пристроїв", "Віддалене стирання", "PIN видалення", "Журнал дій з хеш-ланцюгом"],
@@ -158,14 +205,57 @@ const T = {
     ],
     wMore: "For your use case",
     wNote: "Not to be confused with SCVP, the Server-based Certificate Validation Protocol (RFC 5055).",
-    eyebrow: "Secure Corporate Voice Platform",
-    h1: "Secure communication for companies <em>where information has a price.</em>",
-    lead: "Calls and messaging for legal, financial and executive teams. End-to-end encryption, a dedicated server for every company and full control over employees’ devices.",
-    cta: "Request a demo",
-    how: "Security architecture",
-    labelA: "Device A · ZRTP",
+    eyebrow: "Secure communication for business",
+    h1: "Work calls and chats <em>no one can read — not even us.</em>",
+    lead: "For companies where information has a price: legal, financial and executive teams. Your company’s own server, control over every employee phone and a lost phone wiped in seconds.",
+    cta: "Try the demo",
+    how: "Request a presentation",
+    labelA: "Your phone",
     labelS: "Server · no key",
-    labelB: "Device B · ZRTP",
+    labelB: "Colleague’s phone",
+    pbEye: "Sound familiar?",
+    pbH: "Work conversations live <em>where the company has no control.</em>",
+    problems: [
+      ["Client matters in personal WhatsApp", "The company cannot see which phones hold work conversations and can do nothing about it.", "In SCVP every new phone works only after the administrator approves it."],
+      ["Someone leaves — the conversations stay", "Years of client conversations leave with a former employee’s personal phone.", "The administrator revokes access and wipes work data without touching personal data."],
+      ["A phone is lost or seized", "Someone else now holds every work conversation, and nothing stops it.", "Revocation in seconds, remote wipe and a duress PIN on the lock screen."],
+    ],
+    dmEye: "Demo",
+    dmH: "Try the app and the portal <em>without sign-up.</em>",
+    dmP: "Click through chats, take a call with a security code, turn on Zero Sight, then revoke a phone in the portal and watch what happens to it a second later.",
+    dmBtn: "Open the demo",
+    stEye: "How it works",
+    stH: "Three steps <em>to the first secure call.</em>",
+    stepsHome: [
+      ["We deploy your server", "A dedicated server for your company only — in our infrastructure or yours. There are no content keys on it."],
+      ["The administrator approves phones", "Employees install SCVPPhone on iPhone or Android, and the administrator confirms each phone with a signature from their own."],
+      ["Your team calls and messages", "Calls, messages and files are encrypted on the phone and decrypted only on the other party’s phone."],
+    ],
+    stMore: "Technical architecture",
+    vsEye: "Comparison",
+    vsH: "How SCVP differs <em>from Signal and WhatsApp.</em>",
+    vsCols: ["", "Signal / WhatsApp", "SCVP"],
+    vsRows: [
+      ["End-to-end encryption", "yes", "yes, mandatory"],
+      ["Who approves a new phone", "the user", "the company administrator"],
+      ["Wipe work data from a lost phone", "no", "yes, with confirmation"],
+      ["Server", "shared by everyone", "dedicated to your company"],
+      ["Account", "a personal phone number", "owned by the company, no SMS"],
+    ],
+    vsMore: "Full comparison with Threema, Wire and Element",
+    prEye: "Pricing",
+    prH: "From $129 a month <em>for 10 licences.</em>",
+    prP: "$12.90 per licence with a dedicated server for your company. No add-on fees. More than 50 licences or a server in your infrastructure — on request.",
+    prBtn: "All plans",
+    faqEye: "FAQ",
+    faqH: "The essentials",
+    faqHome: [
+      ["Can you read our conversations?", "No. Keys are created and stored only on the phones. The server relays ciphertext and keeps no message history."],
+      ["What if an employee loses their phone?", "The administrator revokes access at once and, if needed, wipes the app’s data. Personal photos and other apps are not touched."],
+      ["Do we need MDM or separate work phones?", "No. SCVPPhone runs on personal iPhones and Android phones, and management covers only the app itself."],
+      ["How much does it cost?", "From $129 a month excluding VAT for 10 licences with a dedicated server. Details on the Pricing page."],
+    ],
+    faqAll: "All questions",
     specs: [["Voice", "ZRTP · SRTP"], ["Messages", "E2EE · forward secrecy"], ["Keys on server", "none"], ["Deployment", "Hosted · Sovereign"]],
     scroll: "Next",
     marquee: ["End-to-end encryption", "Security code on every call", "A separate key for every message", "A dedicated server per company", "Device approval", "Remote wipe", "Wipe PIN", "Hash-chained audit log"],
@@ -288,8 +378,32 @@ const productLd = {
   hasPart: { "@id": `${SITE_URL}/#scvpphone` },
   publisher: { "@id": `${SITE_URL}/#organization` },
 };
+// 18.12: промо-фільм для пошуковиків і ШІ: VideoObject з розділами (Clip) — посилання #film-<секунда>.
+const film = FILM[lang];
+const homeUrl = new URL(lang === "uk" ? "/" : "/en/", SITE_URL).href;
+const iso = (s: number) => `PT${Math.floor(s / 60)}M${Math.round(s % 60)}S`;
+const filmLd = {
+  "@type": "VideoObject",
+  "@id": `${homeUrl}#film`,
+  name: film.name,
+  description: film.description,
+  thumbnailUrl: [new URL(film.files.thumb, SITE_URL).href, new URL(film.files.widePoster, SITE_URL).href],
+  uploadDate: FILM_DATE,
+  duration: iso(film.duration),
+  contentUrl: new URL(film.files.wide, SITE_URL).href,
+  inLanguage: lang,
+  publisher: { "@id": `${SITE_URL}/#organization` },
+  about: { "@id": `${SITE_URL}/#scvp` },
+  hasPart: film.chapters.map(([t, title], i) => ({
+    "@type": "Clip",
+    name: title,
+    startOffset: Math.floor(t),
+    endOffset: Math.floor(film.chapters[i + 1]?.[0] ?? film.duration),
+    url: `${homeUrl}#film-${Math.floor(t)}`,
+  })),
+};
 ---
-<Base lang={lang} slug="" title={T.title} description={T.desc} schema={[productLd]}>
+<Base lang={lang} slug="" title={T.title} description={T.desc} schema={[productLd, filmLd]}>
   <!-- ============================== HERO ============================== -->
   <section class="hero" data-hero>
     <div class="hero__stage">
@@ -305,31 +419,96 @@ const productLd = {
         <h1 class="display hero__title" data-split data-delay="0.2" set:html={T.h1} />
         <p class="lead hero__in" style="--d:.6s">{T.lead}</p>
         <div class="hero__btns hero__in" style="--d:.75s">
-          <a class="btn" href={href(lang, "contact")} data-magnetic data-umami-event="cta-demo" data-umami-event-place="hero">{T.cta}<Arrow /></a>
-          <a class="btn btn--ghost" href={href(lang, "security")}>{T.how}</a>
+          <a class="btn" href={href(lang, "demo")} data-magnetic data-umami-event="try-demo" data-umami-event-place="hero">{T.cta}<Arrow /></a>
+          <a class="btn btn--ghost" href={href(lang, "contact")} data-umami-event="cta-demo" data-umami-event-place="hero">{T.how}</a>
         </div>
       </div>
-      <dl class="hero__specs ticks hero__in" style="--d:.9s">
-        {T.specs.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
-      </dl>
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      {[...T.marquee, ...T.marquee].map((m) => <span class="marquee__item">{m}</span>)}
-    </div>
-  </div>
+  <!-- ============================ 18.12: ФІЛЬМ ============================ -->
+  <PromoFilm lang={lang} />
 
-  <!-- ============================== KPI ============================== -->
-  <section class="kpi">
-    <div class="wrap kpi__grid">
-      {T.kpi.map(([n, u, l]) => (
-        <div class="kpi__i" data-reveal>
-          <p class="kpi__n"><span data-count={n}>{n}</span><em>{u}</em></p>
-          <p class="small">{l}</p>
-        </div>
-      ))}
+  <!-- ============================ 17.12: ЗНАЙОМО? ============================ -->
+  <section class="section problems">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.pbEye}</p>
+        <h2 class="h2" data-split set:html={T.pbH} />
+      </div>
+      <div class="problems__grid">
+        {T.problems.map(([h, p, fix]) => (
+          <article class="card ticks problem" data-reveal>
+            <h3 class="h3">{h}</h3>
+            <p class="body">{p}</p>
+            <p class="problem__fix"><span class="pill pill--ok"><i></i>SCVP</span>{fix}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ ДЕМО ============================ -->
+  <section class="section section--line demoband">
+    <div class="wrap demoband__grid">
+      <div>
+        <p class="eyebrow" data-reveal>{T.dmEye}</p>
+        <h2 class="h2" data-split set:html={T.dmH} style="margin-top:22px" />
+        <p class="lead" data-reveal style="margin-top:24px">{T.dmP}</p>
+        <p style="margin-top:28px" data-reveal><a class="btn" href={href(lang, "demo")} data-magnetic data-umami-event="try-demo" data-umami-event-place="home-band">{T.dmBtn}<Arrow /></a></p>
+      </div>
+      <a class="demoband__phone" href={href(lang, "demo")} aria-label={T.dmBtn} data-reveal>
+        <span class="dp__top"><b>{lang === "uk" ? "Олена К." : "Olena K."}</b><i>{lang === "uk" ? "у мережі" : "online"}</i></span>
+        <span class="dp__b dp__b--in"><i style="width:80%"></i><i style="width:55%"></i></span>
+        <span class="dp__b dp__b--out"><i style="width:70%"></i></span>
+        <span class="dp__b dp__b--in"><i style="width:60%"></i></span>
+        <span class="dp__sas"><small>{lang === "uk" ? "Код безпеки" : "Security code"}</small>7F·K2</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================ 3 КРОКИ ============================ -->
+  <section class="section section--line steps3">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.stEye}</p>
+        <h2 class="h2" data-split set:html={T.stH} />
+      </div>
+      <ol class="steps3__list">
+        {T.stepsHome.map(([h, p], i) => (<li data-reveal><span class="num">0{i + 1}</span><h3 class="h3">{h}</h3><p class="body">{p}</p></li>))}
+      </ol>
+      <p style="margin-top:32px" data-reveal><a class="link" href={href(lang, "security")}>{T.stMore}<Arrow /></a></p>
+    </div>
+  </section>
+
+  <!-- ============================ VS SIGNAL / WHATSAPP ============================ -->
+  <section class="section section--line vs">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-reveal>{T.vsEye}</p>
+        <h2 class="h2" data-split set:html={T.vsH} />
+      </div>
+      <div class="table-scroll" data-reveal>
+        <table class="vs__t">
+          <thead><tr>{T.vsCols.map((c, i) => <th scope="col" class:list={{ us: i === 2 }}>{c}</th>)}</tr></thead>
+          <tbody>{T.vsRows.map(([k, a, b]) => (<tr><th scope="row">{k}</th><td>{a}</td><td class="us">{b}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p style="margin-top:28px" data-reveal><a class="link" href={href(lang, "compare")}>{T.vsMore}<Arrow /></a></p>
+    </div>
+  </section>
+
+  <!-- ============================ ЦІНИ ============================ -->
+  <section class="section section--line priceband">
+    <div class="wrap priceband__in">
+      <div>
+        <p class="eyebrow" data-reveal>{T.prEye}</p>
+        <h2 class="h2" data-split set:html={T.prH} style="margin-top:22px" />
+      </div>
+      <div data-reveal>
+        <p class="lead">{T.prP}</p>
+        <p style="margin-top:24px"><a class="btn" href={href(lang, "pricing")} data-umami-event="pricing-open" data-umami-event-place="home">{T.prBtn}<Arrow /></a></p>
+      </div>
     </div>
   </section>
 
@@ -343,6 +522,8 @@ const productLd = {
       </div>
       <div class="what__side" data-reveal>
         <ul class="what__list">{T.wList.map((x) => <li>{x}</li>)}</ul>
+        <p class="eyebrow eyebrow--plain">{HUB[lang].nav}</p>
+        <p class="what__links">{AUDIENCE_SLUGS.map((s) => <a class="link" href={href(lang, s)}>{AUDIENCES[lang][s].nav}<Arrow /></a>)}</p>
         <p class="eyebrow eyebrow--plain">{T.wMore}</p>
         <p class="what__links">{TOPIC_SLUGS.map((s) => <a class="link" href={href(lang, s)}>{TOPICS[lang][s].nav}<Arrow /></a>)}</p>
         <p class="small what__note">{T.wNote}</p>
@@ -379,143 +560,6 @@ const productLd = {
     </div>
   </section>
 
-  <!-- ============================= ПРИНЦИП ============================= -->
-  <section class="section section--line intro">
-    <div class="wrap intro__in">
-      <p class="eyebrow" data-reveal>{T.introEye}</p>
-      <p class="intro__text" data-scrub>{T.intro}</p>
-    </div>
-  </section>
-
-  <!-- ===================== ШЛЯХ ПОВІДОМЛЕННЯ ===================== -->
-  <section class="journey" id="journey" data-journey>
-    <div class="journey__pin" data-journey-pin>
-      <div class="wrap journey__grid">
-        <div class="journey__copy">
-          <p class="eyebrow">{T.jEye}</p>
-          <h2 class="h2 journey__h" set:html={T.jH} />
-          <ol class="journey__steps">
-            {T.steps.map(([h, p], i) => (
-              <li class="jstep" data-jstep={i}>
-                <span class="num">0{i + 1}</span>
-                <div><h3 class="h4">{h}</h3><p class="body">{p}</p></div>
-              </li>
-            ))}
-          </ol>
-          <div class="journey__bar"><i data-journey-bar></i></div>
-        </div>
-
-        <div class="jv" data-jv data-step="0" aria-hidden="true">
-          <div class="jv__phone jv__phone--a">
-            <p class="jv__who">{T.you}</p>
-            <div class="jv__bubble jv__bubble--in jv__old">{T.old1}</div>
-            <div class="jv__bubble jv__bubble--out jv__old">{T.old2}</div>
-            <div class="jv__bubble jv__bubble--out jv__main"><span data-bubble-a>{T.msg}</span><em class="jv__lock">E2EE</em></div>
-            <div class="jv__sas"><span>{T.sasLabel}</span><b>7K·Q3</b><em>{T.match}</em></div>
-          </div>
-
-          <div class="jv__mid jv__node--s">
-            <div class="jv__wire"><i class="jv__packet"></i></div>
-            <div class="jv__server ticks">
-              <p class="mono jv__srvname">{T.server}</p>
-              <p class="mono jv__cipher" data-cipher="16"></p>
-              <p class="mono jv__cipher" data-cipher="12"></p>
-              <p class="jv__nokey"><i></i>{T.noKey}</p>
-            </div>
-            <div class="jv__wire"><i class="jv__packet jv__packet--2"></i></div>
-          </div>
-
-          <div class="jv__phone jv__phone--b">
-            <p class="jv__who">{T.them}</p>
-            <div class="jv__bubble jv__bubble--out jv__old jv__mirror">{T.old1}</div>
-            <div class="jv__bubble jv__bubble--in jv__old">{T.old2}</div>
-            <div class="jv__bubble jv__bubble--in jv__main jv__recv"><span data-bubble-b>{T.msg}</span></div>
-            <div class="jv__typing"><i></i><i></i><i></i></div>
-            <div class="jv__sas"><span>{T.sasLabel}</span><b>7K·Q3</b><em>{T.match}</em></div>
-          </div>
-          {T.states.map((col) => (
-            <p class="jv__st">{col.map((t, i) => <b class={`s${i}`}>{t}</b>)}</p>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== МОДЕЛЬ ДАНИХ ===================== -->
-  <section class="section section--line sees">
-    <div class="wrap">
-      <div class="head head--split">
-        <p class="eyebrow" data-reveal>{T.seeEye}</p>
-        <h2 class="h2" data-split set:html={T.seeH} />
-        <p class="lead" data-reveal>{T.seeP}</p>
-      </div>
-      <div class="sees__grid">
-        <div class="sees__col card" data-reveal>
-          <p class="sees__title"><span class="pill pill--warn"><i></i>{T.sees}</span></p>
-          <ul>{T.seesList.map((s) => <li>{s}</li>)}</ul>
-        </div>
-        <div class="sees__col card ticks" data-reveal>
-          <p class="sees__title"><span class="pill pill--moss"><i></i>{T.seesNot}</span></p>
-          <ul class="sees__not">
-            {T.notList.map(([s, n]) => (
-              <li><span>{s}</span><span class="mono sees__noise" data-cipher={n}></span></li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================= СКЛАДОВІ ========================= -->
-  <section class="section section--line pillars">
-    <div class="wrap pillars__grid">
-      <div class="pillars__device" data-reveal>
-        <Device src={APP_SCREENS.hero || undefined} alt={T.screen}>
-          <div class="ph-screen">
-            <p class="mono">SCVPPhone</p>
-            <div class="ph-screen__sas"><b>7K</b><b>Q3</b></div>
-            <p class="ph-screen__ok"><i></i>{T.match}</p>
-            <div class="ph-screen__rows"><i></i><i></i><i></i></div>
-          </div>
-        </Device>
-      </div>
-      <div>
-        <div class="head" style="margin-bottom:40px">
-          <p class="eyebrow" data-reveal>{T.pEye}</p>
-          <h2 class="h2" data-split set:html={T.pH} />
-        </div>
-        <div class="pillars__list">
-          {T.pillars.map(([n, h, p, s]) => (
-            <a class="pillar" href={href(lang, s)} data-reveal>
-              <span class="num">{n}</span>
-              <div><h3 class="h3">{h}</h3><p class="body">{p}</p></div>
-              <Arrow />
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================= МОЖЛИВОСТІ ========================= -->
-  <section class="section section--line morefeat">
-    <div class="wrap">
-      <div class="head head--split">
-        <p class="eyebrow" data-reveal>{T.fEye}</p>
-        <h2 class="h2" data-split set:html={T.fH} />
-        <p class="lead" data-reveal>{T.fP}</p>
-      </div>
-      <div class="morefeat__grid">
-        {T.fCards.map(([id, h, p]) => (
-          <a class="card ticks mf" href={`${href(lang, "features")}#${id}`} data-reveal data-umami-event="home-feature" data-umami-event-id={id}>
-            <h3 class="h3">{h}</h3><p class="body">{p}</p><span class="link">{T.more}<Arrow /></span>
-          </a>
-        ))}
-      </div>
-      <p style="margin-top:32px" data-reveal><a class="btn" href={href(lang, "features")} data-magnetic>{T.fAll}<Arrow /></a></p>
-    </div>
-  </section>
-
   <!-- ========================= КОНТРОЛЬ ========================= -->
   <section class="section section--line emergency" data-emergency>
     <div class="wrap emergency__grid">
@@ -543,30 +587,6 @@ const productLd = {
     </div>
   </section>
 
-  <!-- ========================= ВЕРИФІКАЦІЯ ========================= -->
-  <section class="section section--line verify">
-    <div class="wrap">
-      <div class="head">
-        <p class="eyebrow" data-reveal>{T.vEye}</p>
-        <h2 class="h2" data-split set:html={T.vH} />
-      </div>
-      <div class="verify__grid">
-        {T.vList.map(([h, p], i) => (
-          <article class="verify__item" data-reveal>
-            <div class="verify__art" aria-hidden="true">
-              {i === 0 && <div class="sas-big"><span>7K</span><span>Q3</span></div>}
-              {i === 1 && <div class="wave">{Array.from({ length: 40 }).map((_, k) => <i style={`--k:${k}`}></i>)}</div>}
-              {i === 2 && <div class="pcap"><p class="mono"><b>TLS</b> 5061 · signalling</p><p class="mono"><b>SRTP</b> udp · voice</p><p class="mono"><b>TLS</b> 5063 · messages</p></div>}
-            </div>
-            <span class="num">0{i + 1}</span>
-            <h3 class="h3">{h}</h3>
-            <p class="body">{p}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
   <!-- ========================= ОБМЕЖЕННЯ ========================= -->
   <section class="section section--line limits">
     <div class="wrap limits__grid">
@@ -583,24 +603,17 @@ const productLd = {
     </div>
   </section>
 
-  <!-- ========================= РОЗГОРТАННЯ ========================= -->
-  <section class="section section--line deploy">
-    <div class="wrap">
-      <div class="head">
-        <p class="eyebrow" data-reveal>{T.dEye}</p>
-        <h2 class="h2" data-split set:html={T.dH} />
+  <!-- ============================ FAQ ============================ -->
+  <section class="section section--line homefaq">
+    <div class="wrap homefaq__in">
+      <div>
+        <p class="eyebrow" data-reveal>{T.faqEye}</p>
+        <h2 class="h2" data-split style="margin-top:22px">{T.faqH}</h2>
+        <p style="margin-top:24px" data-reveal><a class="link" href={href(lang, "faq")}>{T.faqAll}<Arrow /></a></p>
       </div>
-      <div class="deploy__grid">
-        {T.deploy.map(([k, h, p], i) => (
-          <article class="card ticks deploy__card" data-reveal>
-            <p class="deploy__k">{k}</p>
-            <p class="eyebrow eyebrow--plain">{h}</p>
-            <p class="body">{p}</p>
-            <div class={`deploy__rack deploy__rack--${i}`} aria-hidden="true"><i></i><i></i><i></i></div>
-          </article>
-        ))}
-      </div>
-      <p style="margin-top:36px" data-reveal><a class="link" href={href(lang, "deployment")}>{T.dMore}<Arrow /></a></p>
+      <dl class="homefaq__list">
+        {T.faqHome.map(([q, a]) => (<div data-reveal><dt>{q}</dt><dd>{a}</dd></div>))}
+      </dl>
     </div>
   </section>
 </Base>
@@ -611,6 +624,41 @@ const productLd = {
 </script>
 
 <style>
+  /* ---------------- 17.12: нові секції головної ---------------- */
+  .problems__grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-top: 40px; }
+  .problem { padding: 28px; display: grid; gap: 14px; align-content: start; }
+  .problem__fix { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink); font-size: 0.95rem; line-height: 1.6; }
+  .problem__fix .pill { justify-self: start; }
+  .demoband__grid { display: grid; gap: 48px; align-items: center; }
+  .demoband__phone { justify-self: center; width: min(280px, 72vw); aspect-ratio: 9 / 17; border-radius: 34px; border: 1px solid var(--line-strong); background: linear-gradient(180deg, var(--surface-2), var(--surface)); padding: 26px 16px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); transition: transform 0.6s var(--ease), border-color 0.4s; }
+  .demoband__phone:hover { transform: translateY(-6px); border-color: var(--line-accent); }
+  .dp__top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 0.85rem; }
+  .dp__top i { font-style: normal; color: var(--ok); font-size: 0.72rem; }
+  .dp__b { display: grid; gap: 7px; padding: 12px 14px; border-radius: 16px; width: 78%; }
+  .dp__b i { display: block; height: 0.6em; border-radius: 6px; filter: blur(2.5px); opacity: 0.5; background: currentColor; }
+  .dp__b--in { align-self: flex-start; background: var(--surface-3); color: var(--ink); }
+  .dp__b--out { align-self: flex-end; background: var(--moss); color: #0b100c; }
+  .dp__sas { margin-top: auto; display: grid; justify-items: center; gap: 4px; padding: 12px; border: 1px solid rgba(143,196,155,.4); border-radius: 10px; font-family: var(--font-mono); font-size: 1.5rem; letter-spacing: 0.1em; }
+  .dp__sas small { font-size: 0.55rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-subtle); }
+  .steps3__list { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .steps3__list li { display: grid; gap: 12px; align-content: start; padding: clamp(24px, 3vw, 36px); background: var(--bg); }
+  .vs__t { width: 100%; min-width: 560px; border-collapse: collapse; margin-top: 36px; }
+  .vs__t th, .vs__t td { text-align: left; padding: 16px 14px; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+  .vs__t thead th { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 400; }
+  .vs__t tbody th { color: var(--ink); font-weight: 500; }
+  .vs__t td { color: var(--ink-muted); }
+  .vs__t .us { color: var(--moss-bright); }
+  .vs__t thead .us { color: var(--moss); }
+  .priceband__in, .homefaq__in { display: grid; gap: 40px; }
+  .homefaq__list { margin: 0; display: grid; }
+  .homefaq__list div { display: grid; gap: 8px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .homefaq__list dt { color: var(--ink); font-size: 1.05rem; font-weight: 500; }
+  .homefaq__list dd { margin: 0; color: var(--ink-muted); line-height: 1.7; }
+  @media (min-width: 900px) { .steps3__list { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1000px) {
+    .demoband__grid { grid-template-columns: 1.1fr 0.9fr; gap: 80px; }
+    .priceband__in, .homefaq__in { grid-template-columns: 1fr 1fr; align-items: start; gap: 80px; }
+  }
   /* ---------------- HERO ---------------- */
   .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-top: var(--header-h); overflow: hidden; }
   .hero__stage { position: absolute; inset: 0 0 40% 0; }
@@ -693,89 +741,7 @@ const productLd = {
   .what__note { color: var(--ink-subtle); max-width: 52ch; }
   @media (min-width: 1100px) { .what__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 80px; } }
   .intro__in { display: grid; gap: 30px; }
-  .intro__text { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.025em; font-size: clamp(1.5rem, 3.2vw, 2.9rem); line-height: 1.22; max-width: 34ch; }
-  @media (min-width: 1100px) { .intro__text { margin-left: 22%; } }
 
-  /* ---------------- JOURNEY ---------------- */
-  .journey { position: relative; border-top: 1px solid var(--line); }
-  .journey__pin { min-height: 100svh; display: flex; align-items: center; padding-block: calc(var(--header-h) + 20px) 32px; }
-  .journey__grid { display: grid; gap: 32px; align-items: center; }
-  .journey__copy { display: grid; gap: 18px; }
-  .journey__h { font-size: clamp(1.7rem, 3vw, 2.8rem); max-width: 18ch; }
-  .journey__steps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
-  .jstep { display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 13px 0; border-top: 1px solid var(--line); opacity: 0.32; transition: opacity 0.5s var(--ease); }
-  .jstep .body { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.6s var(--ease), opacity 0.5s, margin 0.5s; }
-  .jstep.is-on { opacity: 1; }
-  .jstep.is-on .num { color: var(--moss); }
-  .jstep.is-on .body { max-height: 180px; opacity: 1; margin-top: 6px; }
-  .jstep .num { padding-top: 3px; }
-  .journey__bar { height: 2px; background: var(--line); position: relative; overflow: hidden; }
-  .journey__bar i { position: absolute; inset: 0; background: var(--moss); transform-origin: left; transform: scaleX(0); }
-
-  .jv { position: relative; display: grid; grid-template-columns: 1fr minmax(84px, 0.7fr) 1fr; align-items: center; }
-  .jv__phone { position: relative; aspect-ratio: 9 / 16; border-radius: 26px; border: 1px solid var(--line-strong); background: linear-gradient(180deg, var(--surface-2), var(--surface)); padding: 16px 10px 12px; display: flex; flex-direction: column; gap: 7px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); max-width: 230px; width: 100%; justify-self: center; overflow: hidden; }
-  .jv__who { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-subtle); text-align: center; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-  .jv__bubble { position: relative; padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; line-height: 1.4; transition: background 0.5s, color 0.5s, opacity 0.5s, transform 0.7s var(--ease); overflow-wrap: anywhere; }
-  .jv__bubble--out { align-self: flex-end; background: var(--moss); color: #0b100c; border-bottom-right-radius: 2px; margin-left: 14%; }
-  .jv__bubble--in { align-self: flex-start; background: var(--surface-3); color: var(--ink); border-bottom-left-radius: 2px; margin-right: 14%; }
-  .jv__old { opacity: 0.4; font-size: 0.68rem; }
-  .jv__mirror { background: var(--surface-3); color: var(--ink); }
-  .jv__recv { opacity: 0; transform: translateY(8px); }
-  .jv__lock { position: absolute; right: 0; bottom: -16px; font-style: normal; font-family: var(--font-mono); font-size: 0.5rem; letter-spacing: 0.1em; color: var(--warn); opacity: 0; transition: opacity 0.4s; }
-  .jv__typing { display: flex; gap: 4px; padding: 8px 10px; align-self: flex-start; }
-  .jv__typing i { width: 4px; height: 4px; background: var(--ink-subtle); animation: typing 1.2s infinite; }
-  .jv__typing i:nth-child(2) { animation-delay: 0.15s; } .jv__typing i:nth-child(3) { animation-delay: 0.3s; }
-  @keyframes typing { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
-  .jv__sas { margin-top: auto; display: grid; justify-items: center; gap: 3px; padding: 10px 6px; border-radius: 8px; border: 1px solid var(--line); opacity: 0; transform: translateY(8px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), border-color 0.5s; }
-  .jv__sas span { font-family: var(--font-mono); font-size: 0.48rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-subtle); }
-  .jv__sas b { font-family: var(--font-mono); font-weight: 400; font-size: clamp(0.95rem, 1.6vw, 1.35rem); letter-spacing: 0.1em; }
-  .jv__sas em { font-style: normal; font-size: 0.6rem; color: var(--ok); }
-  .jv__mid { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-  .jv__wire { position: relative; height: 1px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 8px); }
-  .jv__packet { position: absolute; top: -3px; left: 0; width: 6px; height: 6px; background: var(--warn); box-shadow: 0 0 12px var(--warn); opacity: 0; }
-  .jv__server { display: grid; gap: 3px; justify-items: center; padding: 12px 6px; border: 1px solid var(--line-strong); background: var(--bg); width: clamp(72px, 9vw, 120px); transition: border-color 0.5s, box-shadow 0.5s; }
-  .jv__srvname { font-size: 0.52rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-subtle); }
-  .jv__cipher { font-size: 0.52rem; color: var(--moss-700); max-width: 100%; overflow: hidden; white-space: nowrap; transition: color 0.4s; }
-  .jv__nokey { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 0.56rem; color: var(--warn); opacity: 0.35; transition: opacity 0.4s; text-align: center; }
-  .jv__nokey i { width: 4px; height: 4px; background: currentColor; flex: none; }
-
-  .jv:not([data-step="0"]) .jv__main.jv__bubble--out { background: var(--moss-900); color: var(--moss); font-family: var(--font-mono); font-size: 0.62rem; outline: 1px solid var(--line-accent); }
-  .jv[data-step="1"] .jv__lock, .jv[data-step="2"] .jv__lock { opacity: 1; }
-  .jv[data-step="2"] .jv__packet { animation: packet 1.5s linear infinite; }
-  .jv[data-step="2"] .jv__packet--2 { animation-delay: 0.75s; }
-  .jv[data-step="2"] .jv__server, .jv[data-step="3"] .jv__server { border-color: rgba(217,182,108,.45); box-shadow: 0 0 36px -10px rgba(217,182,108,.35); }
-  .jv[data-step="2"] .jv__cipher { color: var(--moss); }
-  .jv[data-step="2"] .jv__nokey, .jv[data-step="3"] .jv__nokey { opacity: 1; }
-  .jv[data-step="3"] .jv__recv { opacity: 1; transform: none; }
-  .jv[data-step="3"] .jv__typing { display: none; }
-  .jv[data-step="3"] .jv__sas { opacity: 1; transform: none; border-color: rgba(143,196,155,.4); }
-  @keyframes packet { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 6px); opacity: 0; } }
-
-  @media (max-width: 999px) {
-    .journey__pin { align-items: flex-start; }
-    .journey__steps .jstep:not(.is-on) { display: none; }
-    .journey__h { display: none; }
-    .jv__phone { border-radius: 18px; padding: 12px 6px 8px; }
-    .jv__old { display: none; }
-    .jv__bubble { font-size: 0.64rem; }
-    .jv:not([data-step="0"]) .jv__main.jv__bubble--out { font-size: 0.54rem; }
-  }
-  @media (max-width: 480px) {
-    .jv { grid-template-columns: 1fr 64px 1fr; }
-    .jv__server { width: 60px; padding: 8px 3px; }
-    .jv__cipher:nth-of-type(3) { display: none; }
-  }
-  @media (min-width: 1000px) { .journey__grid { grid-template-columns: 0.85fr 1.15fr; gap: 64px; } }
-
-  /* ---------------- SEES ---------------- */
-  .sees__grid { display: grid; gap: 16px; }
-  .sees__col { padding: clamp(24px, 3.5vw, 40px); }
-  .sees__title { margin-bottom: 22px; }
-  .sees__col ul { list-style: none; margin: 0; padding: 0; display: grid; }
-  .sees__col li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 0.98rem; }
-  .sees__not li span:first-child { color: var(--ink-muted); }
-  .sees__noise { font-size: 0.68rem; color: var(--moss-500); overflow: hidden; white-space: nowrap; max-width: 42%; }
-  @media (min-width: 900px) { .sees__grid { grid-template-columns: 1fr 1fr; } }
 
   /* ---------------- PILLARS ---------------- */
   .pillars__grid { display: grid; gap: 48px; align-items: center; }
@@ -821,17 +787,6 @@ const productLd = {
 
   /* ---------------- VERIFY ---------------- */
   .verify__grid { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
-  .verify__item { display: grid; gap: 12px; align-content: start; padding: clamp(22px, 3vw, 36px); background: var(--bg); }
-  .verify__art { height: 120px; display: grid; place-items: center; margin-bottom: 8px; border: 1px solid var(--line); background: var(--bg-2); }
-  .sas-big { display: flex; gap: 10px; }
-  .sas-big span { font-family: var(--font-mono); font-size: 2rem; letter-spacing: 0.1em; padding: 6px 12px; border: 1px solid var(--line-accent); border-radius: 4px; color: var(--moss-bright); }
-  .wave { display: flex; align-items: center; gap: 3px; height: 72px; }
-  .wave i { width: 3px; height: 30%; background: var(--moss-500); animation: wave 1.5s ease-in-out infinite; animation-delay: calc(var(--k) * -0.09s); }
-  @keyframes wave { 0%, 100% { height: 12%; } 25% { height: 80%; } 50% { height: 30%; } 75% { height: 58%; } }
-  .pcap { display: grid; gap: 5px; width: 82%; }
-  .pcap p { font-size: 0.68rem; padding: 5px 9px; border-left: 2px solid var(--moss); background: var(--surface); color: var(--ink-muted); }
-  .pcap b { font-weight: 400; color: var(--moss); margin-right: 6px; }
-  @media (min-width: 900px) { .verify__grid { grid-template-columns: repeat(3, 1fr); } }
 
   /* ---------------- LIMITS ---------------- */
   .limits__grid { display: grid; gap: 40px; }
@@ -868,16 +823,3 @@ const productLd = {
   @media (max-width: 600px) { .deploy__rack { display: none; } }
   /* Рядок стану під кожним вузлом і підсвічування активного вузла */
   .jv { row-gap: 14px; }
-  .jv__st { margin: 0; text-align: center; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-subtle); line-height: 1.4; min-height: 2.8em; padding: 8px 6px 0; border-top: 1px solid var(--line); transition: color 0.4s, border-color 0.4s; }
-  .jv__st b { display: none; font-weight: 400; }
-  .jv[data-step="0"] .jv__st .s0, .jv[data-step="1"] .jv__st .s1, .jv[data-step="2"] .jv__st .s2, .jv[data-step="3"] .jv__st .s3 { display: inline; }
-  .jv[data-step="0"] .jv__st:nth-of-type(1), .jv[data-step="1"] .jv__st:nth-of-type(1) { color: var(--moss); border-color: var(--moss); }
-  .jv[data-step="2"] .jv__st:nth-of-type(2) { color: var(--warn); border-color: var(--warn); }
-  .jv[data-step="3"] .jv__st:nth-of-type(3) { color: var(--ok); border-color: var(--ok); }
-  .jv__phone { transition: border-color 0.5s, box-shadow 0.5s, opacity 0.5s; }
-  .jv[data-step="0"] .jv__phone--a, .jv[data-step="1"] .jv__phone--a { border-color: var(--line-accent); box-shadow: 0 0 60px -20px rgba(169,196,154,.45), 0 40px 80px -30px rgba(0,0,0,.8); }
-  .jv[data-step="3"] .jv__phone--b { border-color: rgba(143,196,155,.45); box-shadow: 0 0 60px -20px rgba(143,196,155,.45), 0 40px 80px -30px rgba(0,0,0,.8); }
-  .jv[data-step="0"] .jv__phone--b, .jv[data-step="1"] .jv__phone--b, .jv[data-step="2"] .jv__phone--b { opacity: 0.55; }
-  .jv[data-step="2"] .jv__phone--a { opacity: 0.55; }
-  @media (max-width: 480px) { .jv__st { font-size: 0.52rem; letter-spacing: 0.02em; padding-inline: 2px; } }
-</style>
